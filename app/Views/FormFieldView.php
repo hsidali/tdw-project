@@ -14,6 +14,8 @@ use App\Core\View;
  *         attributes: ['maxlength' => 32, 'autocomplete' => 'tel']);
  *
  * A password field never gets its value back: leave $value null.
+ * $id is the input's id when it must differ from its name (the same form
+ * repeated on a page, one per table row).
  */
 final class FormFieldView extends View
 {
@@ -26,11 +28,13 @@ final class FormFieldView extends View
         private ?string $error = null,
         private array $attributes = [],
         private ?string $hint = null,
+        private ?string $id = null,
     ) {
     }
 
     public function render(): string
     {
+        $id = $this->id ?? $this->name;
         $attributes = [];
         if ($this->value !== null) {
             $attributes[] = new AttributeView('value', $this->value);
@@ -40,29 +44,30 @@ final class FormFieldView extends View
         }
         $describedBy = [];
         if ($this->hint !== null) {
-            $describedBy[] = $this->name . '-hint';
+            $describedBy[] = $id . '-hint';
         }
         if ($this->error !== null) {
             $attributes[] = new AttributeView('aria-invalid', 'true');
-            $describedBy[] = $this->name . '-error';
+            $describedBy[] = $id . '-error';
         }
         if ($describedBy !== []) {
             $attributes[] = new AttributeView('aria-describedby', implode(' ', $describedBy));
         }
 
         // The template is code, so its optional parts are simply appended.
-        $template = '<div class="mb-3"><label class="form-label" for="{{name}}">{{label}}</label>'
-            . '<input class="{{class}}" type="{{type}}" id="{{name}}" name="{{name}}"{{attributes}}>';
+        $template = '<div class="mb-3"><label class="form-label" for="{{id}}">{{label}}</label>'
+            . '<input class="{{class}}" type="{{type}}" id="{{id}}" name="{{name}}"{{attributes}}>';
         if ($this->hint !== null) {
-            $template .= '<div class="form-text" id="{{name}}-hint">{{hint}}</div>';
+            $template .= '<div class="form-text" id="{{id}}-hint">{{hint}}</div>';
         }
         if ($this->error !== null) {
-            $template .= '<div class="invalid-feedback" id="{{name}}-error">{{error}}</div>';
+            $template .= '<div class="invalid-feedback" id="{{id}}-error">{{error}}</div>';
         }
         $template .= '</div>';
 
         return $this->fill($template, [
             'name'       => $this->name,
+            'id'         => $id,
             'label'      => $this->label,
             'class'      => $this->error === null ? 'form-control' : 'form-control is-invalid',
             'type'       => $this->type,

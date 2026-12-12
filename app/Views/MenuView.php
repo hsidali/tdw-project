@@ -20,6 +20,8 @@ final class MenuView extends View
     private const ENTRIES = [
         ['Accueil', 'home', 'index', 'public'],
         ['Appels ouverts', 'call', 'open', 'public'],
+        ['Comptes à valider', 'manager', 'accounts', 'institution.manage'],
+        ['Mon établissement', 'manager', 'settings', 'institution.manage'],
         ['Administration', 'admin', 'index', 'admin.panel'],
         ['Mon profil', 'profile', 'edit', 'logged_in'],
     ];
