@@ -105,4 +105,21 @@ final class HomePageTest extends TestCase
         $this->assertDontSee('<script>x</script>', $response);
         $this->assertDontSee('<b>gras</b>', $response);
     }
+
+    public function test_the_footer_links_follow_the_login_state(): void
+    {
+        $visitor = $this->get();
+        $this->assertSee('controller=auth&amp;action=login', $visitor);
+        $this->assertDontSee('controller=profile', $visitor);
+
+        $this->actingAs(2, 'user', 'holder', 1);
+        $this->assertSee('footer-links"', $this->get());
+        $this->assertSee('controller=profile&amp;action=edit', $this->get());
+    }
+
+    public function test_the_page_links_its_favicon(): void
+    {
+        $this->assertSee('href="assets/img/favicon.svg"', $this->get());
+        $this->assertTrue(is_file(__DIR__ . '/../assets/img/favicon.svg'), 'Le fichier favicon.svg est absent.');
+    }
 }

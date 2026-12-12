@@ -202,3 +202,53 @@ fieldset legend { font-weight: 700; }
     display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; margin-bottom: .9rem;
     border-radius: 50%; background: var(--tdw-brand-tint); color: var(--tdw-brand-dark); font-weight: 800;
 }
+
+/* ---- Polish ------------------------------------------------------------- */
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+[id] { scroll-margin-top: 1rem; }
+
+/* A soft green wash at the top of every page. */
+body { background: linear-gradient(180deg, #e9f2ed 0, var(--tdw-page) 22rem) no-repeat, var(--tdw-page); }
+
+/* Header: logo mark and a pill for the current page. */
+.brand-mark { flex: none; color: #fff; }
+.site-header .nav-link { border-radius: 2rem; padding-left: .85rem !important; padding-right: .85rem !important; }
+.site-header .nav-link:hover { background: rgba(255, 255, 255, .1); }
+.site-header .nav-link.active { background: rgba(255, 255, 255, .18); text-decoration: none; }
+
+/* Form cards: a brand bar on top. */
+.form-card { border-radius: .85rem; border-top: 4px solid var(--tdw-brand); overflow: hidden; }
+
+/* Messages: a coloured edge and softer corners. */
+.alert { border-radius: .6rem; border-width: 0 0 0 4px; box-shadow: 0 1px 3px rgba(16, 32, 24, .06); }
+.alert-success { --bs-alert-color: #0a3d27; --bs-alert-bg: #e3f3ea; border-left-color: var(--tdw-brand); }
+.alert-danger { border-left-color: #b42318; }
+
+/* Page titles get a short brand underline. */
+.page-header h1::after {
+    content: ""; display: block; width: 3rem; height: 4px; margin-top: .6rem;
+    border-radius: 2px; background: var(--tdw-brand);
+}
+
+/* Buttons and inputs. */
+.btn { border-radius: .55rem; font-weight: 600; }
+.form-control, .form-select { border-radius: .55rem; }
+
+/* Status pills (account states). Colour pairs keep 4.5:1 contrast. */
+.status-pill { display: inline-block; padding: .25rem .65rem; border-radius: 2rem; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.pill-ok { background: #e3f3ea; color: #0a3d27; }
+.pill-bad { background: #fde7e4; color: #8a1c12; }
+.pill-wait { background: #fff3cd; color: #664d03; }
+
+/* Tables: a little more air and a clearer hover. */
+.data-table .table { --bs-table-hover-bg: var(--tdw-brand-tint); }
+.empty-state { text-align: center; padding: 2rem 1.25rem; }
+
+/* Footer. */
+.site-footer { margin-top: 2rem; background: #fff; }
+.site-footer .footer-title { font-weight: 700; color: var(--tdw-ink); }
+.site-footer .footer-links li { margin-bottom: .25rem; }
+.site-footer a { color: var(--tdw-brand); }
+.site-footer hr { border-color: var(--tdw-line); opacity: 1; }

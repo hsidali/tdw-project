@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Views;
 
 use App\Core\View;
+use DateTimeImmutable;
 
 /** The public list of open calls. */
 final class OpenCallsView extends View
@@ -15,19 +16,17 @@ final class OpenCallsView extends View
     public function __construct(
         private string $intro,
         private array $calls,
+        private DateTimeImmutable $today,
     ) {
     }
 
     public function render(): string
     {
-        return $this->fill('{{header}}{{table}}', [
+        return $this->fill('{{header}}{{calls}}', [
             'header' => new PageHeaderView('Appels ouverts', $this->intro),
-            'table'  => new TableView(
-                ['Appel', 'Programme', 'Date limite'],
-                array_map(fn(array $call) => new OpenCallRowView($call), $this->calls),
-                'Appels ouverts, du plus urgent au moins urgent',
-                'Aucun appel ouvert pour le moment.',
-            ),
+            'calls'  => $this->calls === []
+                ? new EmptyStateView('Aucun appel ouvert pour le moment.')
+                : new CardGridView(array_map(fn(array $call) => new CallCardView($call, $this->today), $this->calls)),
         ]);
     }
 }
