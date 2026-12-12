@@ -26,7 +26,7 @@ final class OpenCallRowView extends View
         }
 
         return $this->fill(
-            '<tr><td>{{title}}</td><td>{{program}}</td><td>{{deadline}}</td></tr>',
+            '<tr><td>{{title}}</td><td>{{program}}</td><td class="text-nowrap">{{deadline}}</td></tr>',
             ['title' => $this->call['title'], 'program' => $program, 'deadline' => $deadline]
         );
     }

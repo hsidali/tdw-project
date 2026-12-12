@@ -6,7 +6,14 @@ namespace App\Views;
 use App\Core\AccessPolicy;
 use App\Core\View;
 
-/** The shared page frame: header with the menu, main content, footer. */
+/**
+ * The shared page frame: a header with the site name and the role-based
+ * menu (collapsed behind a button on narrow screens), the page content
+ * with the flash message above it, and the footer.
+ *
+ * Bootstrap is a local copy (assets/vendor/bootstrap); style.css holds the
+ * platform's own colours and adjustments on top of it.
+ */
 final class Layout extends View
 {
     public function __construct(
@@ -14,6 +21,7 @@ final class Layout extends View
         private string $title,
         private View $content,
         private ?array $account,
+        private string $currentRoute,
         private AccessPolicy $policy,
         private ?string $flash,
         private string $csrfToken,
@@ -31,19 +39,33 @@ final class Layout extends View
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{csrfToken}}">
     <title>{{title}} · {{siteName}}</title>
+    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable skip-link" href="#content">Aller au contenu</a>
     <header class="site-header">
-        <a class="brand" href="index.php">{{siteName}}</a>
-        <nav class="menu">{{menu}}</nav>
+        <nav class="navbar navbar-expand-xl" data-bs-theme="dark" aria-label="Menu principal">
+            <div class="container">
+                <a class="navbar-brand" href="index.php">{{siteName}}</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Afficher le menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="main-menu">
+                    {{menu}}
+                </div>
+            </div>
+        </nav>
     </header>
-    <main class="container">
+    <main id="content" class="container flex-grow-1 py-4 py-lg-5">
         {{flash}}
         {{content}}
     </main>
     <footer class="site-footer">
-        <p>© {{year}} {{siteName}} · Ministère de l'Enseignement supérieur et de la Recherche scientifique</p>
+        <div class="container py-3">
+            © {{year}} {{siteName}} · Ministère de l'Enseignement supérieur et de la Recherche scientifique
+        </div>
     </footer>
 </body>
 </html>
@@ -51,7 +73,7 @@ HTML, [
             'csrfToken' => $this->csrfToken,
             'title'     => $this->title,
             'siteName'  => $this->siteName,
-            'menu'      => new MenuView($this->account, $this->policy, $this->csrfToken),
+            'menu'      => new MenuView($this->account, $this->currentRoute, $this->policy, $this->csrfToken),
             'flash'     => $this->flash === null ? [] : new AlertView('success', $this->flash),
             'content'   => $this->content,
             'year'      => $this->year,

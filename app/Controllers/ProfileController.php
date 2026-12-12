@@ -8,6 +8,7 @@ use App\Core\Csrf;
 use App\Core\Response;
 use App\Core\Url;
 use App\Models\Account;
+use App\Views\NarrowCardView;
 use App\Views\ProfileView;
 
 /** The logged-in account's own profile: name, phone and password. */
@@ -54,6 +55,6 @@ final class ProfileController extends Controller
     private function form(array $account, string $fullName, string $phone, array $errors): Response
     {
         $view = new ProfileView(Csrf::token($this->request->session), $account, $fullName, $phone, $errors);
-        return $this->page('Mon profil', $view, $errors === [] ? 200 : 422);
+        return $this->page('Mon profil', new NarrowCardView($view), $errors === [] ? 200 : 422);
     }
 }

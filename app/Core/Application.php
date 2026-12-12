@@ -112,6 +112,7 @@ final class Application
             title: $title,
             content: $content,
             account: $request->account(),
+            currentRoute: $request->query('controller', 'home') . '/' . $request->query('action', 'index'),
             policy: $this->policy,
             flash: $request->session->pullFlash(),
             csrfToken: Csrf::token($request->session),

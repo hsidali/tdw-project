@@ -17,10 +17,11 @@ final class ErrorView extends View
     public function render(): string
     {
         return $this->fill(<<<'HTML'
-<section class="error">
+<section class="error-page">
+    <p class="error-code" aria-hidden="true">{{status}}</p>
     <h1>Erreur {{status}}</h1>
-    <p>{{message}}</p>
-    <p><a href="index.php">Retour à l'accueil</a></p>
+    <p class="lead-text">{{message}}</p>
+    <a class="btn btn-primary" href="index.php">Retour à l'accueil</a>
 </section>
 HTML, ['status' => $this->status, 'message' => $this->message]);
     }

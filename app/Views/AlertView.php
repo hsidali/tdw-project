@@ -5,7 +5,10 @@ namespace App\Views;
 
 use App\Core\View;
 
-/** A message box: 'error' for a refusal, 'success' for a confirmation. */
+/**
+ * A message box: 'error' for a refusal (announced at once by screen
+ * readers), 'success' for a confirmation.
+ */
 final class AlertView extends View
 {
     public function __construct(
@@ -16,9 +19,9 @@ final class AlertView extends View
 
     public function render(): string
     {
-        return $this->fill(
-            '<p class="alert alert-{{kind}}" role="{{role}}">{{message}}</p>',
-            ['kind' => $this->kind, 'role' => $this->kind === 'error' ? 'alert' : 'status', 'message' => $this->message]
-        );
+        $template = $this->kind === 'error'
+            ? '<div class="alert alert-danger" role="alert">{{message}}</div>'
+            : '<div class="alert alert-success" role="status">{{message}}</div>';
+        return $this->fill($template, ['message' => $this->message]);
     }
 }

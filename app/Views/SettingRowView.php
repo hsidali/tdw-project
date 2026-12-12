@@ -15,7 +15,7 @@ final class SettingRowView extends View
     public function render(): string
     {
         return $this->fill(
-            '<tr><td>{{key}}</td><td>{{value}}</td><td>{{description}}</td></tr>',
+            '<tr><td><code>{{key}}</code></td><td>{{value}}</td><td>{{description}}</td></tr>',
             $this->setting
         );
     }

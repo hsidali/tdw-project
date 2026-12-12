@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Core\Url;
 use App\Models\Account;
 use App\Views\LoginView;
+use App\Views\NarrowCardView;
 
 final class AuthController extends Controller
 {
@@ -70,7 +71,7 @@ final class AuthController extends Controller
 
     private function form(string $username, ?string $error): Response
     {
-        return $this->page('Connexion', new LoginView(Csrf::token($this->request->session), $username, $error));
+        return $this->page('Connexion', new NarrowCardView(new LoginView(Csrf::token($this->request->session), $username, $error)));
     }
 
     /** Why an account that is not active can't log in. */
