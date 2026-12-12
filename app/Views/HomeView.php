@@ -10,7 +10,8 @@ use DateTimeImmutable;
 /**
  * The public home page, top to bottom: hero, key figures, the next open
  * calls as cards, the funding programs, how the platform works, the
- * institutions on it, a short FAQ and (for visitors) a closing invitation.
+ * institutions on it and a short FAQ. Visitors also get an invitation to
+ * sign up, right under the open calls.
  */
 final class HomeView extends View
 {
@@ -73,6 +74,8 @@ final class HomeView extends View
     {{cards}}
 </section>
 
+{{invite}}
+
 <section class="home-section" aria-labelledby="programs-title">
     <h2 id="programs-title" class="section-title mb-1">Programmes de financement</h2>
     <p class="text-body-secondary mb-4">Les programmes dont les appels sont suivis sur la plateforme.</p>
@@ -95,7 +98,6 @@ final class HomeView extends View
     <div class="accordion faq" id="faq">{{faq}}</div>
 </section>
 
-{{invite}}
 HTML, [
             'art'          => new HeroArtView(),
             'siteName'     => $this->siteName,

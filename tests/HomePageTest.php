@@ -167,4 +167,14 @@ final class HomePageTest extends TestCase
         $this->actingAs(2, 'user', 'holder', 1);
         $this->assertDontSee('Vous portez un projet ?', $this->get());
     }
+
+    public function test_the_invitation_comes_right_after_the_open_calls_and_before_the_programs(): void
+    {
+        $body = $this->get()->body;
+
+        $calls = strpos($body, 'id="calls-title"');
+        $invite = strpos($body, 'id="invite-title"');
+        $programs = strpos($body, 'id="programs-title"');
+        $this->assertTrue($calls < $invite && $invite < $programs, 'L\'invitation doit suivre les appels ouverts.');
+    }
 }
