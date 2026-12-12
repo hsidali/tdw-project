@@ -51,7 +51,7 @@ final class HomePageTest extends TestCase
         $response = $this->get();
 
         $this->assertSame(6, substr_count($response->body, 'class="card call-card'), 'Nombre de cartes.');
-        $this->assertSee('<strong>9</strong> appels ouverts', $response);
+        $this->assertSee('<span class="stat-value">9</span><span class="stat-label">appels ouverts</span>', $response);
     }
 
     public function test_the_badge_warns_when_the_deadline_is_close(): void
@@ -121,5 +121,50 @@ final class HomePageTest extends TestCase
     {
         $this->assertSee('href="assets/img/favicon.svg"', $this->get());
         $this->assertTrue(is_file(__DIR__ . '/../assets/img/favicon.svg'), 'Le fichier favicon.svg est absent.');
+    }
+
+    public function test_the_key_figures_come_from_the_database(): void
+    {
+        $this->clock->set('2026-12-12 10:00:00');
+
+        $response = $this->get();
+
+        $this->assertSee('<span class="stat-value">6</span><span class="stat-label">programmes de financement</span>', $response);
+        $this->assertSee('<span class="stat-value">15</span><span class="stat-label">établissements</span>', $response);
+    }
+
+    public function test_the_funding_programs_are_listed_with_their_site_and_deleted_ones_are_not(): void
+    {
+        $this->db->exec("UPDATE `funding_program` SET `deleted_at` = '2026-12-01 09:00:00' WHERE `acronym` = 'PNR'");
+
+        $response = $this->get();
+
+        $this->assertSee('Partenariat Hubert Curien Tassili', $response);
+        $this->assertSee('href="https://www.campusfrance.org/" target="_blank" rel="noopener noreferrer"', $response);
+        $this->assertDontSee('Programmes nationaux de recherche', $response);
+    }
+
+    public function test_the_institutions_are_listed_by_acronym_with_their_full_name(): void
+    {
+        $response = $this->get();
+
+        $this->assertSee('<abbr class="chip" title="École nationale Supérieure d&#039;Informatique">ESI', $response);
+    }
+
+    public function test_the_faq_is_an_accordion_with_one_item_open(): void
+    {
+        $response = $this->get();
+
+        $this->assertSee('Questions fréquentes', $response);
+        $this->assertSee('data-bs-toggle="collapse" data-bs-target="#faq-2"', $response);
+        $this->assertSame(1, substr_count($response->body, 'accordion-collapse collapse show'), 'Éléments ouverts.');
+    }
+
+    public function test_only_visitors_see_the_closing_invitation(): void
+    {
+        $this->assertSee('Vous portez un projet ?', $this->get());
+
+        $this->actingAs(2, 'user', 'holder', 1);
+        $this->assertDontSee('Vous portez un projet ?', $this->get());
     }
 }

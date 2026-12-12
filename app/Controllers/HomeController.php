@@ -6,6 +6,8 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Core\Response;
 use App\Models\Call;
+use App\Models\FundingProgram;
+use App\Models\Institution;
 use App\Models\Setting;
 use App\Views\HomeView;
 
@@ -22,6 +24,8 @@ final class HomeController extends Controller
         $view = new HomeView(
             $settings->siteName(), $settings->get('home_intro'), $this->request->account() !== null,
             array_slice($calls, 0, self::CALLS_SHOWN), count($calls), $now,
+            (new FundingProgram($this->app->db()))->listActive(),
+            (new Institution($this->app->db()))->selectable(),
         );
         return $this->page('Accueil', $view);
     }

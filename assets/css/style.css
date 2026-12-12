@@ -153,8 +153,6 @@ fieldset legend { font-weight: 700; }
 .hero-kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; font-weight: 700; color: rgba(255, 255, 255, .85); margin-bottom: .75rem; }
 .hero h1 { font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.1rem); font-weight: 750; line-height: 1.1; margin-bottom: 1rem; }
 .hero-lead { font-size: 1.125rem; color: rgba(255, 255, 255, .92); margin-bottom: 0; }
-.hero-count { margin: 1.5rem 0 0; color: rgba(255, 255, 255, .9); }
-.hero-count strong { font-size: 1.5rem; margin-right: .25rem; }
 .hero .btn-light { color: var(--tdw-brand-dark); }
 
 .home-section { margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); }
@@ -252,3 +250,40 @@ body { background: linear-gradient(180deg, #e9f2ed 0, var(--tdw-page) 22rem) no-
 .site-footer .footer-links li { margin-bottom: .25rem; }
 .site-footer a { color: var(--tdw-brand); }
 .site-footer hr { border-color: var(--tdw-line); opacity: 1; }
+
+/* ---- Home page, more sections ------------------------------------------- */
+
+/* Key figures: a white band overlapping the hero's bottom edge. */
+.stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+    margin: -2rem 1rem 0; padding: 1.25rem; position: relative;
+    background: #fff; border: 1px solid var(--tdw-line); border-radius: .85rem; box-shadow: 0 8px 24px rgba(16, 32, 24, .1);
+}
+.stat { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.stat-value { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); font-weight: 800; line-height: 1.1; color: var(--tdw-brand); font-variant-numeric: tabular-nums; }
+.stat-label { font-size: .9rem; color: var(--tdw-muted); }
+@media (max-width: 575.98px) { .stats { margin: -1.5rem .5rem 0; gap: .5rem; padding: 1rem .5rem; } }
+
+/* Funding programs. */
+.program-card { background: #fff; border: 1px solid var(--tdw-line); border-radius: .85rem; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; }
+.program-acronym { font-weight: 800; font-size: 1.15rem; color: var(--tdw-brand-dark); overflow-wrap: anywhere; }
+.scope-tag { flex: none; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .2rem .55rem; border-radius: 2rem; background: var(--tdw-brand-tint); color: var(--tdw-brand-dark); }
+.program-funder { color: var(--tdw-muted); font-size: .9rem; margin-bottom: .75rem; }
+.program-link { margin-top: auto; font-weight: 600; font-size: .9rem; }
+
+/* Institutions. */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+abbr.chip[title] { display: inline-block; padding: .4rem .8rem; background: #fff; border: 1px solid var(--tdw-line); border-radius: 2rem; font-weight: 600; font-size: .9rem; text-decoration: none; cursor: help; color: var(--tdw-ink); }
+
+/* FAQ. */
+.faq { --bs-accordion-border-color: var(--tdw-line); --bs-accordion-active-bg: var(--tdw-brand-tint); --bs-accordion-active-color: var(--tdw-brand-dark); --bs-accordion-btn-focus-box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color); --bs-accordion-border-radius: .85rem; --bs-accordion-inner-border-radius: calc(.85rem - 1px); }
+.faq .accordion-button { font-weight: 600; }
+
+/* Closing invitation. */
+.invite {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); color: #fff; border-radius: 1rem;
+    background: linear-gradient(135deg, var(--tdw-brand-dark), var(--tdw-brand));
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem;
+}
+.invite p { color: rgba(255, 255, 255, .92); max-width: 36rem; }
+.invite .btn-light { color: var(--tdw-brand-dark); }
