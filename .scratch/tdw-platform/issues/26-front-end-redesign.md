@@ -4,11 +4,11 @@
 
 **Blocked by:** 03
 
-**Status:** needs-info
+**Status:** ready-for-agent
 
 **Do before:** 04. Every ticket from 04 on adds views; restyling them later would mean rewriting them.
 
-**Decision needed:** Bootstrap or Tailwind CSS (both allowed). Recommended: Bootstrap 5, as two local files (`bootstrap.min.css`, `bootstrap.bundle.min.js`), because it needs no build step. Tailwind without the CDN needs its standalone CLI to rebuild the CSS from the views' class names after every view change. Downloading the chosen files needs the student's OK first (file names, source, size).
+**Framework:** Bootstrap 5.3.9 (chosen by the student on 12 Dec 2026), as two local files: `bootstrap.min.css` and `bootstrap.bundle.min.js` (the bundle includes Popper, needed by the collapsing menu), plus its LICENSE. Downloading them needs the student's OK first (file names, source, size).
 
 - [ ] The framework's files are committed under `assets/vendor/<name>/` with their licence file. No page loads anything from a CDN or another host
 - [ ] The layout is restyled: header with the site name and the role-based menu, the logged-in account's name and role, the logout button, main area, footer. On a narrow screen (375 px) the menu collapses behind a toggle button and nothing overflows horizontally
