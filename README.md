@@ -36,6 +36,22 @@ The superadmin account exists too; its credentials are kept by the developers.
 - `app/Core/AccessPolicy.php` is the only place that decides who may do what: `allows($account, $ability, $record)`. Each route in `app/routes.php` names the ability it needs, the menu shows an entry only if its ability is granted, and controllers call `$this->can($ability, $record)` for record-level checks. No other code compares roles.
 - `app/Models/AuditLog.php` is the only writer of the `audit_log` table. Every write and security event goes through `record($action, $entityType, $entityId, $old, $new)`; the acting account, its role, the IP address and the time are added by the recorder. Controllers get it with `$this->auditLog()` and pass it to the model that writes; security events that change no record (login, failed login, logout) are recorded by the controller directly.
 
+## Front-end style guide
+
+Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/css/style.css` holds only the platform's colours (the green brand in `:root`) and small adjustments. Build every page from these pieces instead of writing new CSS:
+
+| Need | Use |
+|---|---|
+| Page title (+ intro line) | `new PageHeaderView('Titre', $intro)` |
+| A short form on its own (login, profile, sign-up) | the controller wraps the form view: `new NarrowCardView($formView)` |
+| A form field with label, hint and error | `new FormFieldView('phone', 'Téléphone', 'tel', $value, $errors['phone'] ?? null, ['maxlength' => 32], hint: '…')`; a password field gets no value |
+| Submit button | `<button type="submit" class="btn btn-primary">Action</button>`; secondary: `btn btn-outline-primary` |
+| Refusal or confirmation message | `new AlertView('error', $message)` / `new AlertView('success', $message)`; after a redirect use `$session->flash($message)`, which the layout shows once |
+| Data table | `new TableView($headers, $rowViews, $caption, $emptyMessage)`; each row view renders a `<tr>` of plain `<td>`; dates `d/m/Y` in a `text-nowrap` cell |
+| A new menu entry | one line in `MenuView::ENTRIES`: label, controller, action, ability |
+
+Every value still goes through `fill()`, so it is escaped; an HTML attribute list is built with `AttributeView`. Pages are checked by hand at 375 px (phone) and 1280 px wide: the menu collapses behind a button below 1200 px, and wide tables scroll sideways inside their frame.
+
 ## Tests
 
 The tests run against a separate database, `TDW_test`, which the runner drops and rebuilds from `sql/schema.sql` and `sql/seed.sql` on every run. The `TDW` database is never touched.

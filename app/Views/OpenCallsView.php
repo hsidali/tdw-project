@@ -20,12 +20,14 @@ final class OpenCallsView extends View
 
     public function render(): string
     {
-        return $this->fill(<<<'HTML'
-<section>
-    <h1>Appels ouverts</h1>
-    <p>{{intro}}</p>
-    {{list}}
-</section>
-HTML, ['intro' => $this->intro, 'list' => new OpenCallsTableView($this->calls)]);
+        return $this->fill('{{header}}{{table}}', [
+            'header' => new PageHeaderView('Appels ouverts', $this->intro),
+            'table'  => new TableView(
+                ['Appel', 'Programme', 'Date limite'],
+                array_map(fn(array $call) => new OpenCallRowView($call), $this->calls),
+                'Appels ouverts, du plus urgent au moins urgent',
+                'Aucun appel ouvert pour le moment.',
+            ),
+        ]);
     }
 }

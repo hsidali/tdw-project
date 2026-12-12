@@ -24,8 +24,10 @@ final class MenuView extends View
         ['Mon profil', 'profile', 'edit', 'logged_in'],
     ];
 
+    /** @param string $currentRoute "controller/action" of the page being shown */
     public function __construct(
         private ?array $account,
+        private string $currentRoute,
         private AccessPolicy $policy,
         private string $csrfToken,
     ) {
@@ -36,23 +38,25 @@ final class MenuView extends View
         $links = [];
         foreach (self::ENTRIES as [$label, $controller, $action, $ability]) {
             if ($this->policy->allows($this->account, $ability)) {
-                $links[] = new LinkView(Url::to($controller, $action), $label);
+                $links[] = new NavLinkView(Url::to($controller, $action), $label, "$controller/$action" === $this->currentRoute);
             }
         }
 
         if ($this->account === null) {
-            return $this->fill('{{links}} {{login}}', [
-                'links' => $links,
-                'login' => new LinkView(Url::to('auth', 'login'), 'Connexion'),
-            ]);
+            return $this->fill(<<<'HTML'
+<ul class="navbar-nav me-auto">{{links}}</ul>
+<a class="btn btn-light btn-sm my-2 my-xl-0" href="{{login}}">Connexion</a>
+HTML, ['links' => $links, 'login' => Url::to('auth', 'login')]);
         }
         return $this->fill(<<<'HTML'
-{{links}}
-<span class="who">{{username}} · {{role}}</span>
-<form method="post" action="{{logout}}" class="inline">
-    {{csrf}}
-    <button type="submit">Déconnexion</button>
-</form>
+<ul class="navbar-nav me-auto">{{links}}</ul>
+<div class="d-flex flex-wrap align-items-center gap-3 my-2 my-xl-0">
+    <span class="navbar-text who">{{username}} · {{role}}</span>
+    <form method="post" action="{{logout}}" class="m-0">
+        {{csrf}}
+        <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
+    </form>
+</div>
 HTML, [
             'links'    => $links,
             'username' => $this->account['username'],

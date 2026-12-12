@@ -73,6 +73,17 @@ final class ProfileTest extends TestCase
         $this->assertSame($entriesBefore, $this->auditCount(), 'Entrées du journal.');
     }
 
+    public function test_each_error_is_shown_under_its_field_and_linked_to_it(): void
+    {
+        $this->actingAs(2, 'user', 'holder', 1);
+
+        $response = $this->post(self::PROFILE, $this->form(['current_password' => 'wrong']));
+
+        $this->assertSee('<input class="form-control is-invalid" type="password" id="current_password" name="current_password" required autocomplete="current-password" aria-invalid="true" aria-describedby="current_password-error">', $response);
+        $this->assertSee('<div class="invalid-feedback" id="current_password-error">Mot de passe actuel incorrect.</div>', $response);
+        $this->assertDontSee('id="full_name" name="full_name" value="Amine Benali" required maxlength="255" autocomplete="name" aria-invalid', $response);
+    }
+
     public function test_invalid_values_are_refused(): void
     {
         $this->actingAs(2, 'user', 'holder', 1);

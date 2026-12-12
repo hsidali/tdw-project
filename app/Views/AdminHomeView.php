@@ -5,6 +5,7 @@ namespace App\Views;
 
 use App\Core\View;
 
+/** Administration home: the platform settings (read-only for now). */
 final class AdminHomeView extends View
 {
     /** @param array<int, array{key: string, value: string, description: string}> $settings */
@@ -14,17 +15,14 @@ final class AdminHomeView extends View
 
     public function render(): string
     {
-        $rows = array_map(fn(array $s) => new SettingRowView($s), $this->settings);
-
-        return $this->fill(<<<'HTML'
-<section>
-    <h1>Administration</h1>
-    <h2>Paramètres de la plateforme</h2>
-    <table class="table">
-        <thead><tr><th>Clé</th><th>Valeur</th><th>Description</th></tr></thead>
-        <tbody>{{rows}}</tbody>
-    </table>
-</section>
-HTML, ['rows' => $rows]);
+        return $this->fill('{{header}}<h2 class="h5 mb-3">Paramètres de la plateforme</h2>{{table}}', [
+            'header' => new PageHeaderView('Administration'),
+            'table'  => new TableView(
+                ['Clé', 'Valeur', 'Description'],
+                array_map(fn(array $s) => new SettingRowView($s), $this->settings),
+                'Paramètres de la plateforme',
+                'Aucun paramètre.',
+            ),
+        ]);
     }
 }

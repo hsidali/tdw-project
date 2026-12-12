@@ -1,81 +1,138 @@
-/* TDW: shared styles */
-*, *::before, *::after { box-sizing: border-box; }
+/*
+ * TDW: the platform's own styles, loaded after Bootstrap 5.3.
+ * Bootstrap does the layout, forms, tables and alerts; this file only sets
+ * the platform's colours and a few adjustments. Change the brand colour in
+ * :root and every button, link and focus ring follows.
+ */
 
 :root {
-    --ink: #1d2330;
-    --muted: #5b6475;
-    --line: #dde1e8;
-    --bg: #f6f7f9;
-    --brand: #0b5d3b;
-    --brand-ink: #ffffff;
+    --tdw-brand: #0b5d3b;        /* institutional green: 7.6:1 on white */
+    --tdw-brand-dark: #08452c;   /* hover and pressed */
+    --tdw-brand-rgb: 11, 93, 59;
+    --tdw-brand-tint: #e7f1ec;   /* light background tinted with the brand */
+    --tdw-ink: #1b2430;
+    --tdw-muted: #4f5b6b;        /* secondary text: 7:1 on white */
+    --tdw-line: #d9dee5;
+    --tdw-page: #f5f7f6;
+
+    /* Bootstrap's own variables, pointed at the brand. */
+    --bs-body-color: var(--tdw-ink);
+    --bs-body-bg: var(--tdw-page);
+    --bs-secondary-color: var(--tdw-muted);
+    --bs-border-color: var(--tdw-line);
+    --bs-link-color: var(--tdw-brand);
+    --bs-link-color-rgb: var(--tdw-brand-rgb);
+    --bs-link-hover-color: var(--tdw-brand-dark);
+    --bs-link-hover-color-rgb: 8, 69, 44;
+    --bs-focus-ring-color: rgba(var(--tdw-brand-rgb), .35);
+    --bs-primary: var(--tdw-brand);
+    --bs-primary-rgb: var(--tdw-brand-rgb);
 }
 
-body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: var(--ink);
-    background: var(--bg);
-    line-height: 1.5;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
+code { color: var(--tdw-brand-dark); font-size: .85em; }
+::selection { background: rgba(var(--tdw-brand-rgb), .22); color: inherit; }
+a { text-underline-offset: .2em; }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
+
+/* Keyboard focus is always visible, in the brand colour. */
+:focus-visible { outline: 3px solid rgba(var(--tdw-brand-rgb), .55); outline-offset: 2px; }
+.btn:focus-visible, .form-control:focus, .nav-link:focus-visible {
+    box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
 }
 
-a { color: var(--brand); }
-
-.site-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem;
-    padding: .75rem 1.25rem;
-    background: var(--brand);
-    color: var(--brand-ink);
-}
-.site-header a { color: var(--brand-ink); text-decoration: none; }
-.brand { font-weight: 700; }
-
-.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
-.menu .who { opacity: .85; }
-.inline { display: inline; margin: 0; }
-.menu button {
-    background: transparent;
-    color: var(--brand-ink);
-    border: 1px solid currentColor;
-    border-radius: 4px;
-    padding: .2rem .6rem;
-    cursor: pointer;
+/* Skip link: hidden until reached with the keyboard. */
+.skip-link {
+    position: absolute; top: .5rem; left: .5rem; z-index: 1080;
+    padding: .5rem .75rem; background: #fff; color: var(--tdw-brand); border-radius: .375rem;
 }
 
-.container { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem; }
+/* ---- Header and menu -------------------------------------------------- */
 
-.site-footer { padding: 1rem 1.25rem; color: var(--muted); border-top: 1px solid var(--line); font-size: .9rem; }
-
-.card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem; }
-.narrow { max-width: 420px; margin: 0 auto; }
-
-form label { display: block; margin-top: .75rem; font-weight: 600; }
-form input[type="text"], form input[type="password"] {
-    width: 100%; padding: .5rem; border: 1px solid var(--line); border-radius: 4px; font: inherit;
+.site-header { background: var(--tdw-brand); box-shadow: 0 2px 8px rgba(16, 32, 24, .12); }
+.site-header .navbar {
+    /* Lighter than Bootstrap's 55% white so menu links pass contrast on green. */
+    --bs-navbar-color: rgba(255, 255, 255, .86);
+    --bs-navbar-hover-color: #fff;
+    --bs-navbar-active-color: #fff;
+    --bs-navbar-brand-color: #fff;
+    --bs-navbar-brand-hover-color: #fff;
+    --bs-navbar-toggler-border-color: rgba(255, 255, 255, .5);
 }
-form button[type="submit"] { margin-top: 1rem; }
-.card button[type="submit"] {
-    background: var(--brand); color: var(--brand-ink); border: 0; border-radius: 4px; padding: .55rem 1rem; font: inherit; cursor: pointer;
+.site-header .navbar-brand { font-weight: 700; white-space: normal; line-height: 1.25; }
+/* Collapsed menu: the long site name shares the first row with the menu button. */
+@media (max-width: 1199.98px) {
+    .site-header .navbar-brand { flex: 1 1 0; min-width: 0; margin-right: .75rem; }
+}
+.site-header .nav-link, .site-header .who { white-space: nowrap; }
+.site-header .nav-link.active { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .45em; }
+.site-header .who { color: rgba(255, 255, 255, .86); }
+.site-header .btn-outline-light:focus-visible,
+.site-header .navbar-toggler:focus-visible { box-shadow: 0 0 0 .25rem rgba(255, 255, 255, .5); }
+
+/* ---- Buttons ---------------------------------------------------------- */
+
+.btn-primary {
+    --bs-btn-bg: var(--tdw-brand);
+    --bs-btn-border-color: var(--tdw-brand);
+    --bs-btn-hover-bg: var(--tdw-brand-dark);
+    --bs-btn-hover-border-color: var(--tdw-brand-dark);
+    --bs-btn-active-bg: var(--tdw-brand-dark);
+    --bs-btn-active-border-color: var(--tdw-brand-dark);
+    --bs-btn-disabled-bg: var(--tdw-brand);
+    --bs-btn-disabled-border-color: var(--tdw-brand);
+    --bs-btn-focus-shadow-rgb: var(--tdw-brand-rgb);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--tdw-brand);
+    --bs-btn-border-color: var(--tdw-brand);
+    --bs-btn-hover-bg: var(--tdw-brand);
+    --bs-btn-hover-border-color: var(--tdw-brand);
+    --bs-btn-active-bg: var(--tdw-brand-dark);
+    --bs-btn-active-border-color: var(--tdw-brand-dark);
+    --bs-btn-focus-shadow-rgb: var(--tdw-brand-rgb);
+}
+.btn-light { --bs-btn-color: var(--tdw-brand); font-weight: 600; }
+
+/* ---- Page structure --------------------------------------------------- */
+
+.page-header { margin-bottom: 1.75rem; }
+.page-header h1 { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem); font-weight: 700; margin-bottom: .35rem; }
+.lead-text { color: var(--tdw-muted); font-size: 1.075rem; max-width: 68ch; margin-bottom: 0; }
+
+.home-intro { max-width: 52rem; padding: 1.5rem 0 1rem; }
+.home-intro h1 { font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem); font-weight: 750; line-height: 1.12; margin-bottom: 1rem; }
+
+.form-card { border-color: var(--tdw-line); box-shadow: 0 6px 20px rgba(16, 32, 24, .07); }
+.form-card .card-body { padding: 1.75rem; }
+@media (max-width: 575.98px) { .form-card .card-body { padding: 1.25rem; } }
+
+.form-label { font-weight: 600; margin-bottom: .3rem; }
+.form-control:focus { border-color: var(--tdw-brand); }
+fieldset legend { font-weight: 700; }
+
+/* ---- Tables ----------------------------------------------------------- */
+
+/* overflow-y: the hidden caption must not add a vertical scrollbar. */
+.data-table { background: #fff; border: 1px solid var(--tdw-line); border-radius: .5rem; overflow-y: hidden; }
+.data-table .table { --bs-table-bg: transparent; font-variant-numeric: tabular-nums; min-width: 40rem; } /* narrower screens scroll sideways */
+.data-table thead th {
+    background: var(--tdw-brand-tint); color: var(--tdw-ink);
+    font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+    border-bottom-color: var(--tdw-line); white-space: nowrap;
+}
+.data-table td, .data-table th { padding: .7rem .9rem; }
+.data-table tbody tr:last-child td { border-bottom: 0; }
+
+.empty-state {
+    padding: 1.25rem; color: var(--tdw-muted); background: #fff;
+    border: 1px dashed var(--tdw-line); border-radius: .5rem;
 }
 
-.table { width: 100%; border-collapse: collapse; background: #fff; }
-.table th, .table td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid var(--line); }
-.table th { background: var(--bg); }
+/* ---- Error pages and footer ------------------------------------------- */
 
-@media (max-width: 600px) {
-    .table, .table tbody, .table tr, .table td { display: block; }
-    .table thead { display: none; }
-    .table tr { border-bottom: 1px solid var(--line); padding: .5rem 0; }
-    .table td { border: 0; padding: .15rem .75rem; }
-}
+.error-page { max-width: 36rem; margin: 2rem auto; text-align: center; }
+.error-page .error-code { font-size: 4.5rem; font-weight: 800; line-height: 1; color: rgba(var(--tdw-brand-rgb), .25); margin-bottom: .5rem; }
+.error-page h1 { font-size: 1.6rem; font-weight: 700; }
+.error-page .lead-text { margin: .5rem auto 1.5rem; }
 
-.muted { color: var(--muted); }
-.alert { padding: .6rem .8rem; border-radius: 4px; border: 1px solid; margin: 0 0 1rem; }
-.alert-error { background: #fdecec; border-color: #e5a3a3; color: #8a1c1c; }
-.alert-success { background: #e8f5ee; border-color: #9fd0b4; color: #0b5d3b; }
+.site-footer { border-top: 1px solid var(--tdw-line); color: var(--tdw-muted); font-size: .9rem; background: #fff; }

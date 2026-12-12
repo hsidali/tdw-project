@@ -19,23 +19,22 @@ final class LoginView extends View
     public function render(): string
     {
         return $this->fill(<<<'HTML'
-<section class="card narrow">
-    <h1>Connexion</h1>
-    {{error}}
-    <form method="post" action="{{action}}">
-        {{csrf}}
-        <label for="username">Nom d'utilisateur</label>
-        <input type="text" id="username" name="username" value="{{username}}" required autocomplete="username">
-        <label for="password">Mot de passe</label>
-        <input type="password" id="password" name="password" required autocomplete="current-password">
-        <button type="submit">Se connecter</button>
-    </form>
-</section>
+<h1 class="h3 mb-4">Connexion</h1>
+{{error}}
+<form method="post" action="{{action}}">
+    {{csrf}}
+    {{username}}
+    {{password}}
+    <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+</form>
 HTML, [
             'error'    => $this->error === null ? [] : new AlertView('error', $this->error),
             'action'   => Url::to('auth', 'login'),
             'csrf'     => new CsrfFieldView($this->csrfToken),
-            'username' => $this->username,
+            'username' => new FormFieldView('username', "Nom d'utilisateur", value: $this->username,
+                attributes: ['required' => true, 'autocomplete' => 'username', 'autocapitalize' => 'none']),
+            'password' => new FormFieldView('password', 'Mot de passe', 'password',
+                attributes: ['required' => true, 'autocomplete' => 'current-password']),
         ]);
     }
 }
