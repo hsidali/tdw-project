@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\AdminController;
 use App\Controllers\AuthController;
+use App\Controllers\CallController;
 use App\Controllers\HomeController;
 
 /*
@@ -15,6 +16,7 @@ use App\Controllers\HomeController;
  */
 return [
     'home/index'  => [HomeController::class, 'index', ['GET'], 'public'],
+    'call/open'   => [CallController::class, 'open', ['GET'], 'public'],
     'auth/login'  => [AuthController::class, 'login', ['GET'], 'public'],
     'auth/logout' => [AuthController::class, 'logout', ['POST'], 'logged_in'],
     'admin/index' => [AdminController::class, 'index', ['GET'], ['admin', 'superadmin']],

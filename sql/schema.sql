@@ -8,6 +8,8 @@ USE `TDW`;
 SET NAMES utf8mb4 COLLATE utf8mb4_bin;
 
 -- Importing this file again resets the tables (and their data).
+-- Foreign keys are switched off while the tables are dropped and recreated.
+SET FOREIGN_KEY_CHECKS = 0;
 
 -- Platform settings: texts shown on public pages and tunable thresholds.
 DROP TABLE IF EXISTS `setting`;
@@ -17,3 +19,170 @@ CREATE TABLE `setting` (
     `description` VARCHAR(255) NOT NULL DEFAULT '',
     PRIMARY KEY (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ---------------------------------------------------------------------
+-- Reference data. Every table here is logically deleted: `deleted_at`
+-- and `deleted_by` are set instead of removing the row, and every read
+-- for ordinary users filters on `deleted_at IS NULL`.
+-- `deleted_by` and `created_by` will point to the account table, whose
+-- foreign keys are added with it (ticket 03).
+-- ---------------------------------------------------------------------
+
+-- Administrative grouping of institutions (Centre, Est, Ouest: the CRU).
+DROP TABLE IF EXISTS `region`;
+CREATE TABLE `region` (
+    `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `code`       VARCHAR(16)  NOT NULL,
+    `name`       VARCHAR(100) NOT NULL,
+    `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `deleted_at` DATETIME     NULL DEFAULT NULL,
+    `deleted_by` INT UNSIGNED NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_region_code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- Province where an institution is located (address only, never grouping).
+DROP TABLE IF EXISTS `wilaya`;
+CREATE TABLE `wilaya` (
+    `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `code`       CHAR(2)      NOT NULL,
+    `name`       VARCHAR(100) NOT NULL,
+    `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `deleted_at` DATETIME     NULL DEFAULT NULL,
+    `deleted_by` INT UNSIGNED NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_wilaya_code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- Algerian higher-education establishment. Its region and its wilaya are
+-- independent: one wilaya can hold institutions of different regions.
+-- validation_mode: 'auto' activates new holders once their email is
+-- confirmed, 'manager' waits for the manager's approval.
+DROP TABLE IF EXISTS `institution`;
+CREATE TABLE `institution` (
+    `id`              INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+    `name`            VARCHAR(255)  NOT NULL,
+    `acronym`         VARCHAR(32)   NOT NULL DEFAULT '',
+    `type`            ENUM('university', 'school', 'research_center', 'other') NOT NULL DEFAULT 'university',
+    `region_id`       INT UNSIGNED  NOT NULL,
+    `wilaya_id`       INT UNSIGNED  NOT NULL,
+    `city`            VARCHAR(100)  NOT NULL DEFAULT '',
+    `address`         VARCHAR(255)  NOT NULL DEFAULT '',
+    `lat`             DECIMAL(9,6)  NULL DEFAULT NULL,
+    `lng`             DECIMAL(9,6)  NULL DEFAULT NULL,
+    `logo_path`       VARCHAR(255)  NULL DEFAULT NULL,
+    `validation_mode` ENUM('auto', 'manager') NOT NULL DEFAULT 'manager',
+    `is_active`       TINYINT(1)    NOT NULL DEFAULT 1,
+    `created_at`      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `deleted_at`      DATETIME      NULL DEFAULT NULL,
+    `deleted_by`      INT UNSIGNED  NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `ix_institution_region` (`region_id`),
+    KEY `ix_institution_wilaya` (`wilaya_id`),
+    CONSTRAINT `fk_institution_region` FOREIGN KEY (`region_id`) REFERENCES `region` (`id`),
+    CONSTRAINT `fk_institution_wilaya` FOREIGN KEY (`wilaya_id`) REFERENCES `wilaya` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- Partner countries. The continent is a fixed list, so it is an ENUM and
+-- not a table. lat/lng is the centre used by the map.
+DROP TABLE IF EXISTS `country`;
+CREATE TABLE `country` (
+    `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `iso2`       CHAR(2)      NOT NULL,
+    `name`       VARCHAR(100) NOT NULL,
+    `continent`  ENUM('AF', 'EU', 'AS', 'NA', 'SA', 'OC') NOT NULL,
+    `lat`        DECIMAL(9,6) NOT NULL,
+    `lng`        DECIMAL(9,6) NOT NULL,
+    `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `deleted_at` DATETIME     NULL DEFAULT NULL,
+    `deleted_by` INT UNSIGNED NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_country_iso2` (`iso2`),
+    KEY `ix_country_continent` (`continent`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- A funder's scheme. budget_mode: 'none' when the program fixes the
+-- amounts itself (ICM / Erasmus+ KA171, Erasmus Mundus), 'estimate' when
+-- the holder gives a budget estimate.
+DROP TABLE IF EXISTS `funding_program`;
+CREATE TABLE `funding_program` (
+    `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `name`        VARCHAR(255) NOT NULL,
+    `acronym`     VARCHAR(32)  NOT NULL DEFAULT '',
+    `description` TEXT         NULL,
+    `funder`      VARCHAR(255) NOT NULL DEFAULT '',
+    `scope_hint`  ENUM('national', 'international') NULL DEFAULT NULL,
+    `budget_mode` ENUM('none', 'estimate') NOT NULL DEFAULT 'estimate',
+    `website`     VARCHAR(255) NULL DEFAULT NULL,
+    `logo_path`   VARCHAR(255) NULL DEFAULT NULL,
+    `created_by`  INT UNSIGNED NULL DEFAULT NULL,
+    `created_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `deleted_at`  DATETIME     NULL DEFAULT NULL,
+    `deleted_by`  INT UNSIGNED NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- One round of a funding program. `call` is a reserved word in MySQL:
+-- always write it with backticks. Open or closed is computed from the
+-- deadline (a DATE, open until the end of that day); NULL = always open.
+DROP TABLE IF EXISTS `call`;
+CREATE TABLE `call` (
+    `id`                  INT UNSIGNED      NOT NULL AUTO_INCREMENT,
+    `program_id`          INT UNSIGNED      NOT NULL,
+    `title`               VARCHAR(255)      NOT NULL,
+    `year`                SMALLINT UNSIGNED NOT NULL,
+    `opens_at`            DATE              NULL DEFAULT NULL,
+    `deadline`            DATE              NULL DEFAULT NULL,
+    `results_expected_at` DATE              NULL DEFAULT NULL,
+    `description`         TEXT              NULL,
+    `created_by`          INT UNSIGNED      NULL DEFAULT NULL,
+    `created_at`          DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`          DATETIME          NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `deleted_at`          DATETIME          NULL DEFAULT NULL,
+    `deleted_by`          INT UNSIGNED      NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `ix_call_program` (`program_id`),
+    KEY `ix_call_deadline` (`deadline`),
+    CONSTRAINT `fk_call_program` FOREIGN KEY (`program_id`) REFERENCES `funding_program` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- The nature of a project (research, cooperation, mobility, training).
+DROP TABLE IF EXISTS `project_type`;
+CREATE TABLE `project_type` (
+    `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `label`       VARCHAR(100) NOT NULL,
+    `description` VARCHAR(255) NOT NULL DEFAULT '',
+    `created_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `deleted_at`  DATETIME     NULL DEFAULT NULL,
+    `deleted_by`  INT UNSIGNED NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- Shared list of failure causes. The flags say where a cause may be
+-- chosen: abandoning an intention, archiving a never-submitted project,
+-- or a refusal. is_other marks the "Other" entry, which takes free text.
+DROP TABLE IF EXISTS `failure_cause`;
+CREATE TABLE `failure_cause` (
+    `id`                     INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `code`                   VARCHAR(32)  NOT NULL,
+    `label`                  VARCHAR(100) NOT NULL,
+    `description`            VARCHAR(255) NOT NULL DEFAULT '',
+    `applies_abandon`        TINYINT(1)   NOT NULL DEFAULT 0,
+    `applies_non_submission` TINYINT(1)   NOT NULL DEFAULT 0,
+    `applies_refusal`        TINYINT(1)   NOT NULL DEFAULT 0,
+    `is_other`               TINYINT(1)   NOT NULL DEFAULT 0,
+    `created_at`             DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`             DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `deleted_at`             DATETIME     NULL DEFAULT NULL,
+    `deleted_by`             INT UNSIGNED NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_failure_cause_code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+SET FOREIGN_KEY_CHECKS = 1;
