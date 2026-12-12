@@ -54,7 +54,7 @@ Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/
 | Submit button | `<button type="submit" class="btn btn-primary">Action</button>`; secondary: `btn btn-outline-primary` |
 | Refusal or confirmation message | `new AlertView('error', $message)` / `new AlertView('success', $message)`; after a redirect use `$session->flash($message)`, which the layout shows once |
 | Data table | `new TableView($headers, $rowViews, $caption, $emptyMessage)`; each row view renders a `<tr>` of plain `<td>`; dates `d/m/Y` in a `text-nowrap` cell |
-| A grid of cards (calls on the home page and on "Appels ouverts") | `new CardGridView()`; a call card is `new CallCardView(, $today)` |
+| A grid of cards (calls on the home page and on "Appels ouverts") | `new CardGridView($cardViews)`; a call card is `new CallCardView($call, $today)` |
 | An account status | `new StatusPillView('active')`: a coloured pill that always writes the status in words |
 | Nothing to list | `new EmptyStateView('Aucun …')` |
 | A new menu entry | one line in `MenuView::ENTRIES`: label, controller, action, ability |
