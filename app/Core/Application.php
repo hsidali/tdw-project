@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Models\AuditLog;
 use App\Models\Setting;
 use App\Views\ErrorView;
 use App\Views\Layout;
@@ -16,8 +17,10 @@ use Throwable;
  */
 final class Application
 {
-    /** @var array<string, array{0: class-string<Controller>, 1: string, 2: string[], 3: string|string[]}> */
+    /** @var array<string, array{0: class-string<Controller>, 1: string, 2: string[], 3: string}> */
     private array $routes;
+
+    private AccessPolicy $policy;
 
     public function __construct(
         private PDO $db,
@@ -27,6 +30,7 @@ final class Application
         private array $config,
     ) {
         $this->routes = require dirname(__DIR__) . '/routes.php';
+        $this->policy = new AccessPolicy();
     }
 
     public function db(): PDO { return $this->db; }
@@ -34,6 +38,13 @@ final class Application
     public function clock(): Clock { return $this->clock; }
     public function uploadDir(): string { return $this->uploadDir; }
     public function config(string $key, mixed $default = null): mixed { return $this->config[$key] ?? $default; }
+    public function policy(): AccessPolicy { return $this->policy; }
+
+    /** The audit-log recorder for one request: the acting account is read from its session at each entry. */
+    public function auditLog(Request $request): AuditLog
+    {
+        return new AuditLog($this->db, $this->clock, fn() => $request->account(), $request->ip);
+    }
 
     public function handle(Request $request): Response
     {
@@ -66,20 +77,18 @@ final class Application
             return $this->error($request, 404, "La page « $shown » n'existe pas.");
         }
 
-        [$class, $method, $httpMethods, $access] = $route;
+        [$class, $method, $httpMethods, $ability] = $route;
 
         if (!in_array($request->method, $httpMethods, true)) {
             return $this->error($request, 405, 'Méthode non autorisée pour cette page.');
         }
 
         $account = $request->account();
-        if ($access !== 'public') {
+        if (!$this->policy->allows($account, $ability)) {
             if ($account === null) {
                 return Response::redirect(Url::to('auth', 'login'));
             }
-            if (is_array($access) && !in_array($account['role'], $access, true)) {
-                return $this->error($request, 403, "Vous n'avez pas accès à cette page.");
-            }
+            return $this->error($request, 403, "Vous n'avez pas accès à cette page.");
         }
 
         // Every POST must carry the session's CSRF token.
@@ -103,6 +112,8 @@ final class Application
             title: $title,
             content: $content,
             account: $request->account(),
+            policy: $this->policy,
+            flash: $request->session->pullFlash(),
             csrfToken: Csrf::token($request->session),
             year: (int) $this->clock->now()->format('Y'),
         );

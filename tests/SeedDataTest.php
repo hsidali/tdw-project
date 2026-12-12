@@ -67,6 +67,23 @@ final class SeedDataTest extends TestCase
         $this->assertSame(1, $this->count('SELECT COUNT(*) FROM `failure_cause` WHERE `is_other` = 1'), 'Une seule cause « Autre ».');
     }
 
+    public function test_accounts_and_audit_log_have_at_least_three_rows(): void
+    {
+        foreach (['account', 'audit_log'] as $table) {
+            $count = $this->count("SELECT COUNT(*) FROM `$table`");
+            $this->assertTrue($count >= 3, "La table $table n'a que $count ligne(s).");
+        }
+    }
+
+    public function test_one_active_account_of_each_role_is_seeded(): void
+    {
+        $roles = $this->db->query("SELECT `role`, COUNT(*) FROM `account` WHERE `status` = 'active' AND `deleted_at` IS NULL GROUP BY `role`")->fetchAll(\PDO::FETCH_KEY_PAIR);
+
+        foreach (['holder', 'manager', 'ministry', 'admin', 'superadmin'] as $role) {
+            $this->assertTrue(($roles[$role] ?? 0) >= 1, "Aucun compte actif de rôle $role.");
+        }
+    }
+
     private function count(string $sql): int
     {
         return (int) $this->db->query($sql)->fetchColumn();

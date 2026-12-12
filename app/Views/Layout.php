@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Views;
 
+use App\Core\AccessPolicy;
 use App\Core\View;
 
 /** The shared page frame: header with the menu, main content, footer. */
@@ -13,6 +14,8 @@ final class Layout extends View
         private string $title,
         private View $content,
         private ?array $account,
+        private AccessPolicy $policy,
+        private ?string $flash,
         private string $csrfToken,
         private int $year,
     ) {
@@ -36,6 +39,7 @@ final class Layout extends View
         <nav class="menu">{{menu}}</nav>
     </header>
     <main class="container">
+        {{flash}}
         {{content}}
     </main>
     <footer class="site-footer">
@@ -47,7 +51,8 @@ HTML, [
             'csrfToken' => $this->csrfToken,
             'title'     => $this->title,
             'siteName'  => $this->siteName,
-            'menu'      => new MenuView($this->account, $this->csrfToken),
+            'menu'      => new MenuView($this->account, $this->policy, $this->csrfToken),
+            'flash'     => $this->flash === null ? [] : new AlertView('success', $this->flash),
             'content'   => $this->content,
             'year'      => $this->year,
         ]);

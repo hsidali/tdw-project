@@ -1,0 +1,40 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+/**
+ * The one place that answers "can this account do this action on this
+ * record?". The route table names the ability each page needs, the
+ * application asks before calling the controller, and controllers ask again
+ * for record-level checks. Nothing else in the code compares roles.
+ *
+ * Abilities are strings: 'public', 'logged_in', or 'subject.verb'. An
+ * ability nobody declared here is refused to everyone.
+ */
+final class AccessPolicy
+{
+    /**
+     * @param array{id: int, role: string, institution_id?: ?int}|null $account The logged-in account, or null.
+     * @param array|null $record The record concerned, when the answer depends on it.
+     */
+    public function allows(?array $account, string $ability, ?array $record = null): bool
+    {
+        if ($ability === 'public') {
+            return true;
+        }
+        if ($account === null) {
+            return false;
+        }
+        $role = $account['role'];
+
+        return match ($ability) {
+            'logged_in'            => true,
+            // An account edits its own profile, and no one else's.
+            'account.edit_profile' => $record !== null && (int) $record['id'] === (int) $account['id'],
+            'admin.panel'          => in_array($role, ['admin', 'superadmin'], true),
+            'audit.read'           => $role === 'superadmin',
+            default                => false,
+        };
+    }
+}
