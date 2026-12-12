@@ -115,3 +115,26 @@ INSERT INTO `failure_cause` (`id`, `code`, `label`, `description`, `applies_aban
 (5, 'scientific_quality', 'Qualité scientifique', 'Qualité scientifique jugée insuffisante.', 0, 1, 1, 0),
 (6, 'evaluation_criteria', 'Critères d''évaluation', 'Note insuffisante sur les critères de l''évaluateur.', 0, 0, 1, 0),
 (7, 'other', 'Autre', 'Cause précisée en texte libre.', 1, 1, 1, 1);
+
+-- ---------------------------------------------------------------------
+-- Accounts. Passwords are stored with password_hash() (bcrypt).
+-- admin/admin, user/user, manager/manager and ministry/ministry are the
+-- demo accounts. The superadmin's credentials are kept private by the
+-- developers: only its hash is here.
+-- ---------------------------------------------------------------------
+INSERT INTO `account` (`id`, `username`, `email`, `password_hash`, `full_name`, `phone`, `role`, `institution_id`, `status`, `email_verified_at`, `created_at`) VALUES
+(1, 'admin', 'admin@tdw.local', '$2y$12$5NuzcLSSpurwqjvEoRVvzOtmC1zdAO0z1oRyeqXQdcfC7t9Y.56Ei', 'Nadia Meziane', '+213 21 00 00 01', 'admin', NULL, 'active', '2026-09-01 09:00:00', '2026-09-01 09:00:00'),
+(2, 'user', 'user@tdw.local', '$2y$12$i9yAZeQLLGBI8YOwH2i/zuTOpx6f.GQVPrV81j7qIBRt9kNe.We1y', 'Amine Benali', '+213 550 00 00 02', 'holder', 1, 'active', '2026-09-15 10:30:00', '2026-09-15 10:00:00'),
+(3, 'manager', 'manager@tdw.local', '$2y$12$eKSAmnlH3IpFv2VozPSMt.YIn/awVzPrzI7QwfQvJ8qW9tpRfZEIe', 'Samira Haddad', '+213 21 51 00 03', 'manager', 1, 'active', '2026-09-02 09:00:00', '2026-09-02 09:00:00'),
+(4, 'ministry', 'ministry@tdw.local', '$2y$12$YAe5dXbYIndZiPkLCo75tuWfpi8NlZBEGcjhddjgydpcQGnPMOFkq', 'Karim Bouzid', NULL, 'ministry', NULL, 'active', '2026-09-02 09:30:00', '2026-09-02 09:30:00'),
+(5, 'devteam', 'devteam@tdw.local', '$2y$12$HkA5.c5k/sYS8TwoWJxYhux9h2mYTzcBpnKzx9MBS5yzaGcevzPEO', 'Équipe de développement', NULL, 'superadmin', NULL, 'active', '2026-09-01 08:00:00', '2026-09-01 08:00:00');
+
+-- The duplicate call was deleted by the admin.
+UPDATE `call` SET `deleted_by` = 1 WHERE `id` = 11;
+
+-- A few security events from before the demo.
+INSERT INTO `audit_log` (`account_id`, `account_role`, `action`, `entity_type`, `entity_id`, `old_values`, `new_values`, `ip`, `created_at`) VALUES
+(1, 'admin', 'login', 'account', 1, NULL, NULL, '192.168.1.10', '2026-12-01 08:55:00'),
+(1, 'admin', 'soft_delete', 'call', 11, NULL, '{"deleted_at": "2026-12-01 09:00:00"}', '192.168.1.10', '2026-12-01 09:00:00'),
+(NULL, NULL, 'login_failed', 'account', 2, NULL, '{"username": "user", "reason": "wrong_credentials"}', '192.168.1.24', '2026-12-02 14:12:00'),
+(2, 'holder', 'login', 'account', 2, NULL, NULL, '192.168.1.24', '2026-12-02 14:13:00');

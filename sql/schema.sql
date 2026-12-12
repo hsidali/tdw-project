@@ -24,8 +24,8 @@ CREATE TABLE `setting` (
 -- Reference data. Every table here is logically deleted: `deleted_at`
 -- and `deleted_by` are set instead of removing the row, and every read
 -- for ordinary users filters on `deleted_at IS NULL`.
--- `deleted_by` and `created_by` will point to the account table, whose
--- foreign keys are added with it (ticket 03).
+-- `deleted_by` and `created_by` point to the `account` table; those
+-- foreign keys are added after it, at the end of this file.
 -- ---------------------------------------------------------------------
 
 -- Administrative grouping of institutions (Centre, Est, Ouest: the CRU).
@@ -184,5 +184,82 @@ CREATE TABLE `failure_cause` (
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_failure_cause_code` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ---------------------------------------------------------------------
+-- Accounts and security
+-- ---------------------------------------------------------------------
+
+-- A login on the platform, with one role and one account status.
+-- Holders and managers belong to an institution; ministry, admin and
+-- superadmin accounts have none (checked in PHP, MySQL can't say it).
+-- status: pending_email -> (pending_manager) -> active; a manager can set
+-- rejected (with rejection_reason) or suspended. Only active accounts log in.
+-- Accounts are logically deleted, like reference data.
+DROP TABLE IF EXISTS `account`;
+CREATE TABLE `account` (
+    `id`                INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `username`          VARCHAR(50)  NOT NULL,
+    `email`             VARCHAR(255) NOT NULL,
+    `password_hash`     VARCHAR(255) NOT NULL,
+    `full_name`         VARCHAR(255) NOT NULL,
+    `phone`             VARCHAR(32)  NULL DEFAULT NULL,
+    `role`              ENUM('holder', 'manager', 'ministry', 'admin', 'superadmin') NOT NULL,
+    `institution_id`    INT UNSIGNED NULL DEFAULT NULL,
+    `status`            ENUM('pending_email', 'pending_manager', 'active', 'rejected', 'suspended') NOT NULL DEFAULT 'pending_email',
+    `rejection_reason`  VARCHAR(500) NULL DEFAULT NULL,
+    `email_verified_at` DATETIME     NULL DEFAULT NULL,
+    `approved_by`       INT UNSIGNED NULL DEFAULT NULL,
+    `approved_at`       DATETIME     NULL DEFAULT NULL,
+    `last_login_at`     DATETIME     NULL DEFAULT NULL,
+    `created_at`        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `deleted_at`        DATETIME     NULL DEFAULT NULL,
+    `deleted_by`        INT UNSIGNED NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_account_username` (`username`),
+    UNIQUE KEY `uq_account_email` (`email`),
+    KEY `ix_account_institution` (`institution_id`),
+    -- The unconfirmed-account cleanup deletes on (status, created_at).
+    KEY `ix_account_status_created` (`status`, `created_at`),
+    CONSTRAINT `fk_account_institution` FOREIGN KEY (`institution_id`) REFERENCES `institution` (`id`),
+    CONSTRAINT `fk_account_approved_by` FOREIGN KEY (`approved_by`) REFERENCES `account` (`id`),
+    CONSTRAINT `fk_account_deleted_by` FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- Append-only record of every write and security event (login, failed
+-- login, logout, account actions...). Never updated, never deleted; only
+-- the superadmin reads it. account_id is NULL when nobody is logged in
+-- (a failed login); account_role is copied so the row stays true even if
+-- the account's role changes later. old_values/new_values hold JSON.
+DROP TABLE IF EXISTS `audit_log`;
+CREATE TABLE `audit_log` (
+    `id`           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `account_id`   INT UNSIGNED    NULL DEFAULT NULL,
+    `account_role` VARCHAR(20)     NULL DEFAULT NULL,
+    `action`       VARCHAR(32)     NOT NULL,
+    `entity_type`  VARCHAR(32)     NULL DEFAULT NULL,
+    `entity_id`    INT UNSIGNED    NULL DEFAULT NULL,
+    `old_values`   JSON            NULL DEFAULT NULL,
+    `new_values`   JSON            NULL DEFAULT NULL,
+    `ip`           VARCHAR(45)     NOT NULL DEFAULT '',
+    `created_at`   DATETIME        NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `ix_audit_entity` (`entity_type`, `entity_id`),
+    KEY `ix_audit_account` (`account_id`),
+    KEY `ix_audit_created` (`created_at`),
+    CONSTRAINT `fk_audit_account` FOREIGN KEY (`account_id`) REFERENCES `account` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- Now that `account` exists: who created and who deleted reference rows.
+ALTER TABLE `region`          ADD CONSTRAINT `fk_region_deleted_by`          FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
+ALTER TABLE `wilaya`          ADD CONSTRAINT `fk_wilaya_deleted_by`          FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
+ALTER TABLE `institution`     ADD CONSTRAINT `fk_institution_deleted_by`     FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
+ALTER TABLE `country`         ADD CONSTRAINT `fk_country_deleted_by`         FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
+ALTER TABLE `funding_program` ADD CONSTRAINT `fk_funding_program_created_by` FOREIGN KEY (`created_by`) REFERENCES `account` (`id`),
+                              ADD CONSTRAINT `fk_funding_program_deleted_by` FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
+ALTER TABLE `call`            ADD CONSTRAINT `fk_call_created_by`            FOREIGN KEY (`created_by`) REFERENCES `account` (`id`),
+                              ADD CONSTRAINT `fk_call_deleted_by`            FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
+ALTER TABLE `project_type`    ADD CONSTRAINT `fk_project_type_deleted_by`    FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
+ALTER TABLE `failure_cause`   ADD CONSTRAINT `fk_failure_cause_deleted_by`   FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
 
 SET FOREIGN_KEY_CHECKS = 1;

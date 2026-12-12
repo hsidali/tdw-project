@@ -25,6 +25,22 @@ final class AccessTest extends TestCase
         $this->assertDontSee('followup_quiet_days', $response);
     }
 
+    public function test_holder_who_logged_in_is_refused_the_admin_page(): void
+    {
+        $this->post(['controller' => 'auth', 'action' => 'login'], ['username' => 'user', 'password' => 'user']);
+
+        $this->assertStatus(403, $this->get(self::ADMIN_PAGE));
+    }
+
+    public function test_manager_and_ministry_are_refused_the_admin_page(): void
+    {
+        foreach ([[3, 'manager', 'manager', 1], [4, 'ministry', 'ministry', null]] as [$id, $username, $role, $institution]) {
+            $this->actingAs($id, $username, $role, $institution);
+
+            $this->assertStatus(403, $this->get(self::ADMIN_PAGE));
+        }
+    }
+
     public function test_admin_opens_the_admin_page_and_sees_the_settings(): void
     {
         $this->actingAs(1, 'admin', 'admin');

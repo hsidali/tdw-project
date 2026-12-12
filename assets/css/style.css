@@ -74,3 +74,8 @@ form button[type="submit"] { margin-top: 1rem; }
     .table tr { border-bottom: 1px solid var(--line); padding: .5rem 0; }
     .table td { border: 0; padding: .15rem .75rem; }
 }
+
+.muted { color: var(--muted); }
+.alert { padding: .6rem .8rem; border-radius: 4px; border: 1px solid; margin: 0 0 1rem; }
+.alert-error { background: #fdecec; border-color: #e5a3a3; color: #8a1c1c; }
+.alert-success { background: #e8f5ee; border-color: #9fd0b4; color: #0b5d3b; }

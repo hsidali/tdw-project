@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Models\AuditLog;
+use App\Views\ErrorView;
+
 /** Base class of every controller. Controllers hold no SQL and no HTML. */
 abstract class Controller
 {
@@ -21,5 +24,23 @@ abstract class Controller
     protected function redirect(string $url): Response
     {
         return Response::redirect($url);
+    }
+
+    /** The 403 page, for a record the policy refuses to this account. */
+    protected function forbidden(): Response
+    {
+        return $this->page('Erreur 403', new ErrorView(403, "Vous n'avez pas accès à cette page."), 403);
+    }
+
+    /** Asks the access policy whether the logged-in account may do $ability (on $record). */
+    protected function can(string $ability, ?array $record = null): bool
+    {
+        return $this->app->policy()->allows($this->request->account(), $ability, $record);
+    }
+
+    /** The audit-log recorder for this request. Every write records itself through it. */
+    protected function auditLog(): AuditLog
+    {
+        return $this->app->auditLog($this->request);
     }
 }

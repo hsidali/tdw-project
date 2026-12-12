@@ -26,6 +26,9 @@ abstract class TestCase
     /** The browser's session, kept between the requests of one test. */
     protected array $session = [];
 
+    /** How many times the application gave the session a new ID. */
+    protected int $sessionIdRegenerations = 0;
+
     public function setUp(): void
     {
         self::$connection ??= TestDatabase::connect();
@@ -60,7 +63,7 @@ abstract class TestCase
     /** GET index.php?{query} */
     protected function get(array $query = []): Response
     {
-        $request = new Request('GET', $query, [], [], new Session($this->session), '127.0.0.1');
+        $request = new Request('GET', $query, [], [], $this->browserSession(), '127.0.0.1');
         return $this->app()->handle($request);
     }
 
@@ -73,8 +76,13 @@ abstract class TestCase
         if (!array_key_exists('csrf_token', $form)) {
             $form['csrf_token'] = $this->csrfToken();
         }
-        $request = new Request('POST', $query, $form, [], new Session($this->session), '127.0.0.1');
+        $request = new Request('POST', $query, $form, [], $this->browserSession(), '127.0.0.1');
         return $this->app()->handle($request);
+    }
+
+    private function browserSession(): Session
+    {
+        return new Session($this->session, function (): void { $this->sessionIdRegenerations++; });
     }
 
     /** The CSRF token the layout gives to the current session. */
@@ -88,9 +96,9 @@ abstract class TestCase
     }
 
     /** Puts an account in the session, as if it had logged in. */
-    protected function actingAs(int $id, string $username, string $role): void
+    protected function actingAs(int $id, string $username, string $role, ?int $institutionId = null): void
     {
-        $this->session['account'] = ['id' => $id, 'username' => $username, 'role' => $role];
+        $this->session['account'] = ['id' => $id, 'username' => $username, 'role' => $role, 'institution_id' => $institutionId];
     }
 
     // ---------------------------------------------------------------

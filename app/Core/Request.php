@@ -24,7 +24,7 @@ final class Request
             $_GET,
             $_POST,
             $_FILES,
-            new Session($_SESSION),
+            new Session($_SESSION, fn() => session_regenerate_id(true)),
             $_SERVER['REMOTE_ADDR'] ?? '',
         );
     }
@@ -43,7 +43,7 @@ final class Request
         return is_string($value) ? $value : $default;
     }
 
-    /** @return array{id: int, username: string, role: string}|null The logged-in account, or null. */
+    /** @return array{id: int, username: string, role: string, institution_id: ?int}|null The logged-in account, or null. */
     public function account(): ?array
     {
         return $this->session->get('account');

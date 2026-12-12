@@ -3,3 +3,4 @@
 !/storage/uploads/index.php
 /storage/logs/*
 !/storage/logs/index.php
+*.local.md

@@ -20,6 +20,22 @@ return ['db' => ['port' => 3307]];
 
 Every page goes through `index.php`, with the route in the query string: `index.php?controller=admin&action=index`. With no parameters, the home page is shown.
 
+## Demo accounts
+
+| Username | Password | Role |
+|---|---|---|
+| `admin` | `admin` | Admin |
+| `user` | `user` | Holder (ESI) |
+| `manager` | `manager` | Manager of ESI, `user`'s institution |
+| `ministry` | `ministry` | Ministry user (read-only) |
+
+The superadmin account exists too; its credentials are kept by the developers.
+
+## Permissions and audit log
+
+- `app/Core/AccessPolicy.php` is the only place that decides who may do what: `allows($account, $ability, $record)`. Each route in `app/routes.php` names the ability it needs, the menu shows an entry only if its ability is granted, and controllers call `$this->can($ability, $record)` for record-level checks. No other code compares roles.
+- `app/Models/AuditLog.php` is the only writer of the `audit_log` table. Every write and security event goes through `record($action, $entityType, $entityId, $old, $new)`; the acting account, its role, the IP address and the time are added by the recorder. Controllers get it with `$this->auditLog()` and pass it to the model that writes; security events that change no record (login, failed login, logout) are recorded by the controller directly.
+
 ## Tests
 
 The tests run against a separate database, `TDW_test`, which the runner drops and rebuilds from `sql/schema.sql` and `sql/seed.sql` on every run. The `TDW` database is never touched.
