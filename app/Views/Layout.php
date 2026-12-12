@@ -39,6 +39,8 @@ final class Layout extends View
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{csrfToken}}">
     <title>{{title}} · {{siteName}}</title>
+    <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+    <meta name="theme-color" content="#0b5d3b">
     <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
@@ -48,7 +50,7 @@ final class Layout extends View
     <header class="site-header">
         <nav class="navbar navbar-expand-xl" data-bs-theme="dark" aria-label="Menu principal">
             <div class="container">
-                <a class="navbar-brand" href="index.php">{{siteName}}</a>
+                <a class="navbar-brand d-flex align-items-center gap-2" href="index.php">{{mark}}<span>{{siteName}}</span></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Afficher le menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
@@ -62,11 +64,7 @@ final class Layout extends View
         {{flash}}
         {{content}}
     </main>
-    <footer class="site-footer">
-        <div class="container py-3">
-            © {{year}} {{siteName}} · Ministère de l'Enseignement supérieur et de la Recherche scientifique
-        </div>
-    </footer>
+    {{footer}}
 </body>
 </html>
 HTML, [
@@ -76,7 +74,8 @@ HTML, [
             'menu'      => new MenuView($this->account, $this->currentRoute, $this->policy, $this->csrfToken),
             'flash'     => $this->flash === null ? [] : new AlertView('success', $this->flash),
             'content'   => $this->content,
-            'year'      => $this->year,
+            'mark'      => new BrandMarkView(),
+            'footer'    => new FooterView($this->siteName, $this->year, $this->account !== null),
         ]);
     }
 }

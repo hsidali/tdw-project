@@ -407,4 +407,15 @@ final class ManagerAccountsTest extends TestCase
         $row['entity_id'] = $row['entity_id'] === null ? null : (int) $row['entity_id'];
         return $row;
     }
+
+    public function test_holder_states_are_shown_as_labelled_pills(): void
+    {
+        $this->insertHolder('mis_de_cote', 1, 'suspended');
+        $this->actAsManager();
+
+        $response = $this->get(self::ACCOUNTS);
+
+        $this->assertSee('<span class="status-pill pill-ok">Actif</span>', $response);
+        $this->assertSee('<span class="status-pill pill-bad">Suspendu</span>', $response);
+    }
 }

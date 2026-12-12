@@ -139,4 +139,15 @@ final class OpenCallsTest extends TestCase
         );
         $stmt->execute([$programId, $title, 2027, $deadline, $deleted ? '2026-11-01 10:00:00' : null]);
     }
+
+    public function test_calls_are_shown_as_cards_with_their_badge(): void
+    {
+        $this->clock->set('2026-12-12 10:00:00');
+
+        $response = $this->get(self::PAGE);
+
+        $this->assertSee('class="card call-card', $response);
+        $this->assertSee('Dans 68 jours', $response);
+        $this->assertDontSee('<table', $response);
+    }
 }

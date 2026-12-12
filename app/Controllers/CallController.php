@@ -14,8 +14,9 @@ final class CallController extends Controller
     /** Public page: the calls still open today, by the application's clock. */
     public function open(): Response
     {
-        $calls = (new Call($this->app->db()))->openOn($this->app->clock()->now());
+        $now = $this->app->clock()->now();
+        $calls = (new Call($this->app->db()))->openOn($now);
         $intro = (new Setting($this->app->db()))->get('open_calls_intro');
-        return $this->page('Appels ouverts', new OpenCallsView($intro, $calls));
+        return $this->page('Appels ouverts', new OpenCallsView($intro, $calls, $now));
     }
 }

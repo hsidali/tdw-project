@@ -34,7 +34,7 @@ HTML, [
             'fullName' => $this->account['full_name'],
             'username' => $this->account['username'],
             'email'    => $this->account['email'],
-            'state'    => $suspended ? 'Suspendu' : 'Actif',
+            'state'    => new StatusPillView($this->account['status']),
             'action'   => Url::to('manager', $suspended ? 'reactivate' : 'suspend', ['id' => (int) $this->account['id']]),
             'csrf'     => new CsrfFieldView($this->csrfToken),
             'class'    => $suspended ? 'btn btn-success btn-sm' : 'btn btn-outline-danger btn-sm',
