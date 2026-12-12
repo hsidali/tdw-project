@@ -21,6 +21,8 @@ return [
     'home/index'    => [HomeController::class, 'index', ['GET'], 'public'],
     'call/open'     => [CallController::class, 'open', ['GET'], 'public'],
     'auth/login'    => [AuthController::class, 'login', ['GET', 'POST'], 'public'],
+    'auth/signup'   => [AuthController::class, 'signup', ['GET', 'POST'], 'public'],
+    'auth/confirm'  => [AuthController::class, 'confirm', ['GET'], 'public'],
     'auth/logout'   => [AuthController::class, 'logout', ['POST'], 'logged_in'],
     'profile/edit'  => [ProfileController::class, 'edit', ['GET', 'POST'], 'logged_in'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],

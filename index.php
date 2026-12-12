@@ -10,6 +10,7 @@ use App\Core\Application;
 use App\Core\Database;
 use App\Core\LogMailer;
 use App\Core\Request;
+use App\Core\SmtpMailer;
 use App\Core\SystemClock;
 
 require __DIR__ . '/app/bootstrap.php';
@@ -31,7 +32,8 @@ try {
 
 $app = new Application(
     $db,
-    new LogMailer($config['mail_log']),
+    // SMTP when configured and PHPMailer is installed, else emails go to the log file.
+    SmtpMailer::isAvailable($config['smtp']) ? new SmtpMailer($config['smtp']) : new LogMailer($config['mail_log']),
     new SystemClock(),
     $config['upload_dir'],
     $config,

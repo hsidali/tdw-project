@@ -226,6 +226,23 @@ CREATE TABLE `account` (
     CONSTRAINT `fk_account_deleted_by` FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- Email confirmation links. Only the SHA-256 hash of the random token is
+-- kept; the token itself travels by email. A link is valid until
+-- expires_at and works once (used_at is then set). The row goes with its
+-- account when the unconfirmed-account cleanup deletes it.
+DROP TABLE IF EXISTS `email_verification`;
+CREATE TABLE `email_verification` (
+    `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `account_id` INT UNSIGNED NOT NULL,
+    `token_hash` CHAR(64)     NOT NULL,
+    `expires_at` DATETIME     NOT NULL,
+    `used_at`    DATETIME     NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_email_verification_token` (`token_hash`),
+    KEY `ix_email_verification_account` (`account_id`),
+    CONSTRAINT `fk_email_verification_account` FOREIGN KEY (`account_id`) REFERENCES `account` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
 -- Append-only record of every write and security event (login, failed
 -- login, logout, account actions...). Never updated, never deleted; only
 -- the superadmin reads it. account_id is NULL when nobody is logged in

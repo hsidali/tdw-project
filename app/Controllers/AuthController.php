@@ -8,8 +8,12 @@ use App\Core\Csrf;
 use App\Core\Response;
 use App\Core\Url;
 use App\Models\Account;
+use App\Models\Institution;
+use App\Views\EmailConfirmationView;
 use App\Views\LoginView;
 use App\Views\NarrowCardView;
+use App\Views\SignUpView;
+use PDOException;
 
 final class AuthController extends Controller
 {
@@ -33,6 +37,105 @@ final class AuthController extends Controller
         $this->request->session->clear();
         $this->request->session->regenerateId();
         return $this->redirect(Url::to('home'));
+    }
+
+    /**
+     * GET: the sign-up form. POST: creates the holder account and emails the
+     * confirmation link. Accounts left unconfirmed for over 24 hours are
+     * deleted first, on every request here, so their email can be used again.
+     */
+    public function signup(): Response
+    {
+        if ($this->request->account() !== null) {
+            return $this->redirect(Url::to('home'));
+        }
+        $accounts = new Account($this->app->db());
+        $accounts->deleteUnconfirmed($this->app->clock()->now(), $this->auditLog());
+
+        if ($this->request->method === 'GET') {
+            return $this->signupForm([], []);
+        }
+
+        $values = [
+            'username'       => trim($this->request->input('username', '')),
+            'email'          => trim($this->request->input('email', '')),
+            'full_name'      => trim($this->request->input('full_name', '')),
+            'institution_id' => trim($this->request->input('institution_id', '')),
+        ];
+        $password = $this->request->input('password', '');
+        $errors = $accounts->validateSignUp($values['username'], $values['email'], $values['full_name'], $password, $values['institution_id']);
+
+        if ($errors === []) {
+            try {
+                $accounts->registerHolder(
+                    $values['username'], $values['email'], $values['full_name'], $password, (int) $values['institution_id'],
+                    $this->app->clock()->now(), $this->auditLog(),
+                    fn(string $token) => $this->sendConfirmationEmail($values['email'], $values['full_name'], $token),
+                );
+            } catch (PDOException $e) {
+                if ($e->getCode() !== '23000') {
+                    throw $e;
+                }
+                // A username or email taken since the check: show it as a field error.
+                $errors = $accounts->validateSignUp($values['username'], $values['email'], $values['full_name'], $password, $values['institution_id']);
+                if ($errors === []) { // some other constraint failed: nothing was saved, so don't claim success
+                    throw $e;
+                }
+            }
+        }
+        if ($errors !== []) {
+            return $this->signupForm($values, $errors);
+        }
+
+        $this->request->session->flash('Compte créé. Un e-mail de confirmation a été envoyé à ' . strtolower($values['email'])
+            . ' : cliquez sur le lien qu\'il contient dans les 24 heures.');
+        return $this->redirect(Url::to('auth', 'login'));
+    }
+
+    /** The link of the confirmation email: GET with the token in the query string. */
+    public function confirm(): Response
+    {
+        $result = (new Account($this->app->db()))->confirmEmail(
+            $this->request->query('token', ''), $this->app->clock()->now(), $this->auditLog()
+        );
+
+        if (isset($result['error'])) {
+            $message = match ($result['error']) {
+                'used'    => 'Ce lien a déjà été utilisé.',
+                'expired' => 'Ce lien a expiré. Inscrivez-vous de nouveau avec la même adresse e-mail.',
+                default   => 'Ce lien n\'est pas valide.',
+            };
+            return $this->page('Lien refusé',
+                new NarrowCardView(new EmailConfirmationView('error', $message, 'S\'inscrire', Url::to('auth', 'signup'))), 400);
+        }
+
+        $view = $result['status'] === 'active'
+            ? new EmailConfirmationView('success', 'Adresse confirmée. Votre compte est actif : vous pouvez vous connecter.', 'Se connecter', Url::to('auth', 'login'))
+            : new EmailConfirmationView('success', 'Adresse confirmée. Votre compte attend la validation du gestionnaire de votre établissement : vous pourrez vous connecter dès qu\'il l\'aura approuvé.', 'Retour à l\'accueil', Url::to('home'));
+        return $this->page('Adresse confirmée', new NarrowCardView($view));
+    }
+
+    /** @param array<string, string> $values what was typed  @param array<string, string> $errors by field name */
+    private function signupForm(array $values, array $errors): Response
+    {
+        $institutions = [];
+        foreach ((new Institution($this->app->db()))->selectable() as $institution) {
+            $institutions[$institution['id']] = $institution['acronym'] . ' — ' . $institution['name'];
+        }
+        $view = new SignUpView(Csrf::token($this->request->session), $institutions, $values, $errors);
+        return $this->page('Inscription', new NarrowCardView($view), $errors === [] ? 200 : 422);
+    }
+
+    private function sendConfirmationEmail(string $to, string $fullName, string $token): void
+    {
+        $link = rtrim((string) $this->app->config('base_url', 'http://localhost/TDW-Project/'), '/') . '/'
+            . Url::to('auth', 'confirm', ['token' => $token]);
+        $this->app->mailer()->send(
+            strtolower($to),
+            'Confirmez votre adresse e-mail',
+            "Bonjour $fullName,\n\nPour confirmer votre adresse e-mail et terminer votre inscription, ouvrez ce lien (valable 24 heures) :\n\n$link\n\n"
+            . "Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message.\n"
+        );
     }
 
     private function attempt(): Response
