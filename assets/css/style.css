@@ -218,9 +218,8 @@ body { background: linear-gradient(180deg, #e9f2ed 0, var(--tdw-page) 22rem) no-
 .site-header .nav-link:hover { background: rgba(255, 255, 255, .1); }
 .site-header .nav-link.active { background: rgba(255, 255, 255, .18); text-decoration: none; }
 
-/* Form cards: a brand bar on top. */
-.form-card { position: relative; border-radius: .85rem; overflow: hidden; }
-.form-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--tdw-brand); }
+/* Form cards. */
+.form-card { border-radius: .85rem; overflow: hidden; }
 
 /* Messages: a coloured edge and softer corners. */
 .alert { border-radius: .6rem; border-width: 0 0 0 4px; box-shadow: 0 1px 3px rgba(16, 32, 24, .06); }
