@@ -21,6 +21,6 @@
 Implemented in 33aeebd. Interim choices that later tickets must pick up:
 
 - **03 (login):** the login form exists (GET) but `auth/login` accepts no POST yet, so submitting it gives 405. `app/routes.php` declares allowed roles per route, checked once in `Application::dispatch`; replace this with the access policy rather than extend it. Logout (`auth/logout`, POST + CSRF) clears the session but is not audit-logged and does not regenerate the session ID yet. The session key is `account` (`Request::account()`).
-- **04 (sign-up):** production uses `LogMailer` (writes to `storage/logs/mail.log`); swap in PHPMailer over SMTP behind the `Mailer` interface.
+- **04 (sign-up):** production uses `LogMailer` (writes to `storage/logs/mail.log.php`); swap in PHPMailer over SMTP behind the `Mailer` interface.
 - **12 (documents):** `storage/uploads` sits under the web root; without `.htaccess`, stored files must not be guessable or must move outside `htdocs`.
 - `sql/schema.sql` starts each table with `DROP TABLE IF EXISTS`, so re-importing resets it. The test runner splits SQL on `;` at the end of a line: no triggers or procedures in those files.

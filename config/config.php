@@ -19,7 +19,7 @@ $config = [
         'password' => '',
     ],
     'upload_dir' => dirname(__DIR__) . '/storage/uploads',
-    'mail_log'   => dirname(__DIR__) . '/storage/logs/mail.log',
+    'mail_log'   => dirname(__DIR__) . '/storage/logs/mail.log.php',
 ];
 
 $local = __DIR__ . '/config.local.php';

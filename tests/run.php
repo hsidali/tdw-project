@@ -13,6 +13,12 @@
  */
 declare(strict_types=1);
 
+// The project sits in htdocs without .htaccess: refuse to run from a browser.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
 use Tests\Support\AssertionFailed;
 use Tests\Support\TestCase;
 use Tests\Support\TestDatabase;
