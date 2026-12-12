@@ -136,3 +136,69 @@ fieldset legend { font-weight: 700; }
 .error-page .lead-text { margin: .5rem auto 1.5rem; }
 
 .site-footer { border-top: 1px solid var(--tdw-line); color: var(--tdw-muted); font-size: .9rem; background: #fff; }
+
+/* ---- Home page ---------------------------------------------------------- */
+
+.hero {
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(135deg, var(--tdw-brand-dark) 0%, var(--tdw-brand) 55%, #1f7a53 100%);
+    border-radius: 1rem; padding: clamp(1.75rem, 1rem + 4vw, 4rem);
+    box-shadow: 0 10px 30px rgba(16, 32, 24, .18);
+}
+.hero-art {
+    position: absolute; right: -4rem; top: 50%; width: min(34rem, 80%); transform: translateY(-50%);
+    color: rgba(255, 255, 255, .16); pointer-events: none;
+}
+.hero-body { position: relative; max-width: 40rem; }
+.hero-kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; font-weight: 700; color: rgba(255, 255, 255, .85); margin-bottom: .75rem; }
+.hero h1 { font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.1rem); font-weight: 750; line-height: 1.1; margin-bottom: 1rem; }
+.hero-lead { font-size: 1.125rem; color: rgba(255, 255, 255, .92); margin-bottom: 0; }
+.hero-count { margin: 1.5rem 0 0; color: rgba(255, 255, 255, .9); }
+.hero-count strong { font-size: 1.5rem; margin-right: .25rem; }
+.hero .btn-light { color: var(--tdw-brand-dark); }
+
+.home-section { margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); }
+.section-title { font-size: clamp(1.4rem, 1.2rem + .8vw, 1.8rem); font-weight: 700; }
+
+/* Call cards */
+.call-card {
+    border-color: var(--tdw-line); border-radius: .85rem; overflow: hidden; background: #fff;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+.call-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(16, 32, 24, .13); }
+@media (prefers-reduced-motion: reduce) { .call-card { transition: none; } .call-card:hover { transform: none; } }
+
+.call-card-top { position: relative; }
+.call-banner { position: relative; height: 8.5rem; color: rgba(255, 255, 255, .22); overflow: hidden; }
+.call-banner svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.call-banner-acronym {
+    position: absolute; left: 1.1rem; bottom: .8rem; right: 1rem; color: #fff;
+    font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.1;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.call-banner-0 { background: linear-gradient(135deg, #08452c, #1f7a53); }
+.call-banner-1 { background: linear-gradient(135deg, #0f4c75, #2a7fb8); }
+.call-banner-2 { background: linear-gradient(135deg, #5b2a86, #8a55b8); }
+.call-banner-3 { background: linear-gradient(135deg, #8a4b08, #b8751f); }
+
+.call-badge { position: absolute; top: .75rem; right: .75rem; font-size: .78rem; font-weight: 700; padding: .4rem .65rem; border-radius: 2rem; }
+.call-badge-open { background: #fff; color: var(--tdw-brand-dark); }
+.call-badge-urgent { background: #fff3cd; color: #664d03; }
+
+.call-meta { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; color: var(--tdw-muted); margin-bottom: .35rem; }
+.call-title { font-weight: 700; line-height: 1.3; margin-bottom: .6rem; }
+.call-text {
+    color: var(--tdw-muted); font-size: .95rem; margin-bottom: 1rem;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.call-facts { margin: 0; padding-top: .85rem; border-top: 1px solid var(--tdw-line); display: grid; gap: .35rem; font-size: .9rem; }
+.call-facts div { display: flex; justify-content: space-between; gap: 1rem; }
+.call-facts dt { font-weight: 600; color: var(--tdw-muted); }
+.call-facts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* How it works */
+.step { background: #fff; border: 1px solid var(--tdw-line); border-radius: .85rem; padding: 1.5rem; }
+.step-number {
+    display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; margin-bottom: .9rem;
+    border-radius: 50%; background: var(--tdw-brand-tint); color: var(--tdw-brand-dark); font-weight: 800;
+}

@@ -18,13 +18,14 @@ final class Call extends Model
      * Nearest deadline first, calls without a deadline last. Logically
      * deleted calls, and calls of a logically deleted program, are left out.
      *
-     * @return array<int, array{id: int, title: string, year: int, deadline: ?string, program_name: string, program_acronym: string}>
+     * @return array<int, array{id: int, title: string, year: int, deadline: ?string, description: ?string, program_id: int, program_name: string, program_acronym: string, funder: string, scope_hint: ?string, website: ?string}>
      */
     public function openOn(DateTimeImmutable $today): array
     {
         $stmt = $this->db->prepare(
-            'SELECT c.`id`, c.`title`, c.`year`, c.`deadline`,
-                    p.`name` AS `program_name`, p.`acronym` AS `program_acronym`
+            'SELECT c.`id`, c.`title`, c.`year`, c.`deadline`, c.`description`,
+                    p.`id` AS `program_id`, p.`name` AS `program_name`, p.`acronym` AS `program_acronym`,
+                    p.`funder`, p.`scope_hint`, p.`website`
              FROM `call` c
              JOIN `funding_program` p ON p.`id` = c.`program_id`
              WHERE c.`deleted_at` IS NULL
