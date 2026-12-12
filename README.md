@@ -31,6 +31,12 @@ Every page goes through `index.php`, with the route in the query string: `index.
 
 The superadmin account exists too; its credentials are kept by the developers.
 
+## Sign-up and emails
+
+Holders sign up at `index.php?controller=auth&action=signup` and confirm their address with the link in the email (valid 24 hours, single use). Accounts still unconfirmed after 24 hours are deleted at the start of every sign-up request: the only physical delete of the platform, audit-logged.
+
+The email link starts with `base_url` and the mail goes through `app/Core/SmtpMailer.php` (PHPMailer) when `smtp.host` is set in `config/config.php` (override it in `config/config.local.php`) **and** a local copy of PHPMailer's `Exception.php`, `PHPMailer.php` and `SMTP.php` sits in `app/Lib/PHPMailer/`. Otherwise each email is written to `storage/logs/mail.log.php`, where the link can be copied during a demo.
+
 ## Permissions and audit log
 
 - `app/Core/AccessPolicy.php` is the only place that decides who may do what: `allows($account, $ability, $record)`. Each route in `app/routes.php` names the ability it needs, the menu shows an entry only if its ability is granted, and controllers call `$this->can($ability, $record)` for record-level checks. No other code compares roles.

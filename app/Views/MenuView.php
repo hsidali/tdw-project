@@ -45,8 +45,11 @@ final class MenuView extends View
         if ($this->account === null) {
             return $this->fill(<<<'HTML'
 <ul class="navbar-nav me-auto">{{links}}</ul>
-<a class="btn btn-light btn-sm my-2 my-xl-0" href="{{login}}">Connexion</a>
-HTML, ['links' => $links, 'login' => Url::to('auth', 'login')]);
+<div class="d-flex flex-wrap gap-2 my-2 my-xl-0">
+    <a class="btn btn-outline-light btn-sm" href="{{signup}}">Inscription</a>
+    <a class="btn btn-light btn-sm" href="{{login}}">Connexion</a>
+</div>
+HTML, ['links' => $links, 'login' => Url::to('auth', 'login'), 'signup' => Url::to('auth', 'signup')]);
         }
         return $this->fill(<<<'HTML'
 <ul class="navbar-nav me-auto">{{links}}</ul>
