@@ -50,7 +50,7 @@ Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/
 |---|---|
 | Page title (+ intro line) | `new PageHeaderView('Titre', $intro)` |
 | A short form on its own (login, profile, sign-up) | the controller wraps the form view: `new NarrowCardView($formView)` |
-| A form field with label, hint and error | `new FormFieldView('phone', 'Téléphone', 'tel', $value, $errors['phone'] ?? null, ['maxlength' => 32], hint: '…')`; a password field gets no value |
+| A form field with label, hint and error | `new FormFieldView('phone', 'Téléphone', 'tel', $value, $errors['phone'] ?? null, ['maxlength' => 32], hint: '…')`; a password field gets no value; `id: 'x'` when the same field repeats on a page |
 | Submit button | `<button type="submit" class="btn btn-primary">Action</button>`; secondary: `btn btn-outline-primary` |
 | Refusal or confirmation message | `new AlertView('error', $message)` / `new AlertView('success', $message)`; after a redirect use `$session->flash($message)`, which the layout shows once |
 | Data table | `new TableView($headers, $rowViews, $caption, $emptyMessage)`; each row view renders a `<tr>` of plain `<td>`; dates `d/m/Y` in a `text-nowrap` cell |

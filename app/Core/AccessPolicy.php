@@ -32,6 +32,12 @@ final class AccessPolicy
             'logged_in'            => true,
             // An account edits its own profile, and no one else's.
             'account.edit_profile' => $record !== null && (int) $record['id'] === (int) $account['id'],
+            // A manager runs the one institution their account belongs to.
+            'institution.manage'   => $role === 'manager' && ($account['institution_id'] ?? null) !== null,
+            // A manager moderates the holders of their own institution, nobody else.
+            'account.moderate'     => $role === 'manager' && ($account['institution_id'] ?? null) !== null
+                && $record !== null && ($record['role'] ?? null) === 'holder'
+                && (int) $record['institution_id'] === (int) $account['institution_id'],
             'admin.panel'          => in_array($role, ['admin', 'superadmin'], true),
             'audit.read'           => $role === 'superadmin',
             default                => false,

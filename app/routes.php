@@ -5,6 +5,7 @@ use App\Controllers\AdminController;
 use App\Controllers\AuthController;
 use App\Controllers\CallController;
 use App\Controllers\HomeController;
+use App\Controllers\ManagerController;
 use App\Controllers\ProfileController;
 
 /*
@@ -25,5 +26,11 @@ return [
     'auth/confirm'  => [AuthController::class, 'confirm', ['GET'], 'public'],
     'auth/logout'   => [AuthController::class, 'logout', ['POST'], 'logged_in'],
     'profile/edit'  => [ProfileController::class, 'edit', ['GET', 'POST'], 'logged_in'],
+    'manager/settings'   => [ManagerController::class, 'settings', ['GET', 'POST'], 'institution.manage'],
+    'manager/accounts'   => [ManagerController::class, 'accounts', ['GET'], 'institution.manage'],
+    'manager/approve'    => [ManagerController::class, 'approve', ['POST'], 'institution.manage'],
+    'manager/reject'     => [ManagerController::class, 'reject', ['POST'], 'institution.manage'],
+    'manager/suspend'    => [ManagerController::class, 'suspend', ['POST'], 'institution.manage'],
+    'manager/reactivate' => [ManagerController::class, 'reactivate', ['POST'], 'institution.manage'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
 ];

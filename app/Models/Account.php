@@ -48,6 +48,14 @@ final class Account extends Model
         return $account;
     }
 
+    /** Whether the account exists, is not deleted and has the `active` status. */
+    public function isActive(int $id): bool
+    {
+        $stmt = $this->db->prepare("SELECT 1 FROM `account` WHERE `id` = ? AND `status` = 'active' AND `deleted_at` IS NULL");
+        $stmt->execute([$id]);
+        return $stmt->fetchColumn() !== false;
+    }
+
     /** The id of the live account with this username, or null. */
     public function idOfUsername(string $username): ?int
     {
@@ -61,11 +69,11 @@ final class Account extends Model
         $stmt->execute([$at->format('Y-m-d H:i:s'), $id]);
     }
 
-    /** @return array{id: int, username: string, email: string, full_name: string, phone: ?string, role: string, institution_id: ?int}|null */
+    /** @return array{id: int, username: string, email: string, full_name: string, phone: ?string, role: string, institution_id: ?int, status: string}|null */
     public function find(int $id): ?array
     {
         $stmt = $this->db->prepare(
-            'SELECT `id`, `username`, `email`, `full_name`, `phone`, `role`, `institution_id`
+            'SELECT `id`, `username`, `email`, `full_name`, `phone`, `role`, `institution_id`, `status`
              FROM `account` WHERE `id` = ? AND `deleted_at` IS NULL'
         );
         $stmt->execute([$id]);
@@ -283,6 +291,113 @@ final class Account extends Model
             }
             return count($stale);
         });
+    }
+
+    // ---------------------------------------------------------------
+    // A manager's moderation of the holders of their institution
+    // ---------------------------------------------------------------
+
+    /** The longest rejection reason (the `rejection_reason` column). */
+    public const REASON_MAX = 500;
+
+    /**
+     * The holders of an institution waiting for the manager's approval,
+     * oldest first.
+     *
+     * @return array<int, array{id: int, username: string, email: string, full_name: string, email_verified_at: ?string}>
+     */
+    public function pendingOf(int $institutionId): array
+    {
+        return $this->holdersWithStatus($institutionId, ['pending_manager'], '`email_verified_at`, `id`');
+    }
+
+    /**
+     * The active and suspended holders of an institution, by name.
+     *
+     * @return array<int, array{id: int, username: string, email: string, full_name: string, status: string}>
+     */
+    public function activeAndSuspendedOf(int $institutionId): array
+    {
+        return $this->holdersWithStatus($institutionId, ['active', 'suspended'], '`full_name`, `id`');
+    }
+
+    /** The error to show under the reason field, or null when the reason is fine. */
+    public static function rejectionReasonError(string $reason): ?string
+    {
+        if ($reason === '') {
+            return 'Le motif du refus est obligatoire.';
+        }
+        if (mb_strlen($reason) > self::REASON_MAX) {
+            return 'Le motif ne doit pas dépasser ' . self::REASON_MAX . ' caractères.';
+        }
+        return null;
+    }
+
+    /** pending_manager -> active, by $approverId. False when the account is not waiting (anymore). */
+    public function approve(int $id, int $approverId, DateTimeImmutable $now, AuditLog $audit): bool
+    {
+        return $this->moderate($id, 'pending_manager', 'approve', 'active',
+            ['approved_by' => $approverId, 'approved_at' => $now->format('Y-m-d H:i:s')], $audit);
+    }
+
+    /** pending_manager -> rejected, with the reason the holder will read. $reason must have passed rejectionReasonError(). */
+    public function reject(int $id, string $reason, AuditLog $audit): bool
+    {
+        return $this->moderate($id, 'pending_manager', 'reject', 'rejected', ['rejection_reason' => $reason], $audit);
+    }
+
+    /** active -> suspended: the holder can no longer log in. */
+    public function suspend(int $id, AuditLog $audit): bool
+    {
+        return $this->moderate($id, 'active', 'suspend', 'suspended', [], $audit);
+    }
+
+    /** suspended -> active. */
+    public function reactivate(int $id, AuditLog $audit): bool
+    {
+        return $this->moderate($id, 'suspended', 'reactivate', 'active', [], $audit);
+    }
+
+    /**
+     * Moves an account from one status to another, setting $extra columns,
+     * and audit-logs it. The row is locked, so two managers clicking at once
+     * cannot both succeed. False when the account was not in $from.
+     *
+     * @param array<string, string|int> $extra Column => value, written with the status and logged as new values (never a secret).
+     */
+    private function moderate(int $id, string $from, string $action, string $to, array $extra, AuditLog $audit): bool
+    {
+        return $this->transaction(function () use ($id, $from, $action, $to, $extra, $audit): bool {
+            $stmt = $this->db->prepare('SELECT `status` FROM `account` WHERE `id` = ? AND `deleted_at` IS NULL FOR UPDATE');
+            $stmt->execute([$id]);
+            if ($stmt->fetchColumn() !== $from) {
+                return false;
+            }
+            $columns = ['status' => $to] + $extra;
+            $sets = implode(', ', array_map(fn(string $c) => "`$c` = ?", array_keys($columns)));
+            $stmt = $this->db->prepare("UPDATE `account` SET $sets WHERE `id` = ?");
+            $stmt->execute([...array_values($columns), $id]);
+
+            $logged = ['status' => $to] + array_diff_key($extra, ['approved_by' => 1, 'approved_at' => 1]);
+            $audit->record($action, 'account', $id, ['status' => $from], $logged);
+            return true;
+        });
+    }
+
+    /**
+     * @param string[] $statuses
+     * @return array<int, array<string, mixed>>
+     */
+    private function holdersWithStatus(int $institutionId, array $statuses, string $orderBy): array
+    {
+        $marks = implode(', ', array_fill(0, count($statuses), '?'));
+        $stmt = $this->db->prepare(
+            "SELECT `id`, `username`, `email`, `full_name`, `status`, `email_verified_at` FROM `account`
+             WHERE `role` = 'holder' AND `institution_id` = ? AND `deleted_at` IS NULL AND `status` IN ($marks)
+             ORDER BY $orderBy"
+        );
+        $stmt->execute([$institutionId, ...$statuses]);
+        return array_map(fn(array $r) => ['id' => (int) $r['id']] + $r, $stmt->fetchAll());
     }
 
     private static function normalizeEmail(string $email): string

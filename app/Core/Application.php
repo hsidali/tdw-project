@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Models\Account;
 use App\Models\AuditLog;
 use App\Models\Setting;
 use App\Views\ErrorView;
@@ -81,6 +82,12 @@ final class Application
 
         if (!in_array($request->method, $httpMethods, true)) {
             return $this->error($request, 405, 'Méthode non autorisée pour cette page.');
+        }
+
+        // An account suspended (or deleted) after it logged in loses its session at once.
+        if ($request->account() !== null && !(new Account($this->db))->isActive($request->account()['id'])) {
+            $request->session->clear();
+            $request->session->regenerateId();
         }
 
         $account = $request->account();
