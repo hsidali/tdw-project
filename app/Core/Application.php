@@ -1,0 +1,111 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+use App\Models\Setting;
+use App\Views\ErrorView;
+use App\Views\Layout;
+use PDO;
+use Throwable;
+
+/**
+ * The application. It receives all its dependencies when it is built, and
+ * turns one Request into one Response: handle() is the single entry point
+ * used by the front controller and by the tests.
+ */
+final class Application
+{
+    /** @var array<string, array{0: class-string<Controller>, 1: string, 2: string[], 3: string|string[]}> */
+    private array $routes;
+
+    public function __construct(
+        private PDO $db,
+        private Mailer $mailer,
+        private Clock $clock,
+        private string $uploadDir,
+        private array $config,
+    ) {
+        $this->routes = require dirname(__DIR__) . '/routes.php';
+    }
+
+    public function db(): PDO { return $this->db; }
+    public function mailer(): Mailer { return $this->mailer; }
+    public function clock(): Clock { return $this->clock; }
+    public function uploadDir(): string { return $this->uploadDir; }
+    public function config(string $key, mixed $default = null): mixed { return $this->config[$key] ?? $default; }
+
+    public function handle(Request $request): Response
+    {
+        try {
+            return $this->dispatch($request);
+        } catch (Throwable $e) {
+            if ($this->config('debug', false)) {
+                throw $e;
+            }
+            error_log((string) $e);
+            try {
+                return $this->error($request, 500, 'Une erreur interne est survenue.');
+            } catch (Throwable) {
+                // The layout itself failed (for example the database went down): plain text.
+                return new Response(500, ['Content-Type' => 'text/plain; charset=utf-8'], 'Une erreur interne est survenue.');
+            }
+        }
+    }
+
+    private function dispatch(Request $request): Response
+    {
+        // Missing parameters mean the home page; anything that is not a string is unknown.
+        $controller = $request->query['controller'] ?? 'home';
+        $action = $request->query['action'] ?? 'index';
+        $route = is_string($controller) && is_string($action)
+            ? ($this->routes["$controller/$action"] ?? null)
+            : null;
+        if ($route === null) {
+            $shown = is_string($controller) ? $controller : '?';
+            return $this->error($request, 404, "La page « $shown » n'existe pas.");
+        }
+
+        [$class, $method, $httpMethods, $access] = $route;
+
+        if (!in_array($request->method, $httpMethods, true)) {
+            return $this->error($request, 405, 'Méthode non autorisée pour cette page.');
+        }
+
+        $account = $request->account();
+        if ($access !== 'public') {
+            if ($account === null) {
+                return Response::redirect(Url::to('auth', 'login'));
+            }
+            if (is_array($access) && !in_array($account['role'], $access, true)) {
+                return $this->error($request, 403, "Vous n'avez pas accès à cette page.");
+            }
+        }
+
+        // Every POST must carry the session's CSRF token.
+        if ($request->method === 'POST' && !Csrf::isValid($request->session, $request->input(Csrf::FIELD))) {
+            return $this->error($request, 403, 'Jeton de sécurité invalide. Rechargez la page et recommencez.');
+        }
+
+        return (new $class($this, $request))->$method();
+    }
+
+    private function error(Request $request, int $status, string $message): Response
+    {
+        return $this->page($request, "Erreur $status", new ErrorView($status, $message), $status);
+    }
+
+    /** A full HTML page: $content inside the shared layout. */
+    public function page(Request $request, string $title, View $content, int $status = 200): Response
+    {
+        $layout = new Layout(
+            siteName: (new Setting($this->db))->siteName(),
+            title: $title,
+            content: $content,
+            account: $request->account(),
+            csrfToken: Csrf::token($request->session),
+            year: (int) $this->clock->now()->format('Y'),
+        );
+        return Response::html($layout->render(), $status);
+    }
+}

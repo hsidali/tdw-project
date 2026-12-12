@@ -1,0 +1,5 @@
+/config/config.local.php
+/storage/uploads/*
+!/storage/uploads/index.php
+/storage/logs/*
+!/storage/logs/index.php
