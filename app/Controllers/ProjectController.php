@@ -22,15 +22,17 @@ use DateTimeImmutable;
 
 /**
  * A holder's projects: list their own, create one (from scratch or by
- * converting an intention) and edit it while it is a draft or in
- * preparation. Every page needs the 'project.declare' ability; every action
+ * converting an intention), edit it while it is a draft or in
+ * preparation, declare its states and cancel a mistaken submission. Every page needs the 'project.declare' ability; every action
  * on one project also asks the policy 'project.manage' for that project.
  */
 final class ProjectController extends Controller
 {
     private const SCOPES = ['national', 'international'];
     private const CURRENCIES = ['DZD', 'EUR', 'USD'];
-    private const START_STATES = ['draft', 'preparation'];
+    /** The states a project may be created in, and the ones in which it can still be edited. */
+    private const START_STATES = ['draft', 'preparation', 'submitted'];
+    private const EDITABLE_STATES = ['draft', 'preparation'];
 
     /** The holder's own projects; archived ones only with ?archived=1. */
     public function index(): Response
@@ -74,7 +76,9 @@ final class ProjectController extends Controller
         [$values, $errors] = $this->checkedForm();
         $state = $this->request->input('status', 'draft');
         if (!in_array($state, self::START_STATES, true)) {
-            $errors['status'] = 'Choisissez « Brouillon » ou « En préparation ».';
+            $errors['status'] = 'Choisissez « Brouillon », « En préparation » ou « Soumis ».';
+        } elseif ($state === 'submitted' && $values['program_id'] === null) {
+            $errors['program_id'] = 'Un projet soumis a un programme de financement : choisissez-en un.';
         }
         if ($errors !== []) {
             return $this->form($this->typedForm() + ['status' => $state], $errors, $intention['id'] ?? null, 422);
@@ -102,7 +106,7 @@ final class ProjectController extends Controller
         if (!$this->can('project.manage', $project)) {
             return $this->forbidden();
         }
-        if (!in_array($project['status'], self::START_STATES, true)) {
+        if (!in_array($project['status'], self::EDITABLE_STATES, true)) {
             return $this->conflict('Ce projet n\'est plus modifiable : il a été soumis.');
         }
 
@@ -164,6 +168,25 @@ final class ProjectController extends Controller
             return $this->showPage($project, $typed, $error, 422);
         }
         $this->request->session->flash('Déclaration enregistrée.');
+        return $this->redirect(Url::to('project', 'show', ['id' => $project['id']]));
+    }
+
+    /** Cancels a submission declared by mistake; the reason is required. */
+    public function cancel(): Response
+    {
+        $project = $this->target();
+        if ($project instanceof Response) {
+            return $project;
+        }
+
+        $reason = trim($this->request->input('reason', ''));
+        $error = (new ProjectLifecycle($this->app->db()))->cancelSubmission(
+            $project['id'], $reason, $this->app->clock()->now(), $this->request->account()['id'], $this->auditLog(),
+        );
+        if ($error !== null) {
+            return $this->showPage($project, ['reason' => $reason], $error, 422);
+        }
+        $this->request->session->flash('Déclaration annulée.');
         return $this->redirect(Url::to('project', 'show', ['id' => $project['id']]));
     }
 

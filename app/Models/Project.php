@@ -47,7 +47,8 @@ final class Project extends Model
     }
 
     /**
-     * Creates a project at $status ('draft' or 'preparation'). $values holds
+     * Creates a project at $status ('draft', 'preparation' or 'submitted': the last one is
+     * submitted today, so its submission date is today). $values holds
      * the checked form (see FIELDS). With $intentionId the intention becomes
      * `converted` in the same transaction.
      *
@@ -60,12 +61,12 @@ final class Project extends Model
             if ($intentionId !== null && !(new Intention($this->db))->convert($intentionId, $now, $holderId, $audit)) {
                 return null;
             }
-            $columns = array_merge(['intention_id', 'holder_id', 'institution_id', 'status', 'created_at'], self::FIELDS);
+            $columns = array_merge(['intention_id', 'holder_id', 'institution_id', 'status', 'created_at', 'submitted_at'], self::FIELDS);
             $stmt = $this->db->prepare(
                 'INSERT INTO `project` (`' . implode('`, `', $columns) . '`) VALUES (' . implode(', ', array_fill(0, count($columns), '?')) . ')'
             );
             $stmt->execute(array_merge(
-                [$intentionId, $holderId, $institutionId, $status, $now->format('Y-m-d H:i:s')],
+                [$intentionId, $holderId, $institutionId, $status, $now->format('Y-m-d H:i:s'), $status === 'submitted' ? $now->format('Y-m-d') : null],
                 array_map(fn(string $field) => $values[$field], self::FIELDS),
             ));
             $id = (int) $this->db->lastInsertId();
@@ -77,7 +78,7 @@ final class Project extends Model
 
     /**
      * Saves the checked form on a project that is still a draft or in
-     * preparation. Returns false, changing nothing, once it is past that.
+     * preparation (a submitted project is frozen). Returns false, changing nothing, once it is past that.
      */
     public function update(int $id, array $values, AuditLog $audit): bool
     {

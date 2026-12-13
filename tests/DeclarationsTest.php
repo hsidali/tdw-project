@@ -219,11 +219,12 @@ final class DeclarationsTest extends TestCase
         return $this->db->query("SELECT * FROM `status_history` WHERE `project_id` = $id ORDER BY `id`")->fetchAll();
     }
 
+    /** Every project has a program (3), which a submission needs. */
     private function insertProject(int $holderId, string $title, string $status): int
     {
         $stmt = $this->db->prepare(
-            'INSERT INTO `project` (`holder_id`, `institution_id`, `title`, `scope`, `project_type_id`, `status`, `created_at`)
-             VALUES (?, 1, ?, \'national\', 1, ?, ?)'
+            'INSERT INTO `project` (`holder_id`, `institution_id`, `title`, `scope`, `project_type_id`, `program_id`, `status`, `created_at`)
+             VALUES (?, 1, ?, \'national\', 1, 3, ?, ?)'
         );
         $stmt->execute([$holderId, $title, $status, '2026-11-01 10:00:00']);
         return (int) $this->db->lastInsertId();
