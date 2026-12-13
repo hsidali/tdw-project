@@ -9,10 +9,10 @@ use App\Core\Response;
 use App\Core\Url;
 use App\Models\Account;
 use App\Models\Institution;
-use App\Views\EmailConfirmationView;
-use App\Views\LoginView;
-use App\Views\NarrowCardView;
-use App\Views\SignUpView;
+use App\Views\Pages\EmailConfirmationView;
+use App\Views\Pages\LoginView;
+use App\Views\Components\Card\NarrowCardView;
+use App\Views\Pages\SignUpView;
 use PDOException;
 
 final class AuthController extends Controller

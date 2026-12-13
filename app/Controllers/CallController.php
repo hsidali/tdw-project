@@ -7,7 +7,7 @@ use App\Core\Controller;
 use App\Core\Response;
 use App\Models\Call;
 use App\Models\Setting;
-use App\Views\OpenCallsView;
+use App\Views\Pages\OpenCallsView;
 
 final class CallController extends Controller
 {

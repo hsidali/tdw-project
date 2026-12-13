@@ -9,7 +9,7 @@ use App\Models\Call;
 use App\Models\FundingProgram;
 use App\Models\Institution;
 use App\Models\Setting;
-use App\Views\HomeView;
+use App\Views\Pages\HomeView;
 
 final class HomeController extends Controller
 {

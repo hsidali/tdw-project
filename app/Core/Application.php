@@ -6,8 +6,8 @@ namespace App\Core;
 use App\Models\Account;
 use App\Models\AuditLog;
 use App\Models\Setting;
-use App\Views\ErrorView;
-use App\Views\Layout;
+use App\Views\Pages\ErrorView;
+use App\Views\Layout\Layout;
 use PDO;
 use Throwable;
 
