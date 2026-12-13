@@ -73,7 +73,7 @@ HTML, [
             'date'    => new FormFieldView('decision_date', 'Date de la décision', 'date', $t['decision_date'] === '' ? $this->today : $t['decision_date'], null, ['required' => true, 'max' => $this->today]),
             'comment' => new TextareaFieldView('comment', 'Commentaire (facultatif)', $t['comment'], null, false, 2),
             'choices' => $choices,
-            'kind'    => new SelectFieldView('feedback_kind', 'Nature', EvaluationFeedback::KINDS, $t['feedback_kind'], null, false),
+            'kind'    => new SelectFieldView('feedback_kind', 'Nature', EvaluationFeedback::KINDS, $t['feedback_kind'], null, false, [], null),
             'body'    => new TextareaFieldView('feedback_body', 'Texte', $t['feedback_body'], null, false, 3),
         ]);
     }

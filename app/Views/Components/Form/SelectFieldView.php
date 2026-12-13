@@ -23,6 +23,8 @@ final class SelectFieldView extends View
         private bool $required = true,
         /** @var array<int, array<string, string|int>> value => extra attributes of that option */
         private array $optionAttributes = [],
+        /** The label of the empty first choice; null for a list that always has a value. */
+        private ?string $placeholder = 'Choisir…',
     ) {
     }
 
@@ -37,7 +39,7 @@ final class SelectFieldView extends View
             $attributes[] = new AttributeView('aria-describedby', $this->name . '-error');
         }
 
-        $options = [new OptionView('', 'Choisir…', false)];
+        $options = $this->placeholder === null ? [] : [new OptionView('', $this->placeholder, false)];
         foreach ($this->options as $value => $label) {
             $options[] = new OptionView((string) $value, $label, (string) $value === $this->selected, $this->optionAttributes[$value] ?? []);
         }

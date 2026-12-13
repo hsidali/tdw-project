@@ -280,6 +280,16 @@ final class DecisionsTest extends TestCase
         $this->assertRedirect('index.php?controller=project&action=show&id=' . $accepted, $this->get(self::ARCHIVE + ['id' => (string) $accepted]));
     }
 
+    public function test_archiving_a_submitted_project_asks_for_confirmation_first(): void
+    {
+        $this->actAsHolder();
+        $id = $this->insertProject('accepted');
+
+        $page = $this->get(self::SHOW + ['id' => (string) $id]);
+
+        $this->assertSee('data-confirm="Archiver ce projet ?', $page);
+    }
+
     public function test_an_archived_project_can_be_unarchived_and_both_are_in_the_history(): void
     {
         $this->actAsHolder();

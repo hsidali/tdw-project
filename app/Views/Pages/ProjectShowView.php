@@ -88,12 +88,13 @@ final class ProjectShowView extends View
         } elseif (in_array($status, ['draft', 'preparation'], true)) {
             $buttons[] = new ButtonLinkView(Url::to('project', 'archive', ['id' => $id]), 'Archiver', 'btn btn-outline-secondary');
         } else {
-            $buttons[] = new PostButtonView(Url::to('project', 'archive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Archiver', 'btn btn-outline-secondary');
+            $buttons[] = new PostButtonView(Url::to('project', 'archive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Archiver', 'btn btn-outline-secondary',
+                'Archiver ce projet ? Il sera masqué de votre liste, mais il restera compté dans les statistiques. Vous pourrez le désarchiver.');
         }
         $feedbackForm = in_array($status, self::FEEDBACK_STATES, true) ? new FeedbackFormView(
             Url::to('project', 'feedback', ['id' => $id]),
             new CsrfFieldView($this->csrfToken),
-            new SelectFieldView('kind', 'Nature', EvaluationFeedback::KINDS, $this->typed['kind'] ?? 'comment', null, false),
+            new SelectFieldView('kind', 'Nature', EvaluationFeedback::KINDS, $this->typed['kind'] ?? 'comment', null, true, [], null),
             new FormFieldView('received_on', 'Reçu le', 'date', $this->typed['received_on'] ?? $this->today, null, ['required' => true, 'max' => $this->today]),
             new TextareaFieldView('body', 'Texte', $this->typed['body'] ?? '', null, true, 3),
         ) : [];
