@@ -219,10 +219,9 @@ body { background: linear-gradient(180deg, #e9f2ed 0, var(--tdw-page) 22rem) no-
 /* Form cards. */
 .form-card { border-radius: .85rem; overflow: hidden; }
 
-/* Messages: a coloured edge and softer corners. */
-.alert { border-radius: .6rem; border-width: 0 0 0 4px; box-shadow: 0 1px 3px rgba(16, 32, 24, .06); }
-.alert-success { --bs-alert-color: #0a3d27; --bs-alert-bg: #e3f3ea; border-left-color: var(--tdw-brand); }
-.alert-danger { border-left-color: #b42318; }
+/* Messages: softer corners, a thin border in the message colour, no side bar. */
+.alert { border-radius: .6rem; box-shadow: none; }
+.alert-success { --bs-alert-color: #0a3d27; --bs-alert-bg: #e3f3ea; --bs-alert-border-color: #bfe0cd; }
 
 /* Page titles get a short brand underline. */
 .page-header h1::after {

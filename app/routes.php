@@ -5,6 +5,7 @@ use App\Controllers\AdminController;
 use App\Controllers\AuthController;
 use App\Controllers\CallController;
 use App\Controllers\HomeController;
+use App\Controllers\IntentionController;
 use App\Controllers\ManagerController;
 use App\Controllers\ProfileController;
 
@@ -32,5 +33,9 @@ return [
     'manager/reject'     => [ManagerController::class, 'reject', ['POST'], 'institution.manage'],
     'manager/suspend'    => [ManagerController::class, 'suspend', ['POST'], 'institution.manage'],
     'manager/reactivate' => [ManagerController::class, 'reactivate', ['POST'], 'institution.manage'],
+    'intention/index'   => [IntentionController::class, 'index', ['GET'], 'intention.declare'],
+    'intention/new'     => [IntentionController::class, 'new', ['GET', 'POST'], 'intention.declare'],
+    'intention/abandon' => [IntentionController::class, 'abandon', ['GET', 'POST'], 'intention.declare'],
+    'intention/archive' => [IntentionController::class, 'archive', ['POST'], 'intention.declare'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
 ];

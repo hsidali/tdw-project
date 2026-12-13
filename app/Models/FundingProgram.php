@@ -21,4 +21,18 @@ final class FundingProgram extends Model
         )->fetchAll();
         return array_map(fn(array $r) => ['id' => (int) $r['id']] + $r, $rows);
     }
+
+    /**
+     * The programs not logically deleted, as id => acronym (or name) for a drop-down list.
+     *
+     * @return array<int, string>
+     */
+    public function options(): array
+    {
+        $options = [];
+        foreach ($this->listActive() as $p) {
+            $options[$p['id']] = $p['acronym'] !== '' ? $p['acronym'] : $p['name'];
+        }
+        return $options;
+    }
 }

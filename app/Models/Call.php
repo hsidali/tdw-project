@@ -36,4 +36,25 @@ final class Call extends Model
         $stmt->execute([$today->format('Y-m-d')]);
         return $stmt->fetchAll();
     }
+
+    /**
+     * The calls not logically deleted (open or closed), as id => program_id
+     * and id => label, for a drop-down list. A holder may link an idea to a
+     * call whatever its deadline.
+     *
+     * @return array<int, array{program_id: int, label: string}> by call id
+     */
+    public function choices(): array
+    {
+        $choices = [];
+        foreach ($this->db->query(
+            'SELECT c.`id`, c.`program_id`, c.`title` FROM `call` c
+             JOIN `funding_program` p ON p.`id` = c.`program_id`
+             WHERE c.`deleted_at` IS NULL AND p.`deleted_at` IS NULL
+             ORDER BY c.`year` DESC, c.`title`'
+        ) as $r) {
+            $choices[(int) $r['id']] = ['program_id' => (int) $r['program_id'], 'label' => $r['title']];
+        }
+        return $choices;
+    }
 }

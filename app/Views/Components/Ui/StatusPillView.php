@@ -5,7 +5,7 @@ namespace App\Views\Components\Ui;
 
 use App\Core\View;
 
-/** An account status as a coloured pill: the word is always written, so colour is never the only cue. */
+/** An account or intention status as a coloured pill: the word is always written, so colour is never the only cue. */
 final class StatusPillView extends View
 {
     private const STATUSES = [
@@ -14,6 +14,10 @@ final class StatusPillView extends View
         'rejected'        => ['Refusé', 'pill-bad'],
         'pending_manager' => ['En attente', 'pill-wait'],
         'pending_email'   => ['E-mail à confirmer', 'pill-wait'],
+        'open'            => ['Ouverte', 'pill-ok'],
+        'converted'       => ['Convertie', 'pill-ok'],
+        'abandoned'       => ['Abandonnée', 'pill-bad'],
+        'archived'        => ['Archivée', 'pill-wait'],
     ];
 
     public function __construct(private string $status)
