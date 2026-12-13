@@ -12,13 +12,20 @@ final class OptionView extends View
         private string $value,
         private string $label,
         private bool $selected,
+        /** @var array<string, string|int> extra attributes, such as data-program */
+        private array $attributes = [],
     ) {
     }
 
     public function render(): string
     {
-        return $this->fill('<option value="{{value}}"{{selected}}>{{label}}</option>', [
+        $extra = [];
+        foreach ($this->attributes as $name => $value) {
+            $extra[] = new AttributeView($name, $value);
+        }
+        return $this->fill('<option value="{{value}}"{{extra}}{{selected}}>{{label}}</option>', [
             'value'    => $this->value,
+            'extra'    => $extra,
             'label'    => $this->label,
             'selected' => $this->selected ? new AttributeView('selected', true) : [],
         ]);

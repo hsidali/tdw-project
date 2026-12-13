@@ -108,6 +108,15 @@ final class IntentionsTest extends TestCase
         $this->assertSame(3, (int) $row['program_id']);
     }
 
+    public function test_each_call_option_carries_its_program_for_the_filter(): void
+    {
+        $this->actAsHolder();
+
+        $response = $this->get(self::NEW);
+
+        $this->assertSee('<option value="3" data-program="3">', $response);
+    }
+
     public function test_a_call_of_another_program_is_refused(): void
     {
         $this->actAsHolder();

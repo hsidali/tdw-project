@@ -20,7 +20,7 @@ final class IntentionFormView extends View
      * @param array<string, string>     $errors   Error messages by field name.
      * @param array<int, string>        $types    id => label
      * @param array<int, string>        $programs id => label
-     * @param array<int, string>        $calls    id => label
+     * @param array<int, array{program_id: int, label: string}> $calls by call id
      */
     public function __construct(
         private string $csrfToken,
@@ -61,7 +61,12 @@ HTML, [
             'scope'   => new SelectFieldView('scope', 'Portée (facultatif)', self::SCOPES, $t['scope'] ?? null, $e['scope'] ?? null, false),
             'type'    => new SelectFieldView('project_type_id', 'Type (facultatif)', $this->types, $t['project_type_id'] ?? null, $e['project_type_id'] ?? null, false),
             'program' => new SelectFieldView('program_id', 'Programme de financement (facultatif)', $this->programs, $t['program_id'] ?? null, $e['program_id'] ?? null, false),
-            'call'    => new SelectFieldView('call_id', 'Appel (facultatif)', $this->calls, $t['call_id'] ?? null, $e['call_id'] ?? null, false),
+            'call'    => new SelectFieldView(
+                'call_id', 'Appel (facultatif)',
+                array_map(fn(array $c) => $c['label'], $this->calls),
+                $t['call_id'] ?? null, $e['call_id'] ?? null, false,
+                array_map(fn(array $c) => ['data-program' => $c['program_id']], $this->calls),
+            ),
         ]);
     }
 }

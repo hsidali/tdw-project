@@ -263,7 +263,7 @@ final class IntentionController extends Controller
             $errors,
             (new ProjectType($this->app->db()))->options(),
             (new FundingProgram($this->app->db()))->options(),
-            array_map(fn(array $c) => $c['label'], (new Call($this->app->db()))->choices()),
+            (new Call($this->app->db()))->choices(),
         );
         return $this->page('Déclarer une intention', $view, $status);
     }

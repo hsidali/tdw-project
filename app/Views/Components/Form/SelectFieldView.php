@@ -21,6 +21,8 @@ final class SelectFieldView extends View
         private ?string $selected = null,
         private ?string $error = null,
         private bool $required = true,
+        /** @var array<int, array<string, string|int>> value => extra attributes of that option */
+        private array $optionAttributes = [],
     ) {
     }
 
@@ -37,7 +39,7 @@ final class SelectFieldView extends View
 
         $options = [new OptionView('', 'Choisir…', false)];
         foreach ($this->options as $value => $label) {
-            $options[] = new OptionView((string) $value, $label, (string) $value === $this->selected);
+            $options[] = new OptionView((string) $value, $label, (string) $value === $this->selected, $this->optionAttributes[$value] ?? []);
         }
 
         $template = '<div class="mb-3"><label class="form-label" for="{{name}}">{{label}}</label>'
