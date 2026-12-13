@@ -11,9 +11,12 @@ use App\Models\Call;
 use App\Models\FundingProgram;
 use App\Models\Intention;
 use App\Models\Project;
+use App\Models\ProjectLifecycle;
 use App\Models\ProjectType;
+use App\Models\StatusHistory;
 use App\Views\Pages\ErrorView;
 use App\Views\Pages\ProjectFormView;
+use App\Views\Pages\ProjectShowView;
 use App\Views\Pages\ProjectsView;
 use DateTimeImmutable;
 
@@ -122,6 +125,44 @@ final class ProjectController extends Controller
         return $this->redirect(Url::to('project', 'index'));
     }
 
+    /** The project's page: its state, the declaration form and the timeline. */
+    public function show(): Response
+    {
+        $project = $this->target();
+        return $project instanceof Response ? $project : $this->showPage($project, [], null);
+    }
+
+    /** Declares that the project reached a new state, on the day it happened. */
+    public function declare(): Response
+    {
+        $project = $this->target();
+        if ($project instanceof Response) {
+            return $project;
+        }
+
+        $typed = [
+            'status' => $this->request->input('status', ''),
+            'event_date' => $this->request->input('event_date', ''),
+            'comment' => trim($this->request->input('comment', '')),
+        ];
+        // The day defaults to today; anything else must be a real YYYY-MM-DD date.
+        $day = $typed['event_date'] === '' ? $this->app->clock()->now()->format('Y-m-d') : $typed['event_date'];
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $day);
+        if ($date === false || $date->format('Y-m-d') !== $day) {
+            return $this->showPage($project, $typed, 'La date n\'est pas une date valide.', 422);
+        }
+
+        $error = (new ProjectLifecycle($this->app->db()))->declare(
+            $project['id'], $typed['status'], $day, $typed['comment'] === '' ? null : $typed['comment'],
+            $this->app->clock()->now(), $this->request->account()['id'], $this->auditLog(),
+        );
+        if ($error !== null) {
+            return $this->showPage($project, $typed, $error, 422);
+        }
+        $this->request->session->flash('Déclaration enregistrée.');
+        return $this->redirect(Url::to('project', 'show', ['id' => $project['id']]));
+    }
+
     /** Ajax: does the chosen program ask for a budget estimate? Answers {"budget": true|false}. */
     public function budget(): Response
     {
@@ -131,6 +172,27 @@ final class ProjectController extends Controller
     }
 
     // ---------------------------------------------------------------
+
+    /** The project named by ?id=, or the 404 / 403 response when it does not exist / is not this holder's. */
+    private function target(): array|Response
+    {
+        $id = $this->request->query('id', '');
+        $project = ctype_digit($id) ? (new Project($this->app->db()))->find((int) $id) : null;
+        if ($project === null) {
+            return $this->notFound('Ce projet n\'existe pas.');
+        }
+        return $this->can('project.manage', $project) ? $project : $this->forbidden();
+    }
+
+    /** @param array<string, string> $typed */
+    private function showPage(array $project, array $typed, ?string $error, int $status = 200): Response
+    {
+        $view = new ProjectShowView(
+            Csrf::token($this->request->session), $project, (new StatusHistory($this->app->db()))->forProject($project['id']),
+            ProjectLifecycle::targets($project['status']), $typed, $error, $this->app->clock()->now()->format('Y-m-d'),
+        );
+        return $this->page($project['title'], $view, $status);
+    }
 
     private function notFound(string $message): Response
     {

@@ -26,7 +26,7 @@ final class StatusHistory extends Model
         $this->add('intention_id', $intentionId, $action, $from, $to, $now, $recordedBy, $comment);
     }
 
-    /** Records an event of a project. The event date is today. */
+    /** Records an event of a project. The event date is today unless $eventDate (YYYY-MM-DD) says otherwise. */
     public function addForProject(
         int $projectId,
         string $action,
@@ -35,12 +35,29 @@ final class StatusHistory extends Model
         DateTimeImmutable $now,
         int $recordedBy,
         ?string $comment = null,
+        ?string $eventDate = null,
     ): void {
-        $this->add('project_id', $projectId, $action, $from, $to, $now, $recordedBy, $comment);
+        $this->add('project_id', $projectId, $action, $from, $to, $now, $recordedBy, $comment, $eventDate);
+    }
+
+    /**
+     * The history of a project, in the order of the events.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function forProject(int $projectId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT h.*, a.`full_name` AS `author`
+             FROM `status_history` h JOIN `account` a ON a.`id` = h.`recorded_by`
+             WHERE h.`project_id` = ? ORDER BY h.`event_date`, h.`id`'
+        );
+        $stmt->execute([$projectId]);
+        return $stmt->fetchAll();
     }
 
     /** $parentColumn is 'intention_id' or 'project_id': written by the two methods above only. */
-    private function add(string $parentColumn, int $parentId, string $action, ?string $from, ?string $to, DateTimeImmutable $now, int $recordedBy, ?string $comment): void
+    private function add(string $parentColumn, int $parentId, string $action, ?string $from, ?string $to, DateTimeImmutable $now, int $recordedBy, ?string $comment, ?string $eventDate = null): void
     {
         $stmt = $this->db->prepare(
             "INSERT INTO `status_history`
@@ -49,7 +66,7 @@ final class StatusHistory extends Model
         );
         $stmt->execute([
             $parentId, $action, $from, $to,
-            $now->format('Y-m-d'), $now->format('Y-m-d H:i:s'), $recordedBy, $comment,
+            $eventDate ?? $now->format('Y-m-d'), $now->format('Y-m-d H:i:s'), $recordedBy, $comment,
         ]);
     }
 }

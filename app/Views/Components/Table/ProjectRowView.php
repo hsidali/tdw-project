@@ -39,7 +39,7 @@ HTML, [
             'created'  => substr($p['created_at'], 0, 10),
             'state'    => new StatusPillView($p['status']),
             'archived' => $p['archived_at'] === null ? [] : [' ', new StatusPillView('archived')],
-            'actions'  => $editable ? new IntentionActionView('link', Url::to('project', 'edit', ['id' => $p['id']]), 'Modifier', 'btn btn-outline-primary btn-sm', '') : '',
+            'actions'  => [new IntentionActionView('link', Url::to('project', 'show', ['id' => $p['id']]), 'Ouvrir', 'btn btn-outline-secondary btn-sm', ''), ' ', $editable ? new IntentionActionView('link', Url::to('project', 'edit', ['id' => $p['id']]), 'Modifier', 'btn btn-outline-primary btn-sm', '') : ''],
         ]);
     }
 }
