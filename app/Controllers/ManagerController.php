@@ -9,14 +9,18 @@ use App\Core\Response;
 use App\Core\Url;
 use App\Models\Account;
 use App\Models\Institution;
+use App\Models\Project;
+use App\Models\Setting;
 use App\Views\Pages\ErrorView;
+use App\Views\Pages\FollowUpView;
 use App\Views\Pages\ManagerAccountsView;
 use App\Views\Pages\ManagerSettingsView;
 use App\Views\Components\Card\NarrowCardView;
 
 /**
  * A manager's work on their own institution: the validation mode of new
- * holders, and the holders themselves (approve, reject, suspend, reactivate).
+ * holders, and the holders themselves (approve, reject, suspend, reactivate),
+ * and the list of projects that need follow-up.
  * Every page needs the 'institution.manage' ability; every action on an
  * account also asks the policy 'account.moderate' for that very account.
  */
@@ -115,6 +119,18 @@ final class ManagerController extends Controller
         }
         $this->request->session->flash($done);
         return $this->redirect(Url::to('manager', 'accounts'));
+    }
+
+    /** The institution's projects that need a nudge (see Project::needingFollowUp), with the thresholds read from the settings. */
+    public function followup(): Response
+    {
+        $settings = new Setting($this->app->db());
+        $quietDays = max(0, (int) $settings->get('followup_quiet_days', '60'));
+        $pendingMonths = max(0, (int) $settings->get('followup_pending_months', '6'));
+        $projects = (new Project($this->app->db()))->needingFollowUp(
+            (int) $this->request->account()['institution_id'], $this->app->clock()->now(), $quietDays, $pendingMonths,
+        );
+        return $this->page('À relancer', new FollowUpView($projects, $quietDays, $pendingMonths));
     }
 
     private function conflict(): Response

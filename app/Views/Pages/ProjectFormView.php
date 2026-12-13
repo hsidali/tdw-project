@@ -86,7 +86,7 @@ final class ProjectFormView extends View
 HTML, [
             'heading'     => $this->creating ? 'Déclarer un projet' : 'Modifier le projet',
             'action'      => $this->action,
-            'cancel'      => Url::to('project', 'index'),
+            'cancel'      => $this->creating ? Url::to('project', 'index') : Url::to('project', 'show', ['id' => $this->projectId]),
             'partners'    => $this->creating ? '' : new ButtonLinkView(Url::to('project', 'partners', ['id' => $this->projectId]), 'Gérer les partenaires', 'btn btn-outline-primary mb-3'),
             'budgetUrl'   => $this->budgetUrl,
             'budgetClass' => $this->showBudget ? '' : 'd-none',

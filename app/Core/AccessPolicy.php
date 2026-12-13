@@ -38,12 +38,22 @@ final class AccessPolicy
             'account.moderate'     => $role === 'manager' && ($account['institution_id'] ?? null) !== null
                 && $record !== null && ($record['role'] ?? null) === 'holder'
                 && (int) $record['institution_id'] === (int) $account['institution_id'],
-            // Only holders declare intentions, and each sees and changes only their own.
+            // Only holders declare intentions and projects of their own.
             'intention.declare'    => $role === 'holder',
-            'intention.manage'     => $role === 'holder' && $record !== null && (int) $record['holder_id'] === (int) $account['id'],
-            // Same for projects: only holders, each on their own.
             'project.declare'      => $role === 'holder',
-            'project.manage'       => $role === 'holder' && $record !== null && (int) $record['holder_id'] === (int) $account['id'],
+            // The pages that work on an existing intention or project: the holder, or the manager standing in for them.
+            'holder.work'          => $role === 'holder' || ($role === 'manager' && ($account['institution_id'] ?? null) !== null),
+            // A record is worked on by its holder, or by the manager of its institution.
+            'intention.manage', 'project.manage' => $record !== null && (
+                ($role === 'holder' && (int) $record['holder_id'] === (int) $account['id'])
+                || ($role === 'manager' && ($account['institution_id'] ?? null) !== null && (int) $record['institution_id'] === (int) $account['institution_id'])
+            ),
+            // Unarchiving is for the institution's manager and the admin roles, not for the holder.
+            'project.unarchive'    => in_array($role, ['admin', 'superadmin'], true)
+                || ($role === 'manager' && $record !== null && ($account['institution_id'] ?? null) !== null
+                    && (int) $record['institution_id'] === (int) $account['institution_id']),
+            // Calls are national: any manager creates them.
+            'call.create'          => $role === 'manager' && ($account['institution_id'] ?? null) !== null,
             // Reading a project's documents: its holder, the manager of its institution, and the ministry and admin roles.
             'project.read'         => in_array($role, ['ministry', 'admin', 'superadmin'], true)
                 || ($role === 'holder' && $record !== null && (int) $record['holder_id'] === (int) $account['id'])

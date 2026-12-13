@@ -7,6 +7,7 @@ use App\Core\Controller;
 use App\Core\Csrf;
 use App\Core\Response;
 use App\Core\Url;
+use App\Models\Account;
 use App\Models\Call;
 use App\Models\EvaluationFeedback;
 use App\Models\FailureCause;
@@ -33,8 +34,10 @@ use DateTimeImmutable;
 /**
  * A holder's projects: list their own, create one (from scratch or by
  * converting an intention), edit it while it is a draft or in
- * preparation, declare its states and cancel a mistaken submission. Every page needs the 'project.declare' ability; every action
- * on one project also asks the policy 'project.manage' for that project.
+ * preparation, declare its states and cancel a mistaken submission. Creating
+ * and listing need the 'project.declare' ability (holders). Every page on one
+ * existing project needs 'holder.work' (a holder, or the manager standing in
+ * for them) and asks the policy 'project.manage' for that project.
  */
 final class ProjectController extends Controller
 {
@@ -136,7 +139,7 @@ final class ProjectController extends Controller
             return $this->conflict('Ce projet n\'est plus modifiable : il a été soumis.');
         }
         $this->request->session->flash('Projet modifié.');
-        return $this->redirect(Url::to('project', 'index'));
+        return $this->redirect($this->backAfterEdit($project['id']));
     }
 
     /** The project's page: its state, the declaration form and the timeline. */
@@ -348,11 +351,16 @@ final class ProjectController extends Controller
         return $this->redirect($show);
     }
 
+    /** Brings an archived project back: the manager of its institution and the admin roles, not the holder. */
     public function unarchive(): Response
     {
-        $project = $this->target();
-        if ($project instanceof Response) {
-            return $project;
+        $id = $this->request->query('id', '');
+        $project = ctype_digit($id) ? (new Project($this->app->db()))->find((int) $id) : null;
+        if ($project === null) {
+            return $this->notFound('Ce projet n\'existe pas.');
+        }
+        if (!$this->can('project.unarchive', $project)) {
+            return $this->forbidden();
         }
         $error = (new ProjectLifecycle($this->app->db()))->unarchive(
             $project['id'], $this->app->clock()->now(), $this->request->account()['id'], $this->auditLog(),
@@ -489,7 +497,13 @@ final class ProjectController extends Controller
         return $project !== null && $this->can($ability, $project) ? $document : $this->forbidden();
     }
 
-    /** The project named by ?id=, or the 404 / 403 response when it does not exist / is not this holder's. */
+    /** Where an edit goes back to: the holder's list, or the project's page for the manager standing in. */
+    private function backAfterEdit(int $projectId): string
+    {
+        return $this->can('project.declare') ? Url::to('project', 'index') : Url::to('project', 'show', ['id' => $projectId]);
+    }
+
+    /** The project named by ?id=, or the 404 / 403 response when it does not exist / is not this account's to work on. */
     private function target(): array|Response
     {
         $id = $this->request->query('id', '');
@@ -536,6 +550,9 @@ final class ProjectController extends Controller
             (new EvaluationFeedback($this->app->db()))->forProject($project['id']), (new FailureCause($this->app->db()))->forProject($project['id']),
             (new ProjectDocument($this->app->db()))->forProject($project['id']),
             (new HelpRequest($this->app->db()))->forProject($project['id']),
+            $this->can('project.unarchive', $project),
+            $this->can('project.declare') ? Url::to('project', 'index') : Url::to('manager', 'followup'),
+            $this->can('project.declare') ? null : (new Account($this->app->db()))->find($project['holder_id'])['full_name'] ?? null,
         );
         return $this->page($project['title'], $view, $status);
     }

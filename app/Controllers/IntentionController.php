@@ -20,8 +20,9 @@ use App\Views\Pages\IntentionsView;
 
 /**
  * A holder's intentions: declare one, list their own, abandon one with its
- * failure causes, or archive one. Every page needs the 'intention.declare'
- * ability; every action on one intention also asks the policy
+ * failure causes, or archive one. Declaring and listing need the
+ * 'intention.declare' ability (holders); acting on one intention needs
+ * 'holder.work' (a holder, or the manager standing in) and asks the policy
  * 'intention.manage' for that very intention.
  */
 final class IntentionController extends Controller
@@ -95,7 +96,7 @@ final class IntentionController extends Controller
             return $this->conflict();
         }
         $this->request->session->flash('Intention abandonnée.');
-        return $this->redirect(Url::to('intention', 'index'));
+        return $this->redirect($this->home());
     }
 
     /** Archives an intention. No cause is needed, and it works at any status. */
@@ -112,10 +113,16 @@ final class IntentionController extends Controller
             return $this->conflict();
         }
         $this->request->session->flash('Intention archivée.');
-        return $this->redirect(Url::to('intention', 'index'));
+        return $this->redirect($this->home());
     }
 
     // ---------------------------------------------------------------
+
+    /** Where an action ends: the holder's list, or the follow-up list for the manager standing in. */
+    private function home(): string
+    {
+        return $this->can('project.declare') ? Url::to('intention', 'index') : Url::to('manager', 'followup');
+    }
 
     /** The intention named by ?id=, or the 404 / 403 response when it does not exist / is not this holder's. */
     private function target(): array|Response

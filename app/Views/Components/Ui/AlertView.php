@@ -7,7 +7,7 @@ use App\Core\View;
 
 /**
  * A message box: 'error' for a refusal (announced at once by screen
- * readers), 'success' for a confirmation.
+ * readers), 'success' for a confirmation, 'info' for a neutral remark.
  */
 final class AlertView extends View
 {
@@ -19,9 +19,8 @@ final class AlertView extends View
 
     public function render(): string
     {
-        $template = $this->kind === 'error'
-            ? '<div class="alert alert-danger" role="alert">{{message}}</div>'
-            : '<div class="alert alert-success" role="status">{{message}}</div>';
+        $class = ['error' => 'alert-danger', 'info' => 'alert-info'][$this->kind] ?? 'alert-success';
+        $template = '<div class="alert ' . $class . '" role="' . ($this->kind === 'error' ? 'alert' : 'status') . '">{{message}}</div>';
         return $this->fill($template, ['message' => $this->message]);
     }
 }

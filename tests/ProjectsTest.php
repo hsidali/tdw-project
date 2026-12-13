@@ -43,6 +43,8 @@ final class ProjectsTest extends TestCase
         $this->actingAs(3, 'manager', 'manager', 1);
         $this->assertStatus(403, $this->get(self::INDEX));
         $this->assertStatus(403, $this->get(self::NEW));
+
+        $this->actingAs(4, 'ministry', 'ministry');
         $this->assertStatus(403, $this->get(self::BUDGET));
 
         $this->actAsHolder();

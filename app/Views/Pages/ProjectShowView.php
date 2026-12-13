@@ -51,6 +51,10 @@ final class ProjectShowView extends View
         private array $causes,
         private array $documents,
         private array $helpRequests,
+        private bool $canUnarchive,
+        private string $backUrl,
+        /** The holder's name, shown to the manager standing in for them; null for the holder. */
+        private ?string $holderName,
     ) {
     }
 
@@ -90,12 +94,14 @@ final class ProjectShowView extends View
         $buttons[] = new ButtonLinkView(Url::to('project', 'partners', ['id' => $id]), 'Partenaires', 'btn btn-outline-primary');
         $buttons[] = $cancel;
         if ($this->project['archived_at'] !== null) {
-            $buttons[] = new PostButtonView(Url::to('project', 'unarchive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Désarchiver', 'btn btn-outline-secondary');
+            if ($this->canUnarchive) {
+                $buttons[] = new PostButtonView(Url::to('project', 'unarchive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Désarchiver', 'btn btn-outline-secondary');
+            }
         } elseif (in_array($status, ['draft', 'preparation'], true)) {
             $buttons[] = new ButtonLinkView(Url::to('project', 'archive', ['id' => $id]), 'Archiver', 'btn btn-outline-secondary');
         } else {
             $buttons[] = new PostButtonView(Url::to('project', 'archive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Archiver', 'btn btn-outline-secondary',
-                'Archiver ce projet ? Il sera masqué de votre liste, mais il restera compté dans les statistiques. Vous pourrez le désarchiver.');
+                'Archiver ce projet ? Il sera masqué de votre liste, mais il restera compté dans les statistiques. Seul le gestionnaire de l\'établissement pourra le désarchiver.');
         }
         $feedbackForm = in_array($status, self::FEEDBACK_STATES, true) ? new FeedbackFormView(
             Url::to('project', 'feedback', ['id' => $id]),
@@ -113,6 +119,7 @@ final class ProjectShowView extends View
         return $this->fill(<<<'HTML'
 <h1 class="h3 mb-1">{{title}}</h1>
 <p class="mb-4">{{state}}</p>
+{{standIn}}
 {{error}}
 <div class="d-flex flex-wrap gap-2 mb-4">{{buttons}}</div>
 {{form}}
@@ -123,11 +130,12 @@ final class ProjectShowView extends View
 {{help}}
 <h2 class="h5 mt-4">Historique</h2>
 <ol class="list-unstyled timeline">{{items}}</ol>
-<p><a href="{{back}}">Retour à mes projets</a></p>
+<p><a href="{{back}}">Retour</a></p>
 {{modal}}
 HTML, [
             'title' => $this->project['title'],
             'state' => new StatusPillView($this->project['status']),
+            'standIn' => $this->holderName === null ? [] : new AlertView('info', 'Vous agissez à la place du porteur : ' . $this->holderName . '.'),
             'error' => $this->error === null || $cancelFailed ? [] : new AlertView('error', $this->error),
             'form'  => $form,
             'buttons' => $buttons,
@@ -137,7 +145,7 @@ HTML, [
             'help' => new HelpRequestListView($this->helpRequests, HelpRequest::allowedOnProject($this->project) ? Url::to('help', 'new', ['project' => $id]) : null),
             'modal' => new ConfirmModalView(),
             'items' => $items,
-            'back'  => Url::to('project', 'index'),
+            'back'  => $this->backUrl,
         ]);
     }
 }

@@ -38,6 +38,24 @@ final class Call extends Model
     }
 
     /**
+     * Creates a call, national like every call, and records who created it.
+     * The inputs are already checked by the controller.
+     *
+     * @return int the new call's id
+     */
+    public function create(int $programId, string $title, int $year, ?string $opensAt, ?string $deadline, int $creatorId, DateTimeImmutable $now, AuditLog $audit): int
+    {
+        return $this->transaction(function () use ($programId, $title, $year, $opensAt, $deadline, $creatorId, $now, $audit): int {
+            $this->db->prepare(
+                'INSERT INTO `call` (`program_id`, `title`, `year`, `opens_at`, `deadline`, `created_by`, `created_at`) VALUES (?, ?, ?, ?, ?, ?, ?)'
+            )->execute([$programId, $title, $year, $opensAt, $deadline, $creatorId, $now->format('Y-m-d H:i:s')]);
+            $id = (int) $this->db->lastInsertId();
+            $audit->record('create', 'call', $id, null, ['program_id' => $programId, 'title' => $title, 'year' => $year, 'opens_at' => $opensAt, 'deadline' => $deadline]);
+            return $id;
+        });
+    }
+
+    /**
      * The calls not logically deleted (open or closed), as id => program_id
      * and id => label, for a drop-down list. A holder may link an idea to a
      * call whatever its deadline.
