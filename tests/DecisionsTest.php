@@ -295,6 +295,28 @@ final class DecisionsTest extends TestCase
         $this->assertStatus(409, $this->post(self::UNARCHIVE + ['id' => (string) $id], []));
     }
 
+    public function test_archiving_again_after_an_unarchive_works_and_leaves_no_stale_causes(): void
+    {
+        $this->actAsHolder();
+        $id = $this->insertProject('draft');
+        $form = ['causes' => ['3'], 'primary' => '3'];
+        $this->post(self::ARCHIVE + ['id' => (string) $id], $form);
+        $this->post(self::UNARCHIVE + ['id' => (string) $id], []);
+        $this->assertSame(0, $this->count('project_failure_cause', $id));
+
+        $this->assertStatus(302, $this->post(self::ARCHIVE + ['id' => (string) $id], $form));
+        $this->assertSame(1, $this->count('project_failure_cause', $id));
+    }
+
+    public function test_a_decision_cannot_precede_the_submission_date(): void
+    {
+        $this->actAsHolder();
+        $id = $this->insertProject('submitted');
+
+        $this->assertStatus(422, $this->post(self::DECIDE + ['id' => (string) $id], ['outcome' => 'accepted', 'decision_date' => '2026-11-30']));
+        $this->assertSame('submitted', $this->column($id, 'status'));
+    }
+
     public function test_an_archived_project_still_counts_in_the_list_with_the_toggle_and_keeps_its_row(): void
     {
         $this->actAsHolder();

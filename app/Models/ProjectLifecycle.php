@@ -120,10 +120,19 @@ final class ProjectLifecycle extends Model
         if ($decisionDate > $now->format('Y-m-d')) {
             return 'La date de la décision ne peut pas être dans le futur.';
         }
+        if ($comment !== null && mb_strlen($comment) > 2000) {
+            return 'Le commentaire ne dépasse pas 2000 caractères.';
+        }
         return $this->transaction(function () use ($projectId, $outcome, $decisionDate, $comment, $causes, $primary, $otherText, $feedback, $now, $actorId, $audit): ?string {
-            $from = $this->lockedStatus($projectId);
+            $stmt = $this->db->prepare('SELECT `status`, `submitted_at` FROM `project` WHERE `id` = ? FOR UPDATE');
+            $stmt->execute([$projectId]);
+            $project = $stmt->fetch();
+            $from = $project['status'] ?? null;
             if (!in_array($from, ['submitted', 'evaluation'], true)) {
                 return 'Seul un projet soumis ou en évaluation peut recevoir une décision.';
+            }
+            if ($project['submitted_at'] !== null && $decisionDate < $project['submitted_at']) {
+                return 'La décision ne peut pas précéder la date de soumission (' . $project['submitted_at'] . ').';
             }
             if ($outcome === 'accepted' && $causes !== []) {
                 return 'Une acceptation n\'a pas de cause d\'échec.';
@@ -198,6 +207,8 @@ final class ProjectLifecycle extends Model
                 return 'Ce projet n\'est pas archivé.';
             }
             $this->db->prepare('UPDATE `project` SET `archived_at` = NULL, `archived_by` = NULL WHERE `id` = ?')->execute([$projectId]);
+            // The non-submission causes explained this archive: the history and audit log keep them.
+            $this->db->prepare('DELETE FROM `project_failure_cause` WHERE `project_id` = ? AND `context` = \'non_submission\'')->execute([$projectId]);
             (new StatusHistory($this->db))->addForProject($projectId, 'unarchive', $project['status'], $project['status'], $now, $actorId);
             $audit->record('unarchive', 'project', $projectId, ['archived_at' => $project['archived_at']], ['archived_at' => null]);
             return null;
