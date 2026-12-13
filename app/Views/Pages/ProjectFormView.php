@@ -45,6 +45,7 @@ final class ProjectFormView extends View
         private string $action,
         private string $budgetUrl,
         private bool $creating,
+        private ?int $projectId = null,
     ) {
     }
 
@@ -76,6 +77,7 @@ final class ProjectFormView extends View
         <div class="col-md-6">{{end}}</div>
     </div>
     {{team}}
+    {{partners}}
     <div class="d-flex gap-2">
         <button type="submit" class="btn btn-primary">Enregistrer</button>
         <a class="btn btn-outline-secondary" href="{{cancel}}">Annuler</a>
@@ -85,6 +87,7 @@ HTML, [
             'heading'     => $this->creating ? 'Déclarer un projet' : 'Modifier le projet',
             'action'      => $this->action,
             'cancel'      => Url::to('project', 'index'),
+            'partners'    => $this->creating ? '' : new ButtonLinkView(Url::to('project', 'partners', ['id' => $this->projectId]), 'Gérer les partenaires', 'btn btn-outline-primary mb-3'),
             'budgetUrl'   => $this->budgetUrl,
             'budgetClass' => $this->showBudget ? '' : 'd-none',
             'csrf'        => new CsrfFieldView($this->csrfToken),

@@ -7,6 +7,7 @@ use App\Controllers\CallController;
 use App\Controllers\HomeController;
 use App\Controllers\IntentionController;
 use App\Controllers\ManagerController;
+use App\Controllers\PartnerController;
 use App\Controllers\ProjectController;
 use App\Controllers\ProfileController;
 
@@ -48,6 +49,11 @@ return [
     'project/feedback' => [ProjectController::class, 'feedback', ['POST'], 'project.declare'],
     'project/archive' => [ProjectController::class, 'archive', ['GET', 'POST'], 'project.declare'],
     'project/unarchive' => [ProjectController::class, 'unarchive', ['POST'], 'project.declare'],
+    'project/partners' => [ProjectController::class, 'partners', ['GET'], 'project.declare'],
+    'project/partner_add' => [ProjectController::class, 'partnerAdd', ['POST'], 'project.declare'],
+    'project/partner_create' => [ProjectController::class, 'partnerCreate', ['POST'], 'project.declare'],
+    'project/partner_remove' => [ProjectController::class, 'partnerRemove', ['POST'], 'project.declare'],
+    'partner/search' => [PartnerController::class, 'search', ['GET'], 'project.declare'],
     'project/budget' => [ProjectController::class, 'budget', ['GET'], 'project.declare'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
 ];
