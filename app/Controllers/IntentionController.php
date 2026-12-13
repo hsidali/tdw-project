@@ -76,7 +76,7 @@ final class IntentionController extends Controller
         $primary = ctype_digit($this->request->input('primary', '')) ? (int) $this->request->input('primary') : null;
         $otherText = trim($this->request->input('other_text', ''));
         $note = trim($this->request->input('note', ''));
-        $errors = $this->causeErrors($causes, $chosen, $primary, $otherText, $note);
+        $errors = $this->causeErrors($causes, $chosen, $primary, $otherText);
         if ($errors !== []) {
             return $this->abandonForm($intention, $causes, $chosen, $primary, $otherText, $note, $errors, 422);
         }
@@ -152,8 +152,6 @@ final class IntentionController extends Controller
         }
         if ($idea === '') {
             $errors['idea'] = 'Décrivez votre idée en quelques lignes.';
-        } elseif (mb_strlen($idea) > 5000) {
-            $errors['idea'] = 'La description ne dépasse pas 5000 caractères.';
         }
 
         $scope = $this->request->input('scope', '');
@@ -219,20 +217,15 @@ final class IntentionController extends Controller
      * @param int[] $chosen
      * @return array<string, string>
      */
-    private function causeErrors(array $causes, array $chosen, ?int $primary, string $otherText, string $note): array
+    private function causeErrors(array $causes, array $chosen, ?int $primary, string $otherText): array
     {
         $errors = [];
-        $posted = $this->request->post['causes'] ?? [];
         if ($chosen === []) {
             $errors['causes'] = 'Choisissez au moins une cause d\'abandon.';
-        } elseif (count($chosen) !== count((array) $posted)) {
-            $errors['causes'] = 'Une des causes choisies n\'est pas valide.';
-        } else {
-            foreach ($chosen as $causeId) {
-                if (!isset($causes[$causeId])) {
-                    $errors['causes'] = 'Une des causes choisies ne s\'applique pas à l\'abandon d\'une intention.';
-                    break;
-                }
+        }
+        foreach ($chosen as $causeId) {
+            if (!isset($causes[$causeId])) {
+                $errors['causes'] = 'Une des causes choisies ne s\'applique pas à l\'abandon d\'une intention.';
             }
         }
         if ($errors === []) {
@@ -244,12 +237,6 @@ final class IntentionController extends Controller
                     $errors['other_text'] = 'Précisez l\'autre cause.';
                 }
             }
-        }
-        if (mb_strlen($otherText) > 500) {
-            $errors['other_text'] = 'Le texte de l\'autre cause ne dépasse pas 500 caractères.';
-        }
-        if (mb_strlen($note) > 2000) {
-            $errors['note'] = 'La remarque ne dépasse pas 2000 caractères.';
         }
         return $errors;
     }

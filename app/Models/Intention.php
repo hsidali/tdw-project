@@ -19,7 +19,7 @@ final class Intention extends Model
         $stmt = $this->db->prepare('SELECT * FROM `intention` WHERE `id` = ?');
         $stmt->execute([$id]);
         $row = $stmt->fetch();
-        return $row === false ? null : $this->typed($row);
+        return $row === false ? null : $row;
     }
 
     /**
@@ -38,7 +38,7 @@ final class Intention extends Model
              ORDER BY i.`created_at` DESC, i.`id` DESC'
         );
         $stmt->execute([$holderId]);
-        return array_map(fn(array $r) => $this->typed($r), $stmt->fetchAll());
+        return $stmt->fetchAll();
     }
 
     /**
@@ -78,7 +78,9 @@ final class Intention extends Model
     public function abandon(int $id, array $causes, int $primaryId, ?string $note, DateTimeImmutable $now, int $actorId, AuditLog $audit): bool
     {
         return $this->transaction(function () use ($id, $causes, $primaryId, $note, $now, $actorId, $audit): bool {
-            if ($this->lockedStatus($id) !== 'open') {
+            $stmt = $this->db->prepare('SELECT `status` FROM `intention` WHERE `id` = ? FOR UPDATE');
+            $stmt->execute([$id]);
+            if ($stmt->fetchColumn() !== 'open') {
                 return false;
             }
             $stmt = $this->db->prepare('UPDATE `intention` SET `status` = \'abandoned\', `abandoned_at` = ?, `abandon_note` = ? WHERE `id` = ?');
@@ -119,24 +121,5 @@ final class Intention extends Model
             $audit->record('archive', 'intention', $id, ['archived_at' => null], ['archived_at' => $now->format('Y-m-d H:i:s')]);
             return true;
         });
-    }
-
-    private function lockedStatus(int $id): ?string
-    {
-        $stmt = $this->db->prepare('SELECT `status` FROM `intention` WHERE `id` = ? FOR UPDATE');
-        $stmt->execute([$id]);
-        $status = $stmt->fetchColumn();
-        return $status === false ? null : $status;
-    }
-
-    /** Integer columns as integers. */
-    private function typed(array $row): array
-    {
-        foreach (['id', 'holder_id', 'institution_id', 'project_type_id', 'program_id', 'call_id'] as $key) {
-            if (isset($row[$key])) {
-                $row[$key] = (int) $row[$key];
-            }
-        }
-        return $row;
     }
 }
