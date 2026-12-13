@@ -16,6 +16,7 @@ use App\Models\Partner;
 use App\Models\ProjectPartner;
 use App\Models\Intention;
 use App\Models\Project;
+use App\Models\ProjectDocument;
 use App\Models\ProjectLifecycle;
 use App\Models\ProjectType;
 use App\Models\StatusHistory;
@@ -177,6 +178,60 @@ final class ProjectController extends Controller
         }
         $this->request->session->flash('Déclaration enregistrée.');
         return $this->redirect(Url::to('project', 'show', ['id' => $project['id']]));
+    }
+
+    /** Attaches a document to the project (the file is in the form's `document` field). */
+    public function upload(): Response
+    {
+        $project = $this->target();
+        if ($project instanceof Response) {
+            return $project;
+        }
+        $typed = ['doc_type' => $this->request->input('doc_type', '')];
+        $file = $this->request->files['document'] ?? [];
+        $error = (new ProjectDocument($this->app->db()))->add(
+            $project['id'], $typed['doc_type'], is_array($file) ? $file : [], $this->app->uploadDir(),
+            $this->app->clock()->now(), $this->request->account()['id'], $this->auditLog(),
+        );
+        if ($error !== null) {
+            return $this->showPage($project, $typed, $error, 422);
+        }
+        $this->request->session->flash('Document ajouté.');
+        return $this->redirect(Url::to('project', 'show', ['id' => $project['id']]));
+    }
+
+    /** Removes a document (logically), as long as the project is not submitted. ?id= is the document. */
+    public function removeDocument(): Response
+    {
+        $document = $this->documentOf('project.manage');
+        if ($document instanceof Response) {
+            return $document;
+        }
+        $error = (new ProjectDocument($this->app->db()))->remove((int) $document['id'], $this->app->clock()->now(), $this->request->account()['id'], $this->auditLog());
+        if ($error !== null) {
+            return $this->conflict($error);
+        }
+        $this->request->session->flash('Document retiré.');
+        return $this->redirect(Url::to('project', 'show', ['id' => $document['project_id']]));
+    }
+
+    /** Sends a document's file, to the accounts the policy allows to read its project. ?id= is the document. */
+    public function download(): Response
+    {
+        $document = $this->documentOf('project.read');
+        if ($document instanceof Response) {
+            return $document;
+        }
+        $path = $this->app->uploadDir() . DIRECTORY_SEPARATOR . 'projects' . DIRECTORY_SEPARATOR . $document['project_id'] . DIRECTORY_SEPARATOR . $document['stored_name'];
+        if (!is_file($path)) {
+            return $this->notFound('Le fichier de ce document est introuvable.');
+        }
+        // Quotes and control characters are dropped from the name; the UTF-8 form carries the accents.
+        $name = preg_replace('/[\x00-\x1F"\\\\]/', '', $document['original_name']);
+        return new Response(200, [
+            'Content-Type' => $document['file_type'],
+            'Content-Disposition' => 'attachment; filename="' . preg_replace('/[^\x20-\x7E]/', '_', $name) . '"; filename*=UTF-8\'\'' . rawurlencode($name),
+        ], (string) file_get_contents($path));
     }
 
     /** Cancels a submission declared by mistake; the reason is required. */
@@ -421,6 +476,18 @@ final class ProjectController extends Controller
         return $this->page('Partenaires', $view, $status);
     }
 
+    /** The document named by ?id=, when it exists and the policy gives this account $ability on its project; otherwise the error page. */
+    private function documentOf(string $ability): array|Response
+    {
+        $id = $this->request->query('id', '');
+        $document = ctype_digit($id) ? (new ProjectDocument($this->app->db()))->find((int) $id) : null;
+        if ($document === null) {
+            return $this->notFound('Ce document n\'existe pas.');
+        }
+        $project = (new Project($this->app->db()))->find((int) $document['project_id']);
+        return $project !== null && $this->can($ability, $project) ? $document : $this->forbidden();
+    }
+
     /** The project named by ?id=, or the 404 / 403 response when it does not exist / is not this holder's. */
     private function target(): array|Response
     {
@@ -466,6 +533,7 @@ final class ProjectController extends Controller
             Csrf::token($this->request->session), $project, (new StatusHistory($this->app->db()))->forProject($project['id']),
             ProjectLifecycle::targets($project['status']), $typed, $error, $this->app->clock()->now()->format('Y-m-d'),
             (new EvaluationFeedback($this->app->db()))->forProject($project['id']), (new FailureCause($this->app->db()))->forProject($project['id']),
+            (new ProjectDocument($this->app->db()))->forProject($project['id']),
         );
         return $this->page($project['title'], $view, $status);
     }

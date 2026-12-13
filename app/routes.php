@@ -54,6 +54,9 @@ return [
     'project/partner_create' => [ProjectController::class, 'partnerCreate', ['POST'], 'project.declare'],
     'project/partner_remove' => [ProjectController::class, 'partnerRemove', ['POST'], 'project.declare'],
     'partner/search' => [PartnerController::class, 'search', ['GET'], 'project.declare'],
+    'project/upload' => [ProjectController::class, 'upload', ['POST'], 'project.declare'],
+    'project/remove_document' => [ProjectController::class, 'removeDocument', ['POST'], 'project.declare'],
+    'project/download' => [ProjectController::class, 'download', ['GET'], 'logged_in'],
     'project/budget' => [ProjectController::class, 'budget', ['GET'], 'project.declare'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
 ];

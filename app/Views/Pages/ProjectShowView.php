@@ -35,6 +35,7 @@ final class ProjectShowView extends View
      * @param array<string, string>             $typed    What the holder typed in the declaration, cancellation or feedback form.
      * @param array<int, array<string, mixed>>  $feedback Rows of EvaluationFeedback::forProject().
      * @param array<int, array<string, mixed>>  $causes   Rows of FailureCause::forProject().
+     * @param array<int, array<string, mixed>>  $documents Rows of ProjectDocument::forProject().
      */
     public function __construct(
         private string $csrfToken,
@@ -46,6 +47,7 @@ final class ProjectShowView extends View
         private string $today,
         private array $feedback,
         private array $causes,
+        private array $documents,
     ) {
     }
 
@@ -113,6 +115,7 @@ final class ProjectShowView extends View
 {{form}}
 {{outcome}}
 {{feedbackForm}}
+{{documents}}
 <h2 class="h5 mt-4">Historique</h2>
 <ol class="list-unstyled timeline">{{items}}</ol>
 <p><a href="{{back}}">Retour à mes projets</a></p>
@@ -125,6 +128,7 @@ HTML, [
             'buttons' => $buttons,
             'outcome' => new ProjectOutcomeView($this->feedback, $this->causes),
             'feedbackForm' => $feedbackForm,
+            'documents' => new DocumentsView($this->csrfToken, $this->project, $this->documents, $this->typed['doc_type'] ?? null),
             'modal' => new ConfirmModalView(),
             'items' => $items,
             'back'  => Url::to('project', 'index'),

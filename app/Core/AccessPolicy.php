@@ -44,6 +44,11 @@ final class AccessPolicy
             // Same for projects: only holders, each on their own.
             'project.declare'      => $role === 'holder',
             'project.manage'       => $role === 'holder' && $record !== null && (int) $record['holder_id'] === (int) $account['id'],
+            // Reading a project's documents: its holder, the manager of its institution, and the ministry and admin roles.
+            'project.read'         => in_array($role, ['ministry', 'admin', 'superadmin'], true)
+                || ($role === 'holder' && $record !== null && (int) $record['holder_id'] === (int) $account['id'])
+                || ($role === 'manager' && $record !== null && ($account['institution_id'] ?? null) !== null
+                    && (int) $record['institution_id'] === (int) $account['institution_id']),
             'admin.panel'          => in_array($role, ['admin', 'superadmin'], true),
             'audit.read'           => $role === 'superadmin',
             default                => false,

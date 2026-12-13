@@ -462,6 +462,31 @@ CREATE TABLE `project_partner` (
     CONSTRAINT `fk_pp_partner` FOREIGN KEY (`partner_id`) REFERENCES `partner` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- Files attached to a project. The file itself lives in the upload folder
+-- under stored_name (random, no extension); original_name is shown to people.
+-- file_type is the real type found by reading the file. Removal is logical:
+-- deleted_at / deleted_by, the file stays on disk.
+DROP TABLE IF EXISTS `project_document`;
+CREATE TABLE `project_document` (
+    `id`            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `project_id`    INT UNSIGNED NOT NULL,
+    `doc_type`      ENUM('application', 'budget', 'partner_letter', 'evaluation_report', 'decision_letter', 'other') NOT NULL,
+    `original_name` VARCHAR(255) NOT NULL,
+    `stored_name`   CHAR(32)     NOT NULL,
+    `file_type`     VARCHAR(100) NOT NULL,
+    `size`          INT UNSIGNED NOT NULL,
+    `uploaded_by`   INT UNSIGNED NOT NULL,
+    `uploaded_at`   DATETIME     NOT NULL,
+    `deleted_at`    DATETIME     NULL DEFAULT NULL,
+    `deleted_by`    INT UNSIGNED NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_document_stored` (`stored_name`),
+    KEY `ix_document_project` (`project_id`),
+    CONSTRAINT `fk_document_project` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`),
+    CONSTRAINT `fk_document_uploaded_by` FOREIGN KEY (`uploaded_by`) REFERENCES `account` (`id`),
+    CONSTRAINT `fk_document_deleted_by` FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
 -- Now that `account` exists: who created and who deleted reference rows.
 ALTER TABLE `region`          ADD CONSTRAINT `fk_region_deleted_by`          FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
 ALTER TABLE `wilaya`          ADD CONSTRAINT `fk_wilaya_deleted_by`          FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
