@@ -7,9 +7,15 @@ USE `TDW`;
 
 SET NAMES utf8mb4 COLLATE utf8mb4_bin;
 
--- Importing this file again resets the tables (and their data).
--- Foreign keys are switched off while the tables are dropped and recreated.
+-- Importing this file again resets the database: EVERY table in it is dropped
+-- first (the new ones and any left by an older attempt), then recreated.
+-- Foreign keys are switched off while this happens.
 SET FOREIGN_KEY_CHECKS = 0;
+SET @drop_all = (SELECT GROUP_CONCAT(CONCAT('`', `table_name`, '`')) FROM `information_schema`.`tables` WHERE `table_schema` = DATABASE() AND `table_type` = 'BASE TABLE');
+SET @drop_all = IF(@drop_all IS NULL, 'DO 0', CONCAT('DROP TABLE ', @drop_all));
+PREPARE `drop_all_stmt` FROM @drop_all;
+EXECUTE `drop_all_stmt`;
+DEALLOCATE PREPARE `drop_all_stmt`;
 
 -- Platform settings: texts shown on public pages and tunable thresholds.
 DROP TABLE IF EXISTS `setting`;
@@ -458,8 +464,8 @@ CREATE TABLE `project_partner` (
     `partner_id` INT UNSIGNED NOT NULL,
     `role`       ENUM('coordinator', 'partner') NOT NULL,
     PRIMARY KEY (`project_id`, `partner_id`),
-    CONSTRAINT `fk_pp_project` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`),
-    CONSTRAINT `fk_pp_partner` FOREIGN KEY (`partner_id`) REFERENCES `partner` (`id`)
+    CONSTRAINT `fk_project_partner_project` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`),
+    CONSTRAINT `fk_project_partner_partner` FOREIGN KEY (`partner_id`) REFERENCES `partner` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 -- Files attached to a project. The file itself lives in the upload folder
