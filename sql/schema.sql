@@ -421,6 +421,47 @@ CREATE TABLE `evaluation_feedback` (
     CONSTRAINT `fk_feedback_recorded_by` FOREIGN KEY (`recorded_by`) REFERENCES `account` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- Partner organisations (foreign or Algerian) that projects work with.
+-- normalized_name is the name stripped by Partner::normalise() (lowercase,
+-- no accents or punctuation, no filler words): it is what the duplicate
+-- check and the search compare. logo is a file name kept for the map
+-- tickets; lat/lng, when known, place the partner on the map.
+DROP TABLE IF EXISTS `partner`;
+CREATE TABLE `partner` (
+    `id`              INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+    `name`            VARCHAR(255)  NOT NULL,
+    `normalized_name` VARCHAR(255)  NOT NULL,
+    `country_id`      INT UNSIGNED  NOT NULL,
+    `city`            VARCHAR(100)  NOT NULL,
+    `type`            ENUM('university', 'research_center', 'company', 'public_body', 'other') NOT NULL,
+    `website`         VARCHAR(255)  NULL DEFAULT NULL,
+    `lat`             DECIMAL(9,6)  NULL DEFAULT NULL,
+    `lng`             DECIMAL(9,6)  NULL DEFAULT NULL,
+    `logo`            VARCHAR(255)  NULL DEFAULT NULL,
+    `created_by`      INT UNSIGNED  NULL DEFAULT NULL,
+    `created_at`      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `deleted_at`      DATETIME      NULL DEFAULT NULL,
+    `deleted_by`      INT UNSIGNED  NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_partner_name_country` (`normalized_name`, `country_id`),
+    CONSTRAINT `fk_partner_country` FOREIGN KEY (`country_id`) REFERENCES `country` (`id`),
+    CONSTRAINT `fk_partner_created_by` FOREIGN KEY (`created_by`) REFERENCES `account` (`id`),
+    CONSTRAINT `fk_partner_deleted_by` FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- The partners of a project, each coordinator or simple partner. At most
+-- one coordinator per project (checked in PHP).
+DROP TABLE IF EXISTS `project_partner`;
+CREATE TABLE `project_partner` (
+    `project_id` INT UNSIGNED NOT NULL,
+    `partner_id` INT UNSIGNED NOT NULL,
+    `role`       ENUM('coordinator', 'partner') NOT NULL,
+    PRIMARY KEY (`project_id`, `partner_id`),
+    CONSTRAINT `fk_pp_project` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`),
+    CONSTRAINT `fk_pp_partner` FOREIGN KEY (`partner_id`) REFERENCES `partner` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
 -- Now that `account` exists: who created and who deleted reference rows.
 ALTER TABLE `region`          ADD CONSTRAINT `fk_region_deleted_by`          FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
 ALTER TABLE `wilaya`          ADD CONSTRAINT `fk_wilaya_deleted_by`          FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);

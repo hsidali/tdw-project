@@ -10,7 +10,10 @@ use App\Core\Url;
 use App\Models\Call;
 use App\Models\EvaluationFeedback;
 use App\Models\FailureCause;
+use App\Models\Country;
 use App\Models\FundingProgram;
+use App\Models\Partner;
+use App\Models\ProjectPartner;
 use App\Models\Intention;
 use App\Models\Project;
 use App\Models\ProjectLifecycle;
@@ -19,6 +22,7 @@ use App\Models\StatusHistory;
 use App\Views\Pages\ArchiveFormView;
 use App\Views\Pages\DecisionFormView;
 use App\Views\Pages\ErrorView;
+use App\Views\Pages\PartnersView;
 use App\Views\Pages\ProjectFormView;
 use App\Views\Pages\ProjectShowView;
 use App\Views\Pages\ProjectsView;
@@ -304,6 +308,85 @@ final class ProjectController extends Controller
         return $this->redirect(Url::to('project', 'show', ['id' => $project['id']]));
     }
 
+    /** The project's partners, and the forms that add, create or remove them. */
+    public function partners(): Response
+    {
+        $project = $this->target();
+        return $project instanceof Response ? $project : $this->partnersPage($project, [], null, null);
+    }
+
+    /** Adds an existing partner (chosen in the search) to the project. */
+    public function partnerAdd(): Response
+    {
+        $project = $this->target();
+        if ($project instanceof Response) {
+            return $project;
+        }
+        $partnerId = $this->request->input('partner_id', '');
+        if (!ctype_digit($partnerId)) {
+            return $this->partnersPage($project, [], 'Choisissez un partenaire dans la liste proposée.', null, 422);
+        }
+        $error = (new ProjectPartner($this->app->db()))->add($project['id'], (int) $partnerId, $this->request->input('role', ''), $this->auditLog());
+        return $this->partnersDone($project, $error, 'Partenaire ajouté.');
+    }
+
+    /** Creates a partner and adds it; when it already exists in that country, offers the existing one instead. */
+    public function partnerCreate(): Response
+    {
+        $project = $this->target();
+        if ($project instanceof Response) {
+            return $project;
+        }
+        $db = $this->app->db();
+        $typed = [];
+        foreach (['name', 'country_create', 'city', 'type', 'website', 'new_role'] as $field) {
+            $typed[$field] = trim($this->request->input($field, ''));
+        }
+
+        $links = new ProjectPartner($db);
+        if (($error = $links->refusal($project['id'], $typed['new_role'])) !== null) {
+            return $this->partnersDone($project, $error, '', $typed);
+        }
+        $countries = (new Country($db))->options();
+        $error = match (true) {
+            $typed['name'] === '' || mb_strlen($typed['name']) > 255 => 'Le nom est obligatoire (255 caractères au plus).',
+            Partner::normalise($typed['name']) === '' => 'Ce nom ne dit pas de quelle organisation il s\'agit : précisez-le.',
+            !ctype_digit($typed['country_create']) || !isset($countries[(int) $typed['country_create']]) => 'Choisissez le pays du partenaire.',
+            $typed['city'] === '' || mb_strlen($typed['city']) > 100 => 'La ville est obligatoire (100 caractères au plus).',
+            !isset(Partner::TYPES[$typed['type']]) => 'Choisissez le type du partenaire.',
+            $typed['website'] !== '' && (mb_strlen($typed['website']) > 255 || !preg_match('#^https?://[^\s]+$#i', $typed['website'])) => 'Le site web commence par http:// ou https://.',
+            default => null,
+        };
+        if ($error !== null) {
+            return $this->partnersPage($project, $typed, $error, null, 422);
+        }
+
+        $account = $this->request->account();
+        $created = (new Partner($db))->create([
+            'name' => $typed['name'], 'country_id' => (int) $typed['country_create'], 'city' => $typed['city'],
+            'type' => $typed['type'], 'website' => $typed['website'] === '' ? null : $typed['website'],
+        ], $account['id'], $this->app->clock()->now(), $this->auditLog());
+        if (isset($created['existing']) && $created['existing']['deleted_at'] !== null) {
+            return $this->partnersPage($project, $typed, 'Ce partenaire a été retiré de la plateforme : contactez un administrateur.', null, 422);
+        }
+        if (isset($created['existing'])) {
+            return $this->partnersPage($project, $typed, 'Un partenaire de ce nom existe déjà dans ce pays.', $created['existing'], 422);
+        }
+        $error = $links->add($project['id'], $created['id'], $typed['new_role'], $this->auditLog());
+        return $this->partnersDone($project, $error, 'Partenaire créé et ajouté.', $typed);
+    }
+
+    public function partnerRemove(): Response
+    {
+        $project = $this->target();
+        if ($project instanceof Response) {
+            return $project;
+        }
+        $partnerId = $this->request->query('partner_id', '');
+        $error = ctype_digit($partnerId) ? (new ProjectPartner($this->app->db()))->remove($project['id'], (int) $partnerId, $this->auditLog()) : 'Ce partenaire n\'est pas dans le projet.';
+        return $this->partnersDone($project, $error, 'Partenaire retiré.');
+    }
+
     /** Ajax: does the chosen program ask for a budget estimate? Answers {"budget": true|false}. */
     public function budget(): Response
     {
@@ -313,6 +396,30 @@ final class ProjectController extends Controller
     }
 
     // ---------------------------------------------------------------
+
+    /** Flashes $success and goes back to the partners page, or answers the refusal: 409 when the project is locked, else the page with the message. */
+    private function partnersDone(array $project, ?string $error, string $success, array $typed = []): Response
+    {
+        if ($error === null) {
+            $this->request->session->flash($success);
+            return $this->redirect(Url::to('project', 'partners', ['id' => $project['id']]));
+        }
+        $locked = !in_array((new Project($this->app->db()))->find($project['id'])['status'], self::EDITABLE_STATES, true);
+        return $locked ? $this->conflict($error) : $this->partnersPage($project, $typed, $error, null, 422);
+    }
+
+    /**
+     * @param array<string, string> $typed
+     * @param array<string, mixed>|null $existing the partner already registered, to offer
+     */
+    private function partnersPage(array $project, array $typed, ?string $error, ?array $existing, int $status = 200): Response
+    {
+        $view = new PartnersView(
+            Csrf::token($this->request->session), $project, (new ProjectPartner($this->app->db()))->forProject($project['id']),
+            (new Country($this->app->db()))->options(), in_array($project['status'], self::EDITABLE_STATES, true), $typed, $error, $existing,
+        );
+        return $this->page('Partenaires', $view, $status);
+    }
 
     /** The project named by ?id=, or the 404 / 403 response when it does not exist / is not this holder's. */
     private function target(): array|Response
@@ -528,6 +635,7 @@ final class ProjectController extends Controller
                 : Url::to('project', 'edit', ['id' => $projectId]),
             Url::to('project', 'budget'),
             $projectId === null,
+            $projectId,
         );
         return $this->page($projectId === null ? 'Déclarer un projet' : 'Modifier un projet', $view, $status);
     }

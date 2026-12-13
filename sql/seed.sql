@@ -74,7 +74,8 @@ INSERT INTO `country` (`id`, `iso2`, `name`, `continent`, `lat`, `lng`) VALUES
 (14, 'CA', 'Canada', 'NA', 56.130400, -106.346800),
 (15, 'US', 'États-Unis', 'NA', 37.090200, -95.712900),
 (16, 'BR', 'Brésil', 'SA', -14.235000, -51.925300),
-(17, 'AU', 'Australie', 'OC', -25.274400, 133.775100);
+(17, 'AU', 'Australie', 'OC', -25.274400, 133.775100),
+(18, 'SE', 'Suède', 'EU', 60.128200, 18.643500);
 
 -- budget_mode 'none': the program fixes the amounts (no budget estimate asked).
 INSERT INTO `funding_program` (`id`, `name`, `acronym`, `description`, `funder`, `scope_hint`, `budget_mode`, `website`) VALUES
@@ -115,6 +116,28 @@ INSERT INTO `failure_cause` (`id`, `code`, `label`, `description`, `applies_aban
 (5, 'scientific_quality', 'Qualité scientifique', 'Qualité scientifique jugée insuffisante.', 0, 1, 1, 0),
 (6, 'evaluation_criteria', 'Critères d''évaluation', 'Note insuffisante sur les critères de l''évaluateur.', 0, 0, 1, 0),
 (7, 'other', 'Autre', 'Cause précisée en texte libre.', 1, 1, 1, 1);
+
+-- Partners: real universities and centres on several continents, and one
+-- Algerian centre. normalized_name is what Partner::normalise() gives.
+INSERT INTO `partner` (`id`, `name`, `normalized_name`, `country_id`, `city`, `type`, `website`, `lat`, `lng`) VALUES
+(1, 'Sorbonne Université', 'sorbonne', 5, 'Paris', 'university', 'https://www.sorbonne-universite.fr/', 48.846200, 2.356000),
+(2, 'Technische Universität München', 'technische munchen', 8, 'Munich', 'university', 'https://www.tum.de/', 48.149700, 11.567900),
+(3, 'Universidad Politécnica de Madrid', 'politecnica madrid', 6, 'Madrid', 'university', 'https://www.upm.es/', 40.452500, -3.726400),
+(4, 'Politecnico di Milano', 'politecnico milano', 7, 'Milan', 'university', 'https://www.polimi.it/', 45.478100, 9.227300),
+(5, 'KU Leuven', 'ku leuven', 9, 'Louvain', 'university', 'https://www.kuleuven.be/', 50.877400, 4.700500),
+(6, 'Universidade de Lisboa', 'lisboa', 10, 'Lisbonne', 'university', 'https://www.ulisboa.pt/', 38.752800, -9.157500),
+(7, 'Lund University', 'lund', 18, 'Lund', 'university', 'https://www.lunduniversity.lu.se/', 55.704700, 13.191000),
+(8, 'Istanbul Technical University', 'istanbul technical', 11, 'Istanbul', 'university', 'https://www.itu.edu.tr/', 41.105400, 29.026000),
+(9, 'Tsinghua University', 'tsinghua', 12, 'Pékin', 'university', 'https://www.tsinghua.edu.cn/', 40.000000, 116.326400),
+(10, 'The University of Tokyo', 'tokyo', 13, 'Tokyo', 'university', 'https://www.u-tokyo.ac.jp/', 35.713800, 139.762700),
+(11, 'University of Toronto', 'toronto', 14, 'Toronto', 'university', 'https://www.utoronto.ca/', 43.662900, -79.395600),
+(12, 'Massachusetts Institute of Technology', 'massachusetts institute technology', 15, 'Cambridge', 'university', 'https://www.mit.edu/', 42.360100, -71.094200),
+(13, 'Universidade de São Paulo', 'sao paulo', 16, 'São Paulo', 'university', 'https://www5.usp.br/', -23.560800, -46.730800),
+(14, 'University of Melbourne', 'melbourne', 17, 'Melbourne', 'university', 'https://www.unimelb.edu.au/', -37.796300, 144.961200),
+(15, 'Université de Tunis El Manar', 'tunis el manar', 2, 'Tunis', 'university', 'https://www.utm.rnu.tn/', 36.820000, 10.150000),
+(16, 'Université Mohammed V de Rabat', 'mohammed v rabat', 3, 'Rabat', 'university', 'https://www.um5.ac.ma/', 33.993000, -6.850000),
+(17, 'Université Cheikh Anta Diop de Dakar', 'cheikh anta diop dakar', 4, 'Dakar', 'university', 'https://www.ucad.sn/', 14.691000, -17.463000),
+(18, 'CERIST (centre de recherche en information scientifique et technique)', 'cerist centre recherche en information scientifique technique', 1, 'Alger', 'research_center', 'https://www.cerist.dz/', 36.705000, 3.174000);
 
 -- ---------------------------------------------------------------------
 -- Accounts. Passwords are stored with password_hash() (bcrypt).

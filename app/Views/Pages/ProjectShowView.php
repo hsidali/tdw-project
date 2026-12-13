@@ -82,6 +82,7 @@ final class ProjectShowView extends View
         if (in_array($status, self::DECIDABLE, true)) {
             $buttons[] = new ButtonLinkView(Url::to('project', 'decide', ['id' => $id]), 'Enregistrer la décision', 'btn btn-primary');
         }
+        $buttons[] = new ButtonLinkView(Url::to('project', 'partners', ['id' => $id]), 'Partenaires', 'btn btn-outline-primary');
         $buttons[] = $cancel;
         if ($this->project['archived_at'] !== null) {
             $buttons[] = new PostButtonView(Url::to('project', 'unarchive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Désarchiver', 'btn btn-outline-secondary');
