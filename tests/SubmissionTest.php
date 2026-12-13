@@ -234,6 +234,31 @@ final class SubmissionTest extends TestCase
         $this->assertSame('Corrigé', $this->column($id, 'title'));
     }
 
+    public function test_the_cancel_button_opens_a_pop_up_only_on_a_submitted_project(): void
+    {
+        $this->actAsHolder();
+        $submitted = $this->insertProject('submitted', self::PROGRAM, '2026-12-01');
+        $evaluation = $this->insertProject('evaluation', self::PROGRAM, '2026-12-01');
+
+        $page = $this->get(self::SHOW + ['id' => (string) $submitted]);
+        $this->assertSee('data-bs-target="#cancel-modal">Annuler la soumission</button>', $page);
+        $this->assertSee('id="cancel-modal"', $page);
+        $this->assertDontSee('data-open', $page);
+        $this->assertDontSee('id="cancel-modal"', $this->get(self::SHOW + ['id' => (string) $evaluation]));
+    }
+
+    public function test_a_refused_cancellation_brings_the_pop_up_back_with_its_error(): void
+    {
+        $this->actAsHolder();
+        $id = $this->insertProject('submitted', self::PROGRAM, '2026-12-01');
+
+        $response = $this->post(self::CANCEL + ['id' => (string) $id], ['reason' => '']);
+
+        $this->assertStatus(422, $response);
+        $this->assertSee('data-open="1"', $response);
+        $this->assertSee('Indiquez le motif de l&#039;annulation.', $response);
+    }
+
     public function test_only_the_holder_can_cancel_and_only_by_post(): void
     {
         $this->actAsHolder();

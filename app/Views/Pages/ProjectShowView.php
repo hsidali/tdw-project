@@ -18,7 +18,7 @@ use App\Views\Components\Ui\StatusPillView;
 /**
  * A project's page: its state, the form that declares the next state (asking
  * for confirmation when it is a submission, which freezes the project), the
- * form that cancels a submission, and the timeline of its history.
+ * pop-up that cancels a submission, and the timeline of its history.
  */
 final class ProjectShowView extends View
 {
@@ -67,10 +67,13 @@ final class ProjectShowView extends View
                 new AttributeView('data-confirm-value', 'submitted'),
             ] : [],
         );
+        // A refused cancellation shows its error in the pop-up, which opens again.
+        $cancelFailed = $this->error !== null && isset($this->typed['reason']);
         $cancel = $this->project['status'] === 'submitted' ? new CancelDeclarationFormView(
             Url::to('project', 'cancel', ['id' => $this->project['id']]),
             new CsrfFieldView($this->csrfToken),
-            new TextareaFieldView('reason', 'Motif de l\'annulation', $this->typed['reason'] ?? '', null, true, 2),
+            new TextareaFieldView('reason', 'Motif de l\'annulation', $this->typed['reason'] ?? '', null, true, 3),
+            $cancelFailed ? new AlertView('error', $this->error) : null,
         ) : [];
 
         $id = $this->project['id'];
@@ -79,6 +82,7 @@ final class ProjectShowView extends View
         if (in_array($status, self::DECIDABLE, true)) {
             $buttons[] = new ButtonLinkView(Url::to('project', 'decide', ['id' => $id]), 'Enregistrer la décision', 'btn btn-primary');
         }
+        $buttons[] = $cancel;
         if ($this->project['archived_at'] !== null) {
             $buttons[] = new PostButtonView(Url::to('project', 'unarchive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Désarchiver', 'btn btn-outline-secondary');
         } elseif (in_array($status, ['draft', 'preparation'], true)) {
@@ -105,7 +109,6 @@ final class ProjectShowView extends View
 {{error}}
 <div class="d-flex flex-wrap gap-2 mb-4">{{buttons}}</div>
 {{form}}
-{{cancel}}
 {{outcome}}
 {{feedbackForm}}
 <h2 class="h5 mt-4">Historique</h2>
@@ -115,9 +118,8 @@ final class ProjectShowView extends View
 HTML, [
             'title' => $this->project['title'],
             'state' => new StatusPillView($this->project['status']),
-            'error' => $this->error === null ? [] : new AlertView('error', $this->error),
+            'error' => $this->error === null || $cancelFailed ? [] : new AlertView('error', $this->error),
             'form'  => $form,
-            'cancel' => $cancel,
             'buttons' => $buttons,
             'outcome' => new ProjectOutcomeView($this->feedback, $this->causes),
             'feedbackForm' => $feedbackForm,

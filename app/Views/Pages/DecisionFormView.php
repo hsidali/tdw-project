@@ -13,7 +13,9 @@ use App\Views\Components\Form\SelectFieldView;
 use App\Views\Components\Form\TextareaFieldView;
 use App\Views\Components\Ui\AlertView;
 
-/** The form that records the funder's decision: accepted, or refused with its causes, plus a first evaluator comment. */
+/**
+ * The form that records the funder's decision: accepted, or refused with its causes, plus a first evaluator comment.
+ */
 final class DecisionFormView extends View
 {
     /**
@@ -47,9 +49,9 @@ final class DecisionFormView extends View
     {{csrf}}
     {{error}}
     {{outcome}}{{date}}{{comment}}
-    <fieldset class="mb-3">
+    <fieldset class="mb-3" id="refusal-causes">
         <legend class="h6">Causes du refus</legend>
-        <p class="form-text">Seulement en cas de refus : cochez au moins une cause et désignez-en une comme principale.</p>
+        <p class="form-text">Cochez au moins une cause et désignez-en une comme principale.</p>
         {{choices}}
     </fieldset>
     <fieldset class="mb-3">
