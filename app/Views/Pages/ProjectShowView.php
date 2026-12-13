@@ -1,0 +1,75 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Views\Pages;
+
+use App\Core\Url;
+use App\Core\View;
+use App\Views\Components\Form\CsrfFieldView;
+use App\Views\Components\Form\FormFieldView;
+use App\Views\Components\Form\SelectFieldView;
+use App\Views\Components\Form\TextareaFieldView;
+use App\Views\Components\Ui\AlertView;
+use App\Views\Components\Ui\StatusPillView;
+
+/** A project's page: its state, the form that declares the next state, and the timeline of its history. */
+final class ProjectShowView extends View
+{
+    private const STATE_LABELS = [
+        'draft' => 'Brouillon', 'preparation' => 'En préparation', 'submitted' => 'Soumis', 'evaluation' => 'En évaluation',
+    ];
+
+    /**
+     * @param array<string, mixed>              $project
+     * @param array<int, array<string, mixed>>  $history  Rows of StatusHistory::forProject().
+     * @param string[]                          $targets  The states the project may be declared to.
+     * @param array<string, string>             $typed    What the holder typed in the declaration form.
+     */
+    public function __construct(
+        private string $csrfToken,
+        private array $project,
+        private array $history,
+        private array $targets,
+        private array $typed,
+        private ?string $error,
+        private string $today,
+    ) {
+    }
+
+    public function render(): string
+    {
+        $options = [];
+        foreach ($this->targets as $state) {
+            $options[$state] = self::STATE_LABELS[$state];
+        }
+        $form = $this->targets === [] ? [] : new DeclarationFormView(
+            Url::to('project', 'declare', ['id' => $this->project['id']]),
+            new CsrfFieldView($this->csrfToken),
+            new SelectFieldView('status', 'Le projet est maintenant…', $options, $this->typed['status'] ?? null),
+            new FormFieldView('event_date', 'Date de l\'événement', 'date', $this->typed['event_date'] ?? $this->today, null, ['required' => true, 'max' => $this->today]),
+            new TextareaFieldView('comment', 'Commentaire (facultatif)', $this->typed['comment'] ?? '', null, false, 2),
+        );
+
+        $items = [];
+        foreach ($this->history as $row) {
+            $items[] = new TimelineItemView($row);
+        }
+
+        return $this->fill(<<<'HTML'
+<h1 class="h3 mb-1">{{title}}</h1>
+<p class="mb-4">{{state}}</p>
+{{error}}
+{{form}}
+<h2 class="h5 mt-4">Historique</h2>
+<ol class="list-unstyled timeline">{{items}}</ol>
+<p><a href="{{back}}">Retour à mes projets</a></p>
+HTML, [
+            'title' => $this->project['title'],
+            'state' => new StatusPillView($this->project['status']),
+            'error' => $this->error === null ? [] : new AlertView('error', $this->error),
+            'form'  => $form,
+            'items' => $items,
+            'back'  => Url::to('project', 'index'),
+        ]);
+    }
+}

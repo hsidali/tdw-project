@@ -41,6 +41,8 @@ return [
     'project/index'  => [ProjectController::class, 'index', ['GET'], 'project.declare'],
     'project/new'    => [ProjectController::class, 'new', ['GET', 'POST'], 'project.declare'],
     'project/edit'   => [ProjectController::class, 'edit', ['GET', 'POST'], 'project.declare'],
+    'project/show'   => [ProjectController::class, 'show', ['GET'], 'project.declare'],
+    'project/declare' => [ProjectController::class, 'declare', ['POST'], 'project.declare'],
     'project/budget' => [ProjectController::class, 'budget', ['GET'], 'project.declare'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
 ];

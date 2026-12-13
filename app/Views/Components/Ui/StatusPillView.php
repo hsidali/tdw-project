@@ -20,6 +20,9 @@ final class StatusPillView extends View
         'archived'        => ['Archivée', 'pill-wait'],
         'draft'           => ['Brouillon', 'pill-wait'],
         'preparation'     => ['En préparation', 'pill-wait'],
+        'submitted'       => ['Soumis', 'pill-ok'],
+        'evaluation'      => ['En évaluation', 'pill-ok'],
+        'accepted'        => ['Accepté', 'pill-ok'],
     ];
 
     public function __construct(private string $status)
