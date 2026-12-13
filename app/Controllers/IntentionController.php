@@ -121,7 +121,7 @@ final class IntentionController extends Controller
     /** Where an action ends: the holder's list, or the follow-up list for the manager standing in. */
     private function home(): string
     {
-        return $this->request->account()['role'] === 'holder' ? Url::to('intention', 'index') : Url::to('manager', 'followup');
+        return $this->can('project.declare') ? Url::to('intention', 'index') : Url::to('manager', 'followup');
     }
 
     /** The intention named by ?id=, or the 404 / 403 response when it does not exist / is not this holder's. */

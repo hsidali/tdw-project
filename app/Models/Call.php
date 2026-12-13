@@ -39,7 +39,7 @@ final class Call extends Model
 
     /**
      * Creates a call, national like every call, and records who created it.
-     * The inputs are already checked by the controller (see checkedForm).
+     * The inputs are already checked by the controller.
      *
      * @return int the new call's id
      */

@@ -499,7 +499,7 @@ final class ProjectController extends Controller
     /** Where an edit goes back to: the holder's list, or the project's page for the manager standing in. */
     private function backAfterEdit(int $projectId): string
     {
-        return $this->request->account()['role'] === 'holder' ? Url::to('project', 'index') : Url::to('project', 'show', ['id' => $projectId]);
+        return $this->can('project.declare') ? Url::to('project', 'index') : Url::to('project', 'show', ['id' => $projectId]);
     }
 
     /** The project named by ?id=, or the 404 / 403 response when it does not exist / is not this account's to work on. */
@@ -550,7 +550,7 @@ final class ProjectController extends Controller
             (new ProjectDocument($this->app->db()))->forProject($project['id']),
             (new HelpRequest($this->app->db()))->forProject($project['id']),
             $this->can('project.unarchive', $project),
-            $this->request->account()['role'] === 'holder' ? Url::to('project', 'index') : Url::to('manager', 'followup'),
+            $this->can('project.declare') ? Url::to('project', 'index') : Url::to('manager', 'followup'),
         );
         return $this->page($project['title'], $view, $status);
     }
