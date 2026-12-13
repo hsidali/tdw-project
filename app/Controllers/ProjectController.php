@@ -14,6 +14,7 @@ use App\Models\Country;
 use App\Models\FundingProgram;
 use App\Models\Partner;
 use App\Models\ProjectPartner;
+use App\Models\HelpRequest;
 use App\Models\Intention;
 use App\Models\Project;
 use App\Models\ProjectDocument;
@@ -534,6 +535,7 @@ final class ProjectController extends Controller
             ProjectLifecycle::targets($project['status']), $typed, $error, $this->app->clock()->now()->format('Y-m-d'),
             (new EvaluationFeedback($this->app->db()))->forProject($project['id']), (new FailureCause($this->app->db()))->forProject($project['id']),
             (new ProjectDocument($this->app->db()))->forProject($project['id']),
+            (new HelpRequest($this->app->db()))->forProject($project['id']),
         );
         return $this->page($project['title'], $view, $status);
     }

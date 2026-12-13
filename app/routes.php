@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Controllers\AdminController;
 use App\Controllers\AuthController;
 use App\Controllers\CallController;
+use App\Controllers\HelpController;
 use App\Controllers\HomeController;
 use App\Controllers\IntentionController;
 use App\Controllers\ManagerController;
@@ -58,5 +59,8 @@ return [
     'project/remove_document' => [ProjectController::class, 'removeDocument', ['POST'], 'project.declare'],
     'project/download' => [ProjectController::class, 'download', ['GET'], 'logged_in'],
     'project/budget' => [ProjectController::class, 'budget', ['GET'], 'project.declare'],
+    'help/new'      => [HelpController::class, 'new', ['GET', 'POST'], 'project.declare'],
+    'help/index'    => [HelpController::class, 'index', ['GET'], 'institution.manage'],
+    'help/update'   => [HelpController::class, 'update', ['POST'], 'institution.manage'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
 ];

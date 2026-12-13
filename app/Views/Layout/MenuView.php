@@ -24,6 +24,7 @@ final class MenuView extends View
         ['Mes intentions', 'intention', 'index', 'intention.declare'],
         ['Mes projets', 'project', 'index', 'project.declare'],
         ['Comptes à valider', 'manager', 'accounts', 'institution.manage'],
+        ['Demandes d\'aide', 'help', 'index', 'institution.manage'],
         ['Mon établissement', 'manager', 'settings', 'institution.manage'],
         ['Administration', 'admin', 'index', 'admin.panel'],
         ['Mon profil', 'profile', 'edit', 'logged_in'],

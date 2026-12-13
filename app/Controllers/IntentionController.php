@@ -10,6 +10,7 @@ use App\Core\Url;
 use App\Models\Call;
 use App\Models\FailureCause;
 use App\Models\FundingProgram;
+use App\Models\HelpRequest;
 use App\Models\Intention;
 use App\Models\ProjectType;
 use App\Views\Pages\ErrorView;
@@ -32,7 +33,8 @@ final class IntentionController extends Controller
     {
         $withArchived = $this->request->query('archived') === '1';
         $intentions = (new Intention($this->app->db()))->ownedBy($this->request->account()['id'], $withArchived);
-        return $this->page('Mes intentions', new IntentionsView($intentions, $withArchived, Csrf::token($this->request->session)));
+        $help = (new HelpRequest($this->app->db()))->forIntentions(array_column($intentions, 'id'));
+        return $this->page('Mes intentions', new IntentionsView($intentions, $help, $withArchived, Csrf::token($this->request->session)));
     }
 
     /** GET: the form. POST: checks and saves it. */
