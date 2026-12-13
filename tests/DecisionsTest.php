@@ -24,6 +24,12 @@ final class DecisionsTest extends TestCase
         $this->clock->set('2026-12-10 09:00:00');
     }
 
+    /** The manager of institution 1, who alone (with the admin roles) can unarchive. */
+    private function actAsManager(): void
+    {
+        $this->actingAs(3, 'manager', 'manager', 1);
+    }
+
     // ---------------------------------------------------------------
     // Record decision
     // ---------------------------------------------------------------
@@ -297,6 +303,7 @@ final class DecisionsTest extends TestCase
         $this->post(self::ARCHIVE + ['id' => (string) $id], []);
 
         $this->assertStatus(409, $this->post(self::ARCHIVE + ['id' => (string) $id], []));
+        $this->actAsManager();
         $this->assertStatus(302, $this->post(self::UNARCHIVE + ['id' => (string) $id], []));
 
         $this->assertSame(null, $this->column($id, 'archived_at'));
@@ -311,7 +318,9 @@ final class DecisionsTest extends TestCase
         $id = $this->insertProject('draft');
         $form = ['causes' => ['3'], 'primary' => '3'];
         $this->post(self::ARCHIVE + ['id' => (string) $id], $form);
+        $this->actAsManager();
         $this->post(self::UNARCHIVE + ['id' => (string) $id], []);
+        $this->actAsHolder();
         $this->assertSame(0, $this->count('project_failure_cause', $id));
 
         $this->assertStatus(302, $this->post(self::ARCHIVE + ['id' => (string) $id], $form));

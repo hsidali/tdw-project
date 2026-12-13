@@ -108,6 +108,43 @@ final class Project extends Model
         });
     }
 
+    /**
+     * The projects of an institution that need a nudge, computed on $today
+     * (never stored). Archived projects are left out. A project is listed
+     * when, for the three rules:
+     *  - 'quiet': a draft or in preparation, not updated for more than $quietDays days;
+     *  - 'deadline': a draft or in preparation whose call's deadline has passed;
+     *  - 'decision': submitted or in evaluation for more than $pendingMonths months.
+     * The longest-quiet ones come first.
+     *
+     * @return array<int, array<string, mixed>> project rows with `holder_name`, `deadline` and `reasons` (a list of the codes above)
+     */
+    public function needingFollowUp(int $institutionId, DateTimeImmutable $today, int $quietDays, int $pendingMonths): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT pr.*, a.`full_name` AS `holder_name`, c.`deadline`,
+                    (pr.`status` IN (\'draft\', \'preparation\') AND DATE(pr.`updated_at`) < ?) AS `quiet`,
+                    (pr.`status` IN (\'draft\', \'preparation\') AND c.`deadline` < ?) AS `deadline_passed`,
+                    (pr.`status` IN (\'submitted\', \'evaluation\') AND pr.`submitted_at` < ?) AS `awaiting_decision`
+             FROM `project` pr
+             JOIN `account` a ON a.`id` = pr.`holder_id`
+             LEFT JOIN `call` c ON c.`id` = pr.`call_id`
+             WHERE pr.`institution_id` = ? AND pr.`archived_at` IS NULL
+             HAVING `quiet` OR `deadline_passed` OR `awaiting_decision`
+             ORDER BY pr.`updated_at`, pr.`id`'
+        );
+        $stmt->execute([
+            $today->modify("-$quietDays days")->format('Y-m-d'), $today->format('Y-m-d'),
+            $today->modify("-$pendingMonths months")->format('Y-m-d'), $institutionId,
+        ]);
+        $rows = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $row['reasons'] = array_keys(array_filter(['quiet' => $row['quiet'], 'deadline' => $row['deadline_passed'], 'decision' => $row['awaiting_decision']]));
+            $rows[] = $this->typed($row);
+        }
+        return $rows;
+    }
+
     /** Integer columns as integers. */
     private function typed(array $row): array
     {

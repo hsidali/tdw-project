@@ -96,10 +96,10 @@ final class PartnersTest extends TestCase
         $this->assertSame([], $this->found('University'));
     }
 
-    public function test_the_search_is_for_holders_only(): void
+    public function test_the_search_is_for_holders_and_their_managers_only(): void
     {
         $this->assertStatus(302, $this->get(self::SEARCH + ['q' => 'lund']));
-        $this->actingAs(3, 'manager', 'manager', 1);
+        $this->actingAs(4, 'ministry', 'ministry');
         $this->assertStatus(403, $this->get(self::SEARCH + ['q' => 'lund']));
     }
 

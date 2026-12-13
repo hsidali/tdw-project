@@ -51,6 +51,8 @@ final class ProjectShowView extends View
         private array $causes,
         private array $documents,
         private array $helpRequests,
+        private bool $canUnarchive,
+        private string $backUrl,
     ) {
     }
 
@@ -90,7 +92,9 @@ final class ProjectShowView extends View
         $buttons[] = new ButtonLinkView(Url::to('project', 'partners', ['id' => $id]), 'Partenaires', 'btn btn-outline-primary');
         $buttons[] = $cancel;
         if ($this->project['archived_at'] !== null) {
-            $buttons[] = new PostButtonView(Url::to('project', 'unarchive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Désarchiver', 'btn btn-outline-secondary');
+            if ($this->canUnarchive) {
+                $buttons[] = new PostButtonView(Url::to('project', 'unarchive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Désarchiver', 'btn btn-outline-secondary');
+            }
         } elseif (in_array($status, ['draft', 'preparation'], true)) {
             $buttons[] = new ButtonLinkView(Url::to('project', 'archive', ['id' => $id]), 'Archiver', 'btn btn-outline-secondary');
         } else {
@@ -123,7 +127,7 @@ final class ProjectShowView extends View
 {{help}}
 <h2 class="h5 mt-4">Historique</h2>
 <ol class="list-unstyled timeline">{{items}}</ol>
-<p><a href="{{back}}">Retour à mes projets</a></p>
+<p><a href="{{back}}">Retour</a></p>
 {{modal}}
 HTML, [
             'title' => $this->project['title'],
@@ -137,7 +141,7 @@ HTML, [
             'help' => new HelpRequestListView($this->helpRequests, HelpRequest::allowedOnProject($this->project) ? Url::to('help', 'new', ['project' => $id]) : null),
             'modal' => new ConfirmModalView(),
             'items' => $items,
-            'back'  => Url::to('project', 'index'),
+            'back'  => $this->backUrl,
         ]);
     }
 }
