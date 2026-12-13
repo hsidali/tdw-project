@@ -487,6 +487,36 @@ CREATE TABLE `project_document` (
     CONSTRAINT `fk_document_deleted_by` FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- ---------------------------------------------------------------------
+-- Help requests: a holder asks for support on one intention OR one project
+-- (the CHECK refuses both and neither). status: open -> contacted -> closed,
+-- closed_at is set when it closes. institution_id is copied from the parent
+-- so a manager sees their institution's requests; handler_note says who helped.
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS `help_request`;
+CREATE TABLE `help_request` (
+    `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `intention_id`   INT UNSIGNED NULL DEFAULT NULL,
+    `project_id`     INT UNSIGNED NULL DEFAULT NULL,
+    `holder_id`      INT UNSIGNED NOT NULL,
+    `institution_id` INT UNSIGNED NOT NULL,
+    `help_need`      ENUM('finding_partners', 'writing_application', 'budget', 'finding_call', 'other') NOT NULL,
+    `message`        TEXT         NOT NULL,
+    `status`         ENUM('open', 'contacted', 'closed') NOT NULL DEFAULT 'open',
+    `handler_note`   TEXT         NULL DEFAULT NULL,
+    `created_at`     DATETIME     NOT NULL,
+    `closed_at`      DATETIME     NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `ix_help_intention` (`intention_id`),
+    KEY `ix_help_project` (`project_id`),
+    KEY `ix_help_institution` (`institution_id`, `status`),
+    CONSTRAINT `ck_help_one_parent` CHECK ((`intention_id` IS NULL) <> (`project_id` IS NULL)),
+    CONSTRAINT `fk_help_intention` FOREIGN KEY (`intention_id`) REFERENCES `intention` (`id`),
+    CONSTRAINT `fk_help_project` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`),
+    CONSTRAINT `fk_help_holder` FOREIGN KEY (`holder_id`) REFERENCES `account` (`id`),
+    CONSTRAINT `fk_help_institution` FOREIGN KEY (`institution_id`) REFERENCES `institution` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
 -- Now that `account` exists: who created and who deleted reference rows.
 ALTER TABLE `region`          ADD CONSTRAINT `fk_region_deleted_by`          FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
 ALTER TABLE `wilaya`          ADD CONSTRAINT `fk_wilaya_deleted_by`          FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);

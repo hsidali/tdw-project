@@ -5,6 +5,8 @@ namespace App\Views\Components\Table;
 
 use App\Core\Url;
 use App\Core\View;
+use App\Models\HelpRequest;
+use App\Views\Pages\HelpRequestListView;
 use App\Views\Components\Ui\StatusPillView;
 
 /** One of a holder's intentions, with the buttons that abandon or archive it. */
@@ -12,8 +14,11 @@ final class IntentionRowView extends View
 {
     private const SCOPES = ['national' => 'National', 'international' => 'International'];
 
-    /** @param array<string, mixed> $intention one row of Intention::ownedBy() */
-    public function __construct(private array $intention, private string $csrfToken)
+    /**
+     * @param array<string, mixed> $intention one row of Intention::ownedBy()
+     * @param array<int, array<string, mixed>> $help its help requests
+     */
+    public function __construct(private array $intention, private array $help, private string $csrfToken)
     {
     }
 
@@ -33,7 +38,7 @@ final class IntentionRowView extends View
 
         return $this->fill(<<<'HTML'
 <tr>
-    <td><strong>{{title}}</strong><br><span class="text-body-secondary small">{{idea}}</span></td>
+    <td><strong>{{title}}</strong><br><span class="text-body-secondary small">{{idea}}</span>{{help}}</td>
     <td>{{scope}}</td>
     <td>{{type}}</td>
     <td>{{program}}</td>
@@ -43,6 +48,7 @@ final class IntentionRowView extends View
 </tr>
 HTML, [
             'title'    => $i['title'],
+            'help'     => $this->help === [] && !HelpRequest::allowedOnIntention($i) ? [] : new HelpRequestListView($this->help, HelpRequest::allowedOnIntention($i) ? Url::to('help', 'new', ['intention' => $id]) : null),
             'idea'     => mb_strimwidth($i['idea'], 0, 140, '…'),
             'scope'    => self::SCOPES[$i['scope'] ?? ''] ?? '—',
             'type'     => $i['type_label'] ?? '—',

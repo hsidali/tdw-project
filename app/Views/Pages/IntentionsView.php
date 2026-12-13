@@ -16,6 +16,8 @@ final class IntentionsView extends View
     /** @param array<int, array<string, mixed>> $intentions */
     public function __construct(
         private array $intentions,
+        /** @var array<int, array<int, array<string, mixed>>> help requests by intention id */
+        private array $help,
         private bool $withArchived,
         private string $csrfToken,
     ) {
@@ -46,7 +48,7 @@ HTML, [
             'checked' => $this->withArchived ? ' checked' : '',
             'table'   => new TableView(
                 ['Intention', 'Portée', 'Type', 'Programme', 'Créée le', 'État', 'Actions'],
-                array_map(fn(array $i) => new IntentionRowView($i, $this->csrfToken), $this->intentions),
+                array_map(fn(array $i) => new IntentionRowView($i, $this->help[$i['id']] ?? [], $this->csrfToken), $this->intentions),
                 'Mes intentions',
                 'Vous n\'avez déclaré aucune intention.',
             ),

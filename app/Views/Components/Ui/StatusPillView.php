@@ -15,6 +15,8 @@ final class StatusPillView extends View
         'pending_manager' => ['En attente', 'pill-wait'],
         'pending_email'   => ['E-mail à confirmer', 'pill-wait'],
         'open'            => ['Ouverte', 'pill-ok'],
+        'contacted'       => ['Contactée', 'pill-wait'],
+        'closed'          => ['Clôturée', 'pill-ok'],
         'converted'       => ['Convertie', 'pill-ok'],
         'abandoned'       => ['Abandonnée', 'pill-bad'],
         'archived'        => ['Archivée', 'pill-wait'],

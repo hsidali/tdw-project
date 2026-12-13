@@ -12,6 +12,7 @@ use App\Views\Components\Form\SelectFieldView;
 use App\Views\Components\Form\TextareaFieldView;
 use App\Views\Components\Ui\AlertView;
 use App\Models\EvaluationFeedback;
+use App\Models\HelpRequest;
 use App\Views\Components\Ui\ConfirmModalView;
 use App\Views\Components\Ui\StatusPillView;
 
@@ -36,6 +37,7 @@ final class ProjectShowView extends View
      * @param array<int, array<string, mixed>>  $feedback Rows of EvaluationFeedback::forProject().
      * @param array<int, array<string, mixed>>  $causes   Rows of FailureCause::forProject().
      * @param array<int, array<string, mixed>>  $documents Rows of ProjectDocument::forProject().
+     * @param array<int, array<string, mixed>>  $helpRequests Rows of HelpRequest::forProject().
      */
     public function __construct(
         private string $csrfToken,
@@ -48,6 +50,7 @@ final class ProjectShowView extends View
         private array $feedback,
         private array $causes,
         private array $documents,
+        private array $helpRequests,
     ) {
     }
 
@@ -116,6 +119,8 @@ final class ProjectShowView extends View
 {{outcome}}
 {{feedbackForm}}
 {{documents}}
+<h2 class="h5 mt-4">Demandes d'aide</h2>
+{{help}}
 <h2 class="h5 mt-4">Historique</h2>
 <ol class="list-unstyled timeline">{{items}}</ol>
 <p><a href="{{back}}">Retour à mes projets</a></p>
@@ -129,6 +134,7 @@ HTML, [
             'outcome' => new ProjectOutcomeView($this->feedback, $this->causes),
             'feedbackForm' => $feedbackForm,
             'documents' => new DocumentsView($this->csrfToken, $this->project, $this->documents, $this->typed['doc_type'] ?? null),
+            'help' => new HelpRequestListView($this->helpRequests, HelpRequest::allowedOnProject($this->project) ? Url::to('help', 'new', ['project' => $id]) : null),
             'modal' => new ConfirmModalView(),
             'items' => $items,
             'back'  => Url::to('project', 'index'),

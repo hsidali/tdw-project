@@ -49,6 +49,9 @@ final class AccessPolicy
                 || ($role === 'holder' && $record !== null && (int) $record['holder_id'] === (int) $account['id'])
                 || ($role === 'manager' && $record !== null && ($account['institution_id'] ?? null) !== null
                     && (int) $record['institution_id'] === (int) $account['institution_id']),
+            // A manager moves forward the help requests of their own institution.
+            'help.handle'          => $role === 'manager' && ($account['institution_id'] ?? null) !== null
+                && $record !== null && (int) $record['institution_id'] === (int) $account['institution_id'],
             'admin.panel'          => in_array($role, ['admin', 'superadmin'], true),
             'audit.read'           => $role === 'superadmin',
             default                => false,
