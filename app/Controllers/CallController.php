@@ -29,7 +29,7 @@ final class CallController extends Controller
     public function new(): Response
     {
         if ($this->request->method === 'GET') {
-            return $this->form([], []);
+            return $this->form(['year' => $this->app->clock()->now()->format('Y')], []);
         }
 
         $programs = (new FundingProgram($this->app->db()))->options();

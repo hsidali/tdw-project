@@ -7,6 +7,7 @@ use App\Core\Controller;
 use App\Core\Csrf;
 use App\Core\Response;
 use App\Core\Url;
+use App\Models\Account;
 use App\Models\Call;
 use App\Models\EvaluationFeedback;
 use App\Models\FailureCause;
@@ -551,6 +552,7 @@ final class ProjectController extends Controller
             (new HelpRequest($this->app->db()))->forProject($project['id']),
             $this->can('project.unarchive', $project),
             $this->can('project.declare') ? Url::to('project', 'index') : Url::to('manager', 'followup'),
+            $this->can('project.declare') ? null : (new Account($this->app->db()))->find($project['holder_id'])['full_name'] ?? null,
         );
         return $this->page($project['title'], $view, $status);
     }
