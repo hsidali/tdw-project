@@ -18,7 +18,7 @@ final class ConfirmModalView extends View
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title h5" id="confirm-title">Confirmation</h2>
+                <h2 class="modal-title h5" id="confirm-title">{{title}}</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
             <div class="modal-body" id="confirm-message"></div>
@@ -29,6 +29,6 @@ final class ConfirmModalView extends View
         </div>
     </div>
 </div>
-HTML, []);
+HTML, ['title' => 'Confirmation']);
     }
 }
