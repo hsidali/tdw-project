@@ -41,6 +41,9 @@ final class AccessPolicy
             // Only holders declare intentions, and each sees and changes only their own.
             'intention.declare'    => $role === 'holder',
             'intention.manage'     => $role === 'holder' && $record !== null && (int) $record['holder_id'] === (int) $account['id'],
+            // Same for projects: only holders, each on their own.
+            'project.declare'      => $role === 'holder',
+            'project.manage'       => $role === 'holder' && $record !== null && (int) $record['holder_id'] === (int) $account['id'],
             'admin.panel'          => in_array($role, ['admin', 'superadmin'], true),
             'audit.read'           => $role === 'superadmin',
             default                => false,

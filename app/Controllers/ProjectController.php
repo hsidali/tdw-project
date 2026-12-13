@@ -1,0 +1,303 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Controller;
+use App\Core\Csrf;
+use App\Core\Response;
+use App\Core\Url;
+use App\Models\Call;
+use App\Models\FundingProgram;
+use App\Models\Intention;
+use App\Models\Project;
+use App\Models\ProjectType;
+use App\Views\Pages\ErrorView;
+use App\Views\Pages\ProjectFormView;
+use App\Views\Pages\ProjectsView;
+use DateTimeImmutable;
+
+/**
+ * A holder's projects: list their own, create one (from scratch or by
+ * converting an intention) and edit it while it is a draft or in
+ * preparation. Every page needs the 'project.declare' ability; every action
+ * on one project also asks the policy 'project.manage' for that project.
+ */
+final class ProjectController extends Controller
+{
+    private const SCOPES = ['national', 'international'];
+    private const CURRENCIES = ['DZD', 'EUR', 'USD'];
+    private const START_STATES = ['draft', 'preparation'];
+
+    /** The holder's own projects; archived ones only with ?archived=1. */
+    public function index(): Response
+    {
+        $withArchived = $this->request->query('archived') === '1';
+        $projects = (new Project($this->app->db()))->ownedBy($this->request->account()['id'], $withArchived);
+        return $this->page('Mes projets', new ProjectsView($projects, $withArchived));
+    }
+
+    /**
+     * GET: the form. POST: checks and saves it. With ?intention=ID the form
+     * starts filled from that intention, and saving converts it.
+     */
+    public function new(): Response
+    {
+        $intention = null;
+        $intentionId = $this->request->query('intention', '');
+        if ($intentionId !== '') {
+            $intention = ctype_digit($intentionId) ? (new Intention($this->app->db()))->find((int) $intentionId) : null;
+            if ($intention === null) {
+                return $this->notFound('Cette intention n\'existe pas.');
+            }
+            if (!$this->can('intention.manage', $intention)) {
+                return $this->forbidden();
+            }
+            if ($intention['status'] !== 'open') {
+                return $this->conflict('Cette intention a déjà été convertie ou abandonnée.');
+            }
+        }
+
+        if ($this->request->method === 'GET') {
+            $typed = ['status' => 'draft'];
+            if ($intention !== null) {
+                $typed = ['title' => $intention['title'], 'summary' => $intention['idea'], 'scope' => (string) $intention['scope'],
+                    'project_type_id' => (string) $intention['project_type_id'], 'program_id' => (string) $intention['program_id'],
+                    'call_id' => (string) $intention['call_id'], 'status' => 'draft'];
+            }
+            return $this->form($typed, [], $intention['id'] ?? null);
+        }
+
+        [$values, $errors] = $this->checkedForm();
+        $state = $this->request->input('status', 'draft');
+        if (!in_array($state, self::START_STATES, true)) {
+            $errors['status'] = 'Choisissez « Brouillon » ou « En préparation ».';
+        }
+        if ($errors !== []) {
+            return $this->form($this->typedForm() + ['status' => $state], $errors, $intention['id'] ?? null, 422);
+        }
+
+        $account = $this->request->account();
+        $id = (new Project($this->app->db()))->create(
+            $account['id'], (int) $account['institution_id'], $state, $values, $intention['id'] ?? null, $this->app->clock()->now(), $this->auditLog(),
+        );
+        if ($id === null) {
+            return $this->conflict('Cette intention a déjà été convertie ou abandonnée.');
+        }
+        $this->request->session->flash('Projet enregistré.');
+        return $this->redirect(Url::to('project', 'index'));
+    }
+
+    /** GET: the form filled with the project. POST: checks and saves it. */
+    public function edit(): Response
+    {
+        $id = $this->request->query('id', '');
+        $project = ctype_digit($id) ? (new Project($this->app->db()))->find((int) $id) : null;
+        if ($project === null) {
+            return $this->notFound('Ce projet n\'existe pas.');
+        }
+        if (!$this->can('project.manage', $project)) {
+            return $this->forbidden();
+        }
+        if (!in_array($project['status'], self::START_STATES, true)) {
+            return $this->conflict('Ce projet n\'est plus modifiable : il a été soumis.');
+        }
+
+        if ($this->request->method === 'GET') {
+            $typed = [];
+            foreach (Project::FIELDS as $field) {
+                $typed[$field] = (string) $project[$field];
+            }
+            return $this->form($typed, [], null, 200, $project['id']);
+        }
+
+        [$values, $errors] = $this->checkedForm();
+        if ($errors !== []) {
+            return $this->form($this->typedForm(), $errors, null, 422, $project['id']);
+        }
+        if (!(new Project($this->app->db()))->update($project['id'], $values, $this->auditLog())) {
+            return $this->conflict('Ce projet n\'est plus modifiable : il a été soumis.');
+        }
+        $this->request->session->flash('Projet modifié.');
+        return $this->redirect(Url::to('project', 'index'));
+    }
+
+    /** Ajax: does the chosen program ask for a budget estimate? Answers {"budget": true|false}. */
+    public function budget(): Response
+    {
+        $id = $this->request->query('program_id', '');
+        $mode = ctype_digit($id) ? (new FundingProgram($this->app->db()))->budgetMode((int) $id) : null;
+        return Response::json(['budget' => $mode === 'estimate']);
+    }
+
+    // ---------------------------------------------------------------
+
+    private function notFound(string $message): Response
+    {
+        return $this->page('Erreur 404', new ErrorView(404, $message), 404);
+    }
+
+    private function conflict(string $message): Response
+    {
+        return $this->page('Erreur 409', new ErrorView(409, $message), 409);
+    }
+
+    /**
+     * Checks the form. Returns the values to save (every column of
+     * Project::FIELDS) and the errors by field. Only the title, the scope and
+     * the type are required.
+     *
+     * @return array{0: array<string, mixed>, 1: array<string, string>}
+     */
+    private function checkedForm(): array
+    {
+        $errors = [];
+        $title = trim($this->request->input('title', ''));
+        if ($title === '') {
+            $errors['title'] = 'Le titre est obligatoire.';
+        } elseif (mb_strlen($title) > 255) {
+            $errors['title'] = 'Le titre ne dépasse pas 255 caractères.';
+        }
+        $summary = $this->optionalText('summary', 5000, 'Le résumé', $errors);
+        $teamNote = $this->optionalText('team_note', 2000, 'La note sur l\'équipe', $errors);
+
+        $scope = $this->request->input('scope', '');
+        if (!in_array($scope, self::SCOPES, true)) {
+            $errors['scope'] = 'Choisissez une portée.';
+        }
+
+        $types = (new ProjectType($this->app->db()))->options();
+        $typeId = $this->optionalId('project_type_id', $types, $errors, 'Choisissez un type de la liste.');
+        if ($typeId === null && !isset($errors['project_type_id'])) {
+            $errors['project_type_id'] = 'Choisissez un type.';
+        }
+
+        $programs = (new FundingProgram($this->app->db()));
+        $programId = $this->optionalId('program_id', $programs->options(), $errors, 'Choisissez un programme de la liste.');
+        $calls = (new Call($this->app->db()))->choices();
+        $callId = $this->optionalId('call_id', $calls, $errors, 'Choisissez un appel de la liste.');
+        if ($callId !== null && !isset($errors['program_id'])) {
+            $callProgram = $calls[$callId]['program_id'];
+            if ($programId !== null && $programId !== $callProgram) {
+                $errors['call_id'] = 'Cet appel n\'appartient pas au programme choisi.';
+            }
+            $programId ??= $callProgram;
+        }
+        // The name of an unlisted call only makes sense when no listed call is chosen.
+        $otherCall = $callId === null ? $this->optionalText('other_call_name', 255, 'Le nom de l\'appel', $errors) : null;
+
+        // The budget is asked, and kept, only when the program wants an estimate.
+        $budget = null;
+        $currency = null;
+        if ($programId !== null && $programs->budgetMode($programId) === 'estimate') {
+            [$budget, $currency] = $this->checkedBudget($errors);
+        }
+
+        $start = $this->optionalDate('start_date', 'La date de début', $errors);
+        $end = $this->optionalDate('end_date', 'La date de fin', $errors);
+        if ($start !== null && $end !== null && $end < $start) {
+            $errors['end_date'] = 'La date de fin ne peut pas précéder la date de début.';
+        }
+
+        return [[
+            'title' => $title, 'summary' => $summary, 'scope' => $scope, 'project_type_id' => $typeId,
+            'program_id' => $programId, 'call_id' => $callId, 'other_call_name' => $otherCall,
+            'estimated_budget' => $budget, 'currency' => $currency,
+            'start_date' => $start, 'end_date' => $end, 'team_note' => $teamNote,
+        ], $errors];
+    }
+
+    /** @return array{0: ?string, 1: ?string} the budget as "1234.50" and its currency, both null when none was typed */
+    private function checkedBudget(array &$errors): array
+    {
+        $amount = str_replace(',', '.', trim($this->request->input('estimated_budget', '')));
+        $currency = $this->request->input('currency', '');
+        if ($amount === '') {
+            return [null, null];
+        }
+        if (!preg_match('/^\d{1,12}(\.\d{1,2})?$/', $amount)) {
+            $errors['estimated_budget'] = 'Saisissez un montant positif, par exemple 25000 ou 1500.50.';
+            return [null, null];
+        }
+        if (!in_array($currency, self::CURRENCIES, true)) {
+            $errors['currency'] = 'Choisissez la devise du budget.';
+            return [null, null];
+        }
+        return [$amount, $currency];
+    }
+
+    /** The trimmed text in $field, null when empty; an error when longer than $max. */
+    private function optionalText(string $field, int $max, string $name, array &$errors): ?string
+    {
+        $text = trim($this->request->input($field, ''));
+        if (mb_strlen($text) > $max) {
+            $errors[$field] = "$name ne dépasse pas $max caractères.";
+        }
+        return $text === '' ? null : $text;
+    }
+
+    /** A date typed as YYYY-MM-DD, null when empty; an error when it is not a real date. */
+    private function optionalDate(string $field, string $name, array &$errors): ?string
+    {
+        $value = $this->request->input($field, '');
+        if ($value === '') {
+            return null;
+        }
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            $errors[$field] = "$name n'est pas une date valide.";
+            return null;
+        }
+        return $value;
+    }
+
+    /** The id posted in $field when it is one of $allowed's keys; null when empty; an error when anything else. */
+    private function optionalId(string $field, array $allowed, array &$errors, string $message): ?int
+    {
+        $value = $this->request->input($field, '');
+        if ($value === '') {
+            return null;
+        }
+        if (!ctype_digit($value) || !isset($allowed[(int) $value])) {
+            $errors[$field] = $message;
+            return null;
+        }
+        return (int) $value;
+    }
+
+    /** @return array<string, string> What the holder typed in the form. */
+    private function typedForm(): array
+    {
+        $typed = [];
+        foreach (Project::FIELDS as $field) {
+            $typed[$field] = $this->request->input($field, '');
+        }
+        return $typed;
+    }
+
+    /**
+     * @param array<string, string> $typed
+     * @param int|null $intentionId the intention being converted, when there is one
+     * @param int|null $projectId   the project being edited, when there is one
+     */
+    private function form(array $typed, array $errors, ?int $intentionId, int $status = 200, ?int $projectId = null): Response
+    {
+        $db = $this->app->db();
+        $programId = ctype_digit($typed['program_id'] ?? '') ? (int) $typed['program_id'] : null;
+        $view = new ProjectFormView(
+            Csrf::token($this->request->session),
+            $typed,
+            $errors,
+            (new ProjectType($db))->options(),
+            (new FundingProgram($db))->options(),
+            (new Call($db))->choices(),
+            $programId !== null && (new FundingProgram($db))->budgetMode($programId) === 'estimate',
+            $projectId === null
+                ? Url::to('project', 'new', $intentionId === null ? [] : ['intention' => $intentionId])
+                : Url::to('project', 'edit', ['id' => $projectId]),
+            Url::to('project', 'budget'),
+            $projectId === null,
+        );
+        return $this->page($projectId === null ? 'Déclarer un projet' : 'Modifier un projet', $view, $status);
+    }
+}

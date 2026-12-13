@@ -18,6 +18,8 @@ final class StatusPillView extends View
         'converted'       => ['Convertie', 'pill-ok'],
         'abandoned'       => ['Abandonnée', 'pill-bad'],
         'archived'        => ['Archivée', 'pill-wait'],
+        'draft'           => ['Brouillon', 'pill-wait'],
+        'preparation'     => ['En préparation', 'pill-wait'],
     ];
 
     public function __construct(private string $status)

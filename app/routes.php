@@ -7,6 +7,7 @@ use App\Controllers\CallController;
 use App\Controllers\HomeController;
 use App\Controllers\IntentionController;
 use App\Controllers\ManagerController;
+use App\Controllers\ProjectController;
 use App\Controllers\ProfileController;
 
 /*
@@ -37,5 +38,9 @@ return [
     'intention/new'     => [IntentionController::class, 'new', ['GET', 'POST'], 'intention.declare'],
     'intention/abandon' => [IntentionController::class, 'abandon', ['GET', 'POST'], 'intention.declare'],
     'intention/archive' => [IntentionController::class, 'archive', ['POST'], 'intention.declare'],
+    'project/index'  => [ProjectController::class, 'index', ['GET'], 'project.declare'],
+    'project/new'    => [ProjectController::class, 'new', ['GET', 'POST'], 'project.declare'],
+    'project/edit'   => [ProjectController::class, 'edit', ['GET', 'POST'], 'project.declare'],
+    'project/budget' => [ProjectController::class, 'budget', ['GET'], 'project.declare'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
 ];
