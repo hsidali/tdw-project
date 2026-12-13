@@ -93,7 +93,7 @@ HTML, [
             'scope'       => new SelectFieldView('scope', 'Portée', self::SCOPES, $t['scope'] ?? null, $e['scope'] ?? null),
             'type'        => new SelectFieldView('project_type_id', 'Type', $this->types, $t['project_type_id'] ?? null, $e['project_type_id'] ?? null),
             'state'       => $this->creating ? new SelectFieldView('status', 'État de départ', self::STATES, $t['status'] ?? 'draft', $e['status'] ?? null) : '',
-            'program'     => new SelectFieldView('program_id', 'Programme de financement (facultatif)', $this->programs, $t['program_id'] ?? null, $e['program_id'] ?? null, false),
+            'program'     => new SelectFieldView('program_id', 'Programme de financement (obligatoire pour un projet soumis)', $this->programs, $t['program_id'] ?? null, $e['program_id'] ?? null, false),
             'call'        => new SelectFieldView(
                 'call_id', 'Appel (facultatif)',
                 array_map(fn(array $c) => $c['label'], $this->calls),

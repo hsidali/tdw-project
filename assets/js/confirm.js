@@ -1,6 +1,8 @@
 // A form with data-confirm="message" asks first, in the pop-up of
 // ConfirmModalView. When it also has data-confirm-field="name" and
 // data-confirm-value="x", it asks only if that field has that value.
+// A form with an empty required field posts without asking: the server
+// answers with its error, so nobody confirms an incomplete form.
 // Without JavaScript the form simply posts.
 $(function () {
     var $modal = $('#confirm-modal');
@@ -12,7 +14,8 @@ $(function () {
 
     $(document).on('submit', 'form[data-confirm]', function (event) {
         var field = $(this).data('confirm-field');
-        if (field && $(this).find('[name="' + field + '"]').val() !== String($(this).data('confirm-value'))) {
+        var incomplete = $(this).find('[required]').filter(function () { return $.trim(this.value) === ''; }).length > 0;
+        if (incomplete || (field && $(this).find('[name="' + field + '"]').val() !== String($(this).data('confirm-value')))) {
             return;
         }
         event.preventDefault();

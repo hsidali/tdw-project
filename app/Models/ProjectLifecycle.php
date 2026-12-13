@@ -82,6 +82,9 @@ final class ProjectLifecycle extends Model
         if ($reason === '') {
             return 'Indiquez le motif de l\'annulation.';
         }
+        if (mb_strlen($reason) > 2000) {
+            return 'Le motif ne dépasse pas 2000 caractères.';
+        }
         return $this->transaction(function () use ($projectId, $reason, $now, $actorId, $audit): ?string {
             $stmt = $this->db->prepare('SELECT `status`, `submitted_at` FROM `project` WHERE `id` = ? FOR UPDATE');
             $stmt->execute([$projectId]);

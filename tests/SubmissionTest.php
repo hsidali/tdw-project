@@ -72,6 +72,8 @@ final class SubmissionTest extends TestCase
 
         $this->assertSee('data-confirm="', $page);
         $this->assertSee('ne sera plus modifiable', $page);
+        $this->assertSee('data-confirm-field="status"', $page);
+        $this->assertSee('data-confirm-value="submitted"', $page);
         $this->assertSee('id="confirm-modal"', $page);
     }
 
@@ -198,6 +200,15 @@ final class SubmissionTest extends TestCase
         $this->assertSame('submitted', $this->column($id, 'status'));
         $this->assertSame('2026-12-01', $this->column($id, 'submitted_at'));
         $this->assertSame(0, count($this->historyOf($id)));
+    }
+
+    public function test_a_very_long_reason_is_refused(): void
+    {
+        $this->actAsHolder();
+        $id = $this->insertProject('submitted', self::PROGRAM, '2026-12-01');
+
+        $this->assertStatus(422, $this->post(self::CANCEL + ['id' => (string) $id], ['reason' => str_repeat('a', 2001)]));
+        $this->assertSame('submitted', $this->column($id, 'status'));
     }
 
     public function test_cancelling_is_refused_once_in_evaluation_or_before_submission(): void

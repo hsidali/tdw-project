@@ -6,11 +6,11 @@
 
 **Status:** done
 
-- [ ] The schema has projects (holder, institution copied from the holder at creation, title, summary, scope, project type, optional program, optional call, other call name, state, budget estimate and currency, planned start and end dates, team note, cache columns for the submission and decision dates, archive columns)
-- [ ] Creation needs only a title, scope and project type, and the project can start at `draft` or `preparation`. Creation adds a history row
-- [ ] Choosing a program shows or hides the budget block through Ajax, according to the program's budget rule. A budget estimate sent for a "no budget" program is ignored or refused
-- [ ] If a call is chosen, its program must match the project's program
-- [ ] Converting an intention creates a project linked to it, pre-filled from the intention, and sets the intention to `converted`. An intention can be converted only once
-- [ ] "My projects" lists only the holder's own projects, with an archived toggle
-- [ ] Every write is audit-logged
-- [ ] Tests cover minimal creation, budget handling for both program rules, refusal when the call and program don't match, conversion (including a second conversion being refused), and privacy between holders
+- [X] The schema has projects (holder, institution copied from the holder at creation, title, summary, scope, project type, optional program, optional call, other call name, state, budget estimate and currency, planned start and end dates, team note, cache columns for the submission and decision dates, archive columns)
+- [X] Creation needs only a title, scope and project type, and the project can start at `draft` or `preparation`. Creation adds a history row
+- [X] Choosing a program shows or hides the budget block through Ajax, according to the program's budget rule. A budget estimate sent for a "no budget" program is ignored or refused
+- [X] If a call is chosen, its program must match the project's program
+- [X] Converting an intention creates a project linked to it, pre-filled from the intention, and sets the intention to `converted`. An intention can be converted only once
+- [X] "My projects" lists only the holder's own projects, with an archived toggle
+- [X] Every write is audit-logged
+- [X] Tests cover minimal creation, budget handling for both program rules, refusal when the call and program don't match, conversion (including a second conversion being refused), and privacy between holders
