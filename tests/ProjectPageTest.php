@@ -89,6 +89,7 @@ final class ProjectPageTest extends TestCase
         $this->seeText('Région', $page);
         $this->seeText('Porteur', $page);
         $this->seeText('Refusé', $page);
+        $this->assertDontSee('&lt;', $page); // no HTML shown as text
         $this->seeText('Historique', $page);
         $this->dontSeeText('Aucun partenaire', $page);
         $this->dontSeeText('Aucune demande d\'aide', $page);
@@ -170,6 +171,7 @@ final class ProjectPageTest extends TestCase
             $this->seeText($heading, $page);
         }
         $this->seeText('Une idée unique', $page);
+        $this->assertDontSee('&lt;', $page); // no HTML shown as text
         $this->seeText('Abandonnée', $page);
         $this->seeText('Trouver des partenaires', $page);
         $this->seeText('2026-11-01', $page);

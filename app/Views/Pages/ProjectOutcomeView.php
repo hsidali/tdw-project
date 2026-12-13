@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Views\Pages;
 
 use App\Core\View;
+use App\Views\Components\Ui\ElementView;
 use App\Views\Components\Ui\EmptyStateView;
 use App\Views\Components\Ui\StatusPillView;
 
@@ -31,12 +32,12 @@ final class ProjectOutcomeView extends View
 {{feedback}}
 HTML, [
             'decision' => $decided
-                ? $this->fill('<p>{{state}} le {{date}}</p>', ['state' => new StatusPillView($this->project['status']), 'date' => $this->project['decision_date']])
+                ? new ElementView('p', [new StatusPillView($this->project['status']), ' le ' . $this->project['decision_date']])
                 : new EmptyStateView('Aucune décision pour le moment.'),
             'causes'   => $this->causes === [] ? new EmptyStateView('Aucune cause d\'échec enregistrée.')
-                : $this->fill('<ul class="list-unstyled">{{items}}</ul>', ['items' => array_map(fn(array $c) => new FailureCauseItemView($c), $this->causes)]),
+                : new ElementView('ul', array_map(fn(array $c) => new FailureCauseItemView($c), $this->causes), 'list-unstyled'),
             'feedback' => $this->feedback === [] ? new EmptyStateView('Aucun retour d\'évaluateur enregistré.')
-                : $this->fill('<ul class="list-unstyled">{{items}}</ul>', ['items' => array_map(fn(array $f) => new FeedbackItemView($f), $this->feedback)]),
+                : new ElementView('ul', array_map(fn(array $f) => new FeedbackItemView($f), $this->feedback), 'list-unstyled'),
         ]);
     }
 }

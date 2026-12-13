@@ -9,6 +9,7 @@ use App\Models\HelpRequest;
 use App\Views\Components\Form\CsrfFieldView;
 use App\Views\Components\Table\IntentionActionView;
 use App\Views\Components\Ui\ConfirmModalView;
+use App\Views\Components\Ui\ElementView;
 use App\Views\Components\Ui\EmptyStateView;
 use App\Views\Components\Ui\StatusPillView;
 
@@ -62,7 +63,7 @@ final class IntentionShowView extends View
             'Établissement' => $i['institution_name'], 'Porteur' => $i['holder_name'], 'Déclarée le' => substr($i['created_at'], 0, 10)];
         $rows = [];
         foreach ($facts as $label => $value) {
-            $rows[] = $this->fill('<dt class="col-sm-3">{{label}}</dt><dd class="col-sm-9">{{value}}</dd>', ['label' => $label, 'value' => $value ?? '—']);
+            $rows[] = [new ElementView('dt', $label, 'col-sm-3'), new ElementView('dd', $value ?? '—', 'col-sm-9')];
         }
         $items = [];
         foreach ($this->history as $row) {
@@ -70,9 +71,7 @@ final class IntentionShowView extends View
         }
         $causes = [];
         foreach ($this->causes as $c) {
-            $causes[] = $this->fill('<li>{{label}}{{primary}}{{other}}</li>', [
-                'label' => $c['label'], 'primary' => $c['is_primary'] ? ' (principale)' : '', 'other' => $c['other_text'] === null ? '' : ' — ' . $c['other_text'],
-            ]);
+            $causes[] = new ElementView('li', $c['label'] . ($c['is_primary'] ? ' (principale)' : '') . ($c['other_text'] === null ? '' : ' — ' . $c['other_text']));
         }
 
         return $this->fill(<<<'HTML'
@@ -95,10 +94,11 @@ HTML, [
             'actions' => $actions,
             'idea' => $i['idea'],
             'facts' => $rows,
-            'causes' => $i['status'] === 'abandoned' ? $this->fill('<h2 class="h5 mt-4">Causes d\'abandon</h2><ul class="list-unstyled">{{causes}}</ul>{{note}}', [
-                'causes' => $causes,
-                'note' => $i['abandon_note'] === null ? '' : $this->fill('<p class="small">Remarque : {{note}}</p>', ['note' => $i['abandon_note']]),
-            ]) : [],
+            'causes' => $i['status'] === 'abandoned' ? [
+                new ElementView('h2', 'Causes d\'abandon', 'h5 mt-4'),
+                new ElementView('ul', $causes, 'list-unstyled'),
+                $i['abandon_note'] === null ? [] : new ElementView('p', 'Remarque : ' . $i['abandon_note'], 'small'),
+            ] : [],
             'help' => $this->help === [] ? new EmptyStateView('Aucune demande d\'aide pour le moment.') : new HelpRequestListView($this->help, null),
             'ask' => $this->canAskHelp && HelpRequest::allowedOnIntention($i) ? new ButtonLinkView(Url::to('help', 'new', ['intention' => $id]), 'Demander de l\'aide', 'btn btn-outline-primary btn-sm') : [],
             'items' => $items,

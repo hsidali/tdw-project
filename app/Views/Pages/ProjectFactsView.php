@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Views\Pages;
 
 use App\Core\View;
+use App\Views\Components\Ui\ElementView;
 
 /** The facts of a project: classification, program and call, institution and region, holder, dates and budget estimate. */
 final class ProjectFactsView extends View
@@ -40,7 +41,7 @@ final class ProjectFactsView extends View
         ];
         $rows = [];
         foreach ($facts as $label => $value) {
-            $rows[] = $this->fill('<dt class="col-sm-3">{{label}}</dt><dd class="col-sm-9">{{value}}</dd>', ['label' => $label, 'value' => $value ?? '—']);
+            $rows[] = [new ElementView('dt', $label, 'col-sm-3'), new ElementView('dd', $value ?? '—', 'col-sm-9')];
         }
         return $this->fill('<dl class="row">{{rows}}</dl>', ['rows' => $rows]);
     }
