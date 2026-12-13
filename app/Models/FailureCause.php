@@ -8,6 +8,9 @@ use App\Core\Model;
 /** The shared list of failure causes (table `failure_cause`). */
 final class FailureCause extends Model
 {
+    /** The flag that says where a cause may be chosen, by context. */
+    private const FLAGS = ['abandon' => 'applies_abandon', 'non_submission' => 'applies_non_submission', 'refusal' => 'applies_refusal'];
+
     /**
      * The causes a holder may choose when abandoning an intention, by id.
      *
@@ -15,9 +18,20 @@ final class FailureCause extends Model
      */
     public function forAbandonment(): array
     {
+        return $this->forContext('abandon');
+    }
+
+    /**
+     * The causes that may be chosen in a context ('abandon', 'non_submission' or 'refusal'), by id.
+     *
+     * @return array<int, array{id: int, label: string, description: string, is_other: bool}>
+     */
+    public function forContext(string $context): array
+    {
+        $flag = self::FLAGS[$context];
         $rows = $this->db->query(
-            'SELECT `id`, `label`, `description`, `is_other` FROM `failure_cause`
-             WHERE `deleted_at` IS NULL AND `applies_abandon` = 1 ORDER BY `is_other`, `label`'
+            "SELECT `id`, `label`, `description`, `is_other` FROM `failure_cause`
+             WHERE `deleted_at` IS NULL AND `$flag` = 1 ORDER BY `is_other`, `label`"
         )->fetchAll();
         $causes = [];
         foreach ($rows as $r) {
@@ -26,5 +40,21 @@ final class FailureCause extends Model
             ];
         }
         return $causes;
+    }
+
+    /**
+     * The causes recorded on a project (refusal or non-submission), the primary one first.
+     *
+     * @return array<int, array{context: string, label: string, is_primary: bool, other_text: ?string}>
+     */
+    public function forProject(int $projectId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT pc.`context`, pc.`is_primary`, pc.`other_text`, c.`label`
+             FROM `project_failure_cause` pc JOIN `failure_cause` c ON c.`id` = pc.`cause_id`
+             WHERE pc.`project_id` = ? ORDER BY pc.`context`, pc.`is_primary` DESC, c.`label`'
+        );
+        $stmt->execute([$projectId]);
+        return array_map(fn(array $r) => ['context' => $r['context'], 'label' => $r['label'], 'is_primary' => (bool) $r['is_primary'], 'other_text' => $r['other_text']], $stmt->fetchAll());
     }
 }

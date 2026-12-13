@@ -43,4 +43,17 @@ abstract class Controller
     {
         return $this->app->auditLog($this->request);
     }
+
+    /** The distinct ids posted as `$field[]`, in order; anything that is not a whole number is dropped. */
+    protected function postedIds(string $field): array
+    {
+        $posted = $this->request->post[$field] ?? [];
+        $ids = [];
+        foreach (is_array($posted) ? $posted : [] as $value) {
+            if (is_string($value) && ctype_digit($value)) {
+                $ids[(int) $value] = (int) $value;
+            }
+        }
+        return array_values($ids);
+    }
 }

@@ -23,6 +23,7 @@ final class StatusPillView extends View
         'submitted'       => ['Soumis', 'pill-ok'],
         'evaluation'      => ['En évaluation', 'pill-ok'],
         'accepted'        => ['Accepté', 'pill-ok'],
+        'refused'         => ['Refusé', 'pill-bad'],
     ];
 
     public function __construct(private string $status)

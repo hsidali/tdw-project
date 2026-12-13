@@ -390,6 +390,37 @@ CREATE TABLE `intention_failure_cause` (
     CONSTRAINT `fk_ifc_cause` FOREIGN KEY (`cause_id`) REFERENCES `failure_cause` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- The causes of a refused project, or of a project archived without ever
+-- being submitted (context). Several per project, exactly one primary per
+-- context (checked in PHP). other_text is the free text of the "Other" cause.
+DROP TABLE IF EXISTS `project_failure_cause`;
+CREATE TABLE `project_failure_cause` (
+    `project_id` INT UNSIGNED NOT NULL,
+    `cause_id`   INT UNSIGNED NOT NULL,
+    `context`    ENUM('refusal', 'non_submission') NOT NULL,
+    `is_primary` TINYINT(1)   NOT NULL DEFAULT 0,
+    `other_text` VARCHAR(500) NULL DEFAULT NULL,
+    PRIMARY KEY (`project_id`, `cause_id`, `context`),
+    CONSTRAINT `fk_pfc_project` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`),
+    CONSTRAINT `fk_pfc_cause` FOREIGN KEY (`cause_id`) REFERENCES `failure_cause` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- What an evaluator said about a project, written down by the holder.
+DROP TABLE IF EXISTS `evaluation_feedback`;
+CREATE TABLE `evaluation_feedback` (
+    `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `project_id`  INT UNSIGNED NOT NULL,
+    `kind`        ENUM('comment', 'recommendation') NOT NULL,
+    `body`        TEXT         NOT NULL,
+    `received_on` DATE         NOT NULL,
+    `recorded_by` INT UNSIGNED NOT NULL,
+    `recorded_at` DATETIME     NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `ix_feedback_project` (`project_id`),
+    CONSTRAINT `fk_feedback_project` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`),
+    CONSTRAINT `fk_feedback_recorded_by` FOREIGN KEY (`recorded_by`) REFERENCES `account` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
 -- Now that `account` exists: who created and who deleted reference rows.
 ALTER TABLE `region`          ADD CONSTRAINT `fk_region_deleted_by`          FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
 ALTER TABLE `wilaya`          ADD CONSTRAINT `fk_wilaya_deleted_by`          FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);

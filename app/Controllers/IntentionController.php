@@ -201,19 +201,6 @@ final class IntentionController extends Controller
         return $typed;
     }
 
-    /** The distinct ids posted as `$field[]`, in order; anything that is not a whole number is dropped. */
-    private function postedIds(string $field): array
-    {
-        $posted = $this->request->post[$field] ?? [];
-        $ids = [];
-        foreach (is_array($posted) ? $posted : [] as $value) {
-            if (is_string($value) && ctype_digit($value)) {
-                $ids[(int) $value] = (int) $value;
-            }
-        }
-        return array_values($ids);
-    }
-
     /**
      * @param array<int, array{id: int, label: string, description: string, is_other: bool}> $causes Those valid for abandonment.
      * @param int[] $chosen

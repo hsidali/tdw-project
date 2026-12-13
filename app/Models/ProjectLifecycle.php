@@ -16,6 +16,7 @@ use DateTimeImmutable;
  * freezes the project (Project::update refuses it). A submission declared by
  * mistake can be cancelled while the project is still "submitted". Every
  * declaration writes a history row and an audit-log entry in one transaction.
+ * The funder's decision, archiving and unarchiving live here too.
  */
 final class ProjectLifecycle extends Model
 {
@@ -98,5 +99,169 @@ final class ProjectLifecycle extends Model
             $audit->record('cancel_declaration', 'project', $projectId, ['status' => 'submitted', 'submitted_at' => $project['submitted_at']], ['status' => 'preparation', 'submitted_at' => null, 'reason' => $reason]);
             return null;
         });
+    }
+
+    /**
+     * Records the funder's decision on a submitted or evaluated project:
+     * 'accepted' (no causes) or 'refused' (at least one cause valid for a
+     * refusal, exactly one primary). $feedback, when given, is one evaluator
+     * comment or recommendation ['kind' => ..., 'body' => ...] received on the
+     * decision date. Nothing is written when anything is refused.
+     *
+     * @param int[]                                      $causes
+     * @param array{kind: string, body: string}|null     $feedback
+     * @return string|null null when done, otherwise why it was refused
+     */
+    public function decide(int $projectId, string $outcome, string $decisionDate, ?string $comment, array $causes, ?int $primary, string $otherText, ?array $feedback, DateTimeImmutable $now, int $actorId, AuditLog $audit): ?string
+    {
+        if (!in_array($outcome, ['accepted', 'refused'], true)) {
+            return 'Choisissez « Accepté » ou « Refusé ».';
+        }
+        if ($decisionDate > $now->format('Y-m-d')) {
+            return 'La date de la décision ne peut pas être dans le futur.';
+        }
+        if ($comment !== null && mb_strlen($comment) > 2000) {
+            return 'Le commentaire ne dépasse pas 2000 caractères.';
+        }
+        return $this->transaction(function () use ($projectId, $outcome, $decisionDate, $comment, $causes, $primary, $otherText, $feedback, $now, $actorId, $audit): ?string {
+            $stmt = $this->db->prepare('SELECT `status`, `submitted_at` FROM `project` WHERE `id` = ? FOR UPDATE');
+            $stmt->execute([$projectId]);
+            $project = $stmt->fetch();
+            $from = $project['status'] ?? null;
+            if (!in_array($from, ['submitted', 'evaluation'], true)) {
+                return 'Seul un projet soumis ou en évaluation peut recevoir une décision.';
+            }
+            if ($project['submitted_at'] !== null && $decisionDate < $project['submitted_at']) {
+                return 'La décision ne peut pas précéder la date de soumission (' . $project['submitted_at'] . ').';
+            }
+            if ($outcome === 'accepted' && $causes !== []) {
+                return 'Une acceptation n\'a pas de cause d\'échec.';
+            }
+            $stored = [];
+            if ($outcome === 'refused') {
+                $stored = $this->checkedCauses('refusal', $causes, $primary, $otherText);
+                if (is_string($stored)) {
+                    return $stored;
+                }
+            }
+            if ($feedback !== null && $feedback['body'] !== '') {
+                $error = (new EvaluationFeedback($this->db))->add($projectId, $feedback['kind'], $feedback['body'], $decisionDate, $now, $actorId, $audit);
+                if ($error !== null) {
+                    return $error;
+                }
+            }
+
+            $this->db->prepare('UPDATE `project` SET `status` = ?, `decision_date` = ? WHERE `id` = ?')->execute([$outcome, $decisionDate, $projectId]);
+            $this->storeCauses($projectId, 'refusal', $stored, $primary);
+            (new StatusHistory($this->db))->addForProject($projectId, 'transition', $from, $outcome, $now, $actorId, $comment, $decisionDate);
+            $audit->record('status_change', 'project', $projectId, ['status' => $from], [
+                'status' => $outcome, 'decision_date' => $decisionDate, 'causes' => array_keys($stored), 'primary_cause' => $primary,
+            ]);
+            return null;
+        });
+    }
+
+    /**
+     * Archives a project at any stage. One that was never submitted (draft or
+     * preparation) needs at least one non-submission cause, exactly one primary.
+     *
+     * @param int[] $causes
+     * @return string|null null when done, otherwise why it was refused
+     */
+    public function archive(int $projectId, array $causes, ?int $primary, string $otherText, DateTimeImmutable $now, int $actorId, AuditLog $audit): ?string
+    {
+        return $this->transaction(function () use ($projectId, $causes, $primary, $otherText, $now, $actorId, $audit): ?string {
+            $stmt = $this->db->prepare('SELECT `status`, `archived_at` FROM `project` WHERE `id` = ? FOR UPDATE');
+            $stmt->execute([$projectId]);
+            $project = $stmt->fetch();
+            if ($project === false || $project['archived_at'] !== null) {
+                return 'Ce projet est déjà archivé.';
+            }
+            $stored = [];
+            if (in_array($project['status'], ['draft', 'preparation'], true)) {
+                $stored = $this->checkedCauses('non_submission', $causes, $primary, $otherText);
+                if (is_string($stored)) {
+                    return $stored;
+                }
+            }
+
+            $when = $now->format('Y-m-d H:i:s');
+            $this->db->prepare('UPDATE `project` SET `archived_at` = ?, `archived_by` = ? WHERE `id` = ?')->execute([$when, $actorId, $projectId]);
+            $this->storeCauses($projectId, 'non_submission', $stored, $primary);
+            (new StatusHistory($this->db))->addForProject($projectId, 'archive', $project['status'], $project['status'], $now, $actorId);
+            $audit->record('archive', 'project', $projectId, ['archived_at' => null], [
+                'archived_at' => $when, 'causes' => array_keys($stored), 'primary_cause' => $stored === [] ? null : $primary,
+            ]);
+            return null;
+        });
+    }
+
+    /** @return string|null null when done, otherwise why it was refused */
+    public function unarchive(int $projectId, DateTimeImmutable $now, int $actorId, AuditLog $audit): ?string
+    {
+        return $this->transaction(function () use ($projectId, $now, $actorId, $audit): ?string {
+            $stmt = $this->db->prepare('SELECT `status`, `archived_at` FROM `project` WHERE `id` = ? FOR UPDATE');
+            $stmt->execute([$projectId]);
+            $project = $stmt->fetch();
+            if ($project === false || $project['archived_at'] === null) {
+                return 'Ce projet n\'est pas archivé.';
+            }
+            $this->db->prepare('UPDATE `project` SET `archived_at` = NULL, `archived_by` = NULL WHERE `id` = ?')->execute([$projectId]);
+            // The non-submission causes explained this archive: the history and audit log keep them.
+            $this->db->prepare('DELETE FROM `project_failure_cause` WHERE `project_id` = ? AND `context` = \'non_submission\'')->execute([$projectId]);
+            (new StatusHistory($this->db))->addForProject($projectId, 'unarchive', $project['status'], $project['status'], $now, $actorId);
+            $audit->record('unarchive', 'project', $projectId, ['archived_at' => $project['archived_at']], ['archived_at' => null]);
+            return null;
+        });
+    }
+
+    private function lockedStatus(int $projectId): ?string
+    {
+        $stmt = $this->db->prepare('SELECT `status` FROM `project` WHERE `id` = ? FOR UPDATE');
+        $stmt->execute([$projectId]);
+        $status = $stmt->fetchColumn();
+        return $status === false ? null : $status;
+    }
+
+    /**
+     * Checks the chosen causes against those valid in $context.
+     *
+     * @param int[] $chosen
+     * @return array<int, ?string>|string the cause ids with the free text of the "Other" one, or why they were refused
+     */
+    private function checkedCauses(string $context, array $chosen, ?int $primary, string $otherText): array|string
+    {
+        if ($chosen === []) {
+            return $context === 'refusal' ? 'Choisissez au moins une cause de refus.' : 'Choisissez au moins une cause pour archiver un projet jamais soumis.';
+        }
+        $valid = (new FailureCause($this->db))->forContext($context);
+        $stored = [];
+        foreach ($chosen as $causeId) {
+            if (!isset($valid[$causeId])) {
+                return 'Une des causes choisies ne s\'applique pas ici.';
+            }
+            $stored[$causeId] = $valid[$causeId]['is_other'] ? $otherText : null;
+            if ($valid[$causeId]['is_other'] && $otherText === '') {
+                return 'Précisez l\'autre cause.';
+            }
+        }
+        if ($primary === null || !array_key_exists($primary, $stored)) {
+            return 'Désignez exactement une des causes choisies comme principale.';
+        }
+        if (mb_strlen($otherText) > 500) {
+            return 'Le texte de l\'autre cause ne dépasse pas 500 caractères.';
+        }
+        return $stored;
+    }
+
+    /** @param array<int, ?string> $causes */
+    private function storeCauses(int $projectId, string $context, array $causes, ?int $primary): void
+    {
+        $insert = $this->db->prepare(
+            'INSERT INTO `project_failure_cause` (`project_id`, `cause_id`, `context`, `is_primary`, `other_text`) VALUES (?, ?, ?, ?, ?)'
+        );
+        foreach ($causes as $causeId => $otherText) {
+            $insert->execute([$projectId, $causeId, $context, $causeId === $primary ? 1 : 0, $otherText]);
+        }
     }
 }
