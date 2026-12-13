@@ -6,6 +6,7 @@ namespace App\Views\Pages;
 use App\Core\Url;
 use App\Core\View;
 use App\Views\Components\Ui\AlertView;
+use App\Views\Components\Ui\ConfirmModalView;
 use App\Views\Components\Ui\EmptyStateView;
 
 /**
@@ -52,6 +53,7 @@ final class PartnersView extends View
 <div class="mb-4">{{rows}}</div>
 {{forms}}
 <p><a href="{{back}}">Retour au projet</a></p>
+{{modal}}
 HTML, [
             'title' => $this->project['title'],
             'error' => $this->error === null ? [] : new AlertView('error', $this->error),
@@ -59,6 +61,7 @@ HTML, [
             'rows'  => $rows === [] ? new EmptyStateView('Aucun partenaire pour le moment.') : $rows,
             'forms' => $this->editable ? new PartnerFormsView($this->csrfToken, $id, $this->countries, $this->typed, $this->error !== null && isset($this->typed['name'])) : new AlertView('error', 'Le projet a été soumis : ses partenaires ne se modifient plus.'),
             'back'  => Url::to('project', 'show', ['id' => $id]),
+            'modal' => new ConfirmModalView(),
         ]);
     }
 }
