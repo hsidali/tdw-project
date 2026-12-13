@@ -367,6 +367,17 @@ final class IntentionsTest extends TestCase
         $this->assertDontSee('À ranger', $this->get(self::INDEX));
     }
 
+    public function test_the_archive_button_asks_for_confirmation(): void
+    {
+        $this->actAsHolder();
+        $this->insertIntention(self::HOLDER, 'À confirmer');
+
+        $response = $this->get(self::INDEX);
+
+        $this->assertSee('data-confirm="Archiver l&#039;intention « À confirmer » ?', $response);
+        $this->assertSee('id="confirm-modal"', $response);
+    }
+
     public function test_archiving_is_independent_of_abandoning(): void
     {
         $this->actAsHolder();

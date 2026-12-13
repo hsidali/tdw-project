@@ -5,6 +5,7 @@ namespace App\Views\Pages;
 
 use App\Core\Url;
 use App\Core\View;
+use App\Views\Components\Ui\ConfirmModalView;
 use App\Views\Components\Table\IntentionRowView;
 use App\Views\Components\Table\TableView;
 use App\Views\Components\Ui\PageHeaderView;
@@ -37,8 +38,10 @@ final class IntentionsView extends View
     </form>
 </div>
 {{table}}
+{{modal}}
 HTML, [
             'header'  => new PageHeaderView('Mes intentions', 'Vos idées de projet, avant qu\'elles ne deviennent des projets ou que vous les abandonniez.'),
+            'modal'   => new ConfirmModalView(),
             'newUrl'  => Url::to('intention', 'new'),
             'checked' => $this->withArchived ? ' checked' : '',
             'table'   => new TableView(

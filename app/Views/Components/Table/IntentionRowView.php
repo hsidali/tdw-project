@@ -26,7 +26,8 @@ final class IntentionRowView extends View
             $actions[] = new IntentionActionView('link', Url::to('intention', 'abandon', ['id' => $id]), 'Abandonner', 'btn btn-outline-danger btn-sm', $this->csrfToken);
         }
         if ($i['archived_at'] === null) {
-            $actions[] = new IntentionActionView('post', Url::to('intention', 'archive', ['id' => $id]), 'Archiver', 'btn btn-outline-secondary btn-sm', $this->csrfToken);
+            $actions[] = new IntentionActionView('post', Url::to('intention', 'archive', ['id' => $id]), 'Archiver', 'btn btn-outline-secondary btn-sm', $this->csrfToken,
+                'Archiver l\'intention « ' . $i['title'] . ' » ? Elle sera masquée de votre liste, mais elle restera comptée dans les statistiques.');
         }
 
         return $this->fill(<<<'HTML'
