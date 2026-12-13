@@ -47,12 +47,28 @@ final class StatusHistory extends Model
      */
     public function forProject(int $projectId): array
     {
+        return $this->forParent('project_id', $projectId);
+    }
+
+    /**
+     * The history of an intention, in the order of the events.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function forIntention(int $intentionId): array
+    {
+        return $this->forParent('intention_id', $intentionId);
+    }
+
+    /** $parentColumn is 'intention_id' or 'project_id': written by the two methods above only. */
+    private function forParent(string $parentColumn, int $parentId): array
+    {
         $stmt = $this->db->prepare(
-            'SELECT h.*, a.`full_name` AS `author`
+            "SELECT h.*, a.`full_name` AS `author`
              FROM `status_history` h JOIN `account` a ON a.`id` = h.`recorded_by`
-             WHERE h.`project_id` = ? ORDER BY h.`event_date`, h.`id`'
+             WHERE h.`$parentColumn` = ? ORDER BY h.`event_date`, h.`id`"
         );
-        $stmt->execute([$projectId]);
+        $stmt->execute([$parentId]);
         return $stmt->fetchAll();
     }
 

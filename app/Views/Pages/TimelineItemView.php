@@ -6,12 +6,25 @@ namespace App\Views\Pages;
 use App\Core\View;
 use App\Views\Components\Ui\StatusPillView;
 
-/** One event of a project's history: the day it happened, what it was, and who entered it and when. */
+/** One event of a project's or an intention's history: the day it happened, what it was, and who entered it and when. */
 final class TimelineItemView extends View
 {
-    /** @param array<string, mixed> $row a row of StatusHistory::forProject() */
-    public function __construct(private array $row)
+    /** @param array<string, mixed> $row a row of StatusHistory::forProject() or forIntention() */
+    public function __construct(private array $row, private bool $intention = false)
     {
+    }
+
+    private function label(string $action): string
+    {
+        $subject = $this->intention ? 'Intention' : 'Projet';
+        return [
+            'create' => $this->intention ? 'Intention déclarée :' : 'Projet créé :',
+            'cancel_declaration' => 'Déclaration annulée :',
+            'archive' => "$subject archivé :",
+            'unarchive' => "$subject désarchivé :",
+            'convert' => 'Convertie en projet :',
+            'abandon' => 'Abandonnée :',
+        ][$action] ?? 'Déclaré :';
     }
 
     public function render(): string
@@ -25,7 +38,7 @@ final class TimelineItemView extends View
 </li>
 HTML, [
             'date'     => $r['event_date'],
-            'what'     => ['create' => 'Projet créé :', 'cancel_declaration' => 'Déclaration annulée :', 'archive' => 'Projet archivé :', 'unarchive' => 'Projet désarchivé :'][$r['action']] ?? 'Déclaré :',
+            'what'     => $this->label($r['action']),
             'state'    => new StatusPillView($r['to_status']),
             'recorded' => $r['recorded_at'],
             'author'   => $r['author'],

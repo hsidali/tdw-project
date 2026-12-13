@@ -23,12 +23,14 @@ final class DocumentsView extends View
         private array $project,
         private array $documents,
         private ?string $selectedType,
+        /** False for a reader who may not act on the project: the list only, no remove button, no upload form. */
+        private bool $canWork,
     ) {
     }
 
     public function render(): string
     {
-        $removable = in_array($this->project['status'], ['draft', 'preparation'], true);
+        $removable = $this->canWork && in_array($this->project['status'], ['draft', 'preparation'], true);
         $csrf = new CsrfFieldView($this->csrfToken);
         $items = [];
         foreach ($this->documents as $document) {
@@ -39,16 +41,19 @@ final class DocumentsView extends View
         }
         $types = ProjectDocument::typesFor($this->project['status']);
 
-        return $this->fill(<<<'HTML'
-<h2 class="h5 mt-4">Documents</h2>
-<ul class="list-unstyled">{{items}}</ul>
-<p class="small text-body-secondary">{{empty}}</p>
+        $form = <<<'HTML'
 <form method="post" action="{{action}}" enctype="multipart/form-data" class="card card-body mb-4" novalidate>
     <h3 class="h6">Ajouter un document</h3>
     {{csrf}}{{type}}{{file}}
     <div><button type="submit" class="btn btn-outline-primary">Envoyer</button></div>
 </form>
-HTML, [
+HTML;
+
+        return $this->fill(<<<'HTML'
+<h2 class="h5 mt-4">Documents</h2>
+<ul class="list-unstyled">{{items}}</ul>
+<p class="small text-body-secondary">{{empty}}</p>
+HTML . ($this->canWork ? $form : ''), [
             'items' => $items,
             'empty' => $items === [] ? 'Aucun document pour le moment.' : '',
             'action' => Url::to('project', 'upload', ['id' => $this->project['id']]),

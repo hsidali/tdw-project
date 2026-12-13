@@ -28,6 +28,32 @@ final class Project extends Model
     }
 
     /**
+     * The labels a project's page shows next to its columns: type, program, call,
+     * institution, its region, and the holder's name. Null when there is no such project.
+     *
+     * @return array<string, mixed>|null the project row plus type_label, program_name, program_acronym, call_title, call_year, institution_name, region_name, holder_name
+     */
+    public function details(int $id): ?array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT pr.*, t.`label` AS `type_label`, p.`name` AS `program_name`, p.`acronym` AS `program_acronym`,
+                    c.`title` AS `call_title`, c.`year` AS `call_year`,
+                    i.`name` AS `institution_name`, r.`name` AS `region_name`, a.`full_name` AS `holder_name`
+             FROM `project` pr
+             JOIN `project_type` t ON t.`id` = pr.`project_type_id`
+             LEFT JOIN `funding_program` p ON p.`id` = pr.`program_id`
+             LEFT JOIN `call` c ON c.`id` = pr.`call_id`
+             JOIN `institution` i ON i.`id` = pr.`institution_id`
+             JOIN `region` r ON r.`id` = i.`region_id`
+             JOIN `account` a ON a.`id` = pr.`holder_id`
+             WHERE pr.`id` = ?'
+        );
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row === false ? null : $this->typed($row);
+    }
+
+    /**
      * A holder's own projects, newest first. Archived ones only when asked.
      *
      * @return array<int, array<string, mixed>>

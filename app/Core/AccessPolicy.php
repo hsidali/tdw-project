@@ -54,8 +54,8 @@ final class AccessPolicy
                     && (int) $record['institution_id'] === (int) $account['institution_id']),
             // Calls are national: any manager creates them.
             'call.create'          => $role === 'manager' && ($account['institution_id'] ?? null) !== null,
-            // Reading a project's documents: its holder, the manager of its institution, and the ministry and admin roles.
-            'project.read'         => in_array($role, ['ministry', 'admin', 'superadmin'], true)
+            // Reading a project or an intention (its page, its documents): its holder, the manager of its institution, and the ministry and admin roles.
+            'project.read', 'intention.read' => in_array($role, ['ministry', 'admin', 'superadmin'], true)
                 || ($role === 'holder' && $record !== null && (int) $record['holder_id'] === (int) $account['id'])
                 || ($role === 'manager' && $record !== null && ($account['institution_id'] ?? null) !== null
                     && (int) $record['institution_id'] === (int) $account['institution_id']),

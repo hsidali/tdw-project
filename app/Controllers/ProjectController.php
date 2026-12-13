@@ -35,8 +35,9 @@ use DateTimeImmutable;
  * A holder's projects: list their own, create one (from scratch or by
  * converting an intention), edit it while it is a draft or in
  * preparation, declare its states and cancel a mistaken submission. Creating
- * and listing need the 'project.declare' ability (holders). Every page on one
- * existing project needs 'holder.work' (a holder, or the manager standing in
+ * and listing need the 'project.declare' ability (holders). The project's page
+ * is open to every account the policy lets read it ('project.read'). Every
+ * other page on one existing project needs 'holder.work' (a holder, or the manager standing in
  * for them) and asks the policy 'project.manage' for that project.
  */
 final class ProjectController extends Controller
@@ -142,11 +143,15 @@ final class ProjectController extends Controller
         return $this->redirect($this->backAfterEdit($project['id']));
     }
 
-    /** The project's page: its state, the declaration form and the timeline. */
+    /** The project's page, for whoever the policy lets read it; the action buttons only for whoever may work on it. */
     public function show(): Response
     {
-        $project = $this->target();
-        return $project instanceof Response ? $project : $this->showPage($project, [], null);
+        $id = $this->request->query('id', '');
+        $project = ctype_digit($id) ? (new Project($this->app->db()))->find((int) $id) : null;
+        if ($project === null) {
+            return $this->notFound('Ce projet n\'existe pas.');
+        }
+        return $this->can('project.read', $project) ? $this->showPage($project, [], null) : $this->forbidden();
     }
 
     /** Declares that the project reached a new state, on the day it happened. */
@@ -544,6 +549,9 @@ final class ProjectController extends Controller
     /** @param array<string, string> $typed */
     private function showPage(array $project, array $typed, ?string $error, int $status = 200): Response
     {
+        $canWork = $this->can('project.manage', $project);
+        $standIn = $canWork && !$this->can('project.declare');
+        $project = (new Project($this->app->db()))->details($project['id']);
         $view = new ProjectShowView(
             Csrf::token($this->request->session), $project, (new StatusHistory($this->app->db()))->forProject($project['id']),
             ProjectLifecycle::targets($project['status']), $typed, $error, $this->app->clock()->now()->format('Y-m-d'),
@@ -551,10 +559,23 @@ final class ProjectController extends Controller
             (new ProjectDocument($this->app->db()))->forProject($project['id']),
             (new HelpRequest($this->app->db()))->forProject($project['id']),
             $this->can('project.unarchive', $project),
-            $this->can('project.declare') ? Url::to('project', 'index') : Url::to('manager', 'followup'),
-            $this->can('project.declare') ? null : (new Account($this->app->db()))->find($project['holder_id'])['full_name'] ?? null,
+            $this->backUrl(),
+            $standIn ? (new Account($this->app->db()))->find($project['holder_id'])['full_name'] ?? null : null,
+            $canWork,
+            $this->can('project.declare'),
+            (new ProjectPartner($this->app->db()))->forProject($project['id']),
         );
         return $this->page($project['title'], $view, $status);
+    }
+
+    /** The list the page goes back to: the holder's projects, the manager's follow-up list, the national table for the others. */
+    private function backUrl(): string
+    {
+        return match (true) {
+            $this->can('project.declare') => Url::to('project', 'index'),
+            $this->can('institution.manage') => Url::to('manager', 'followup'),
+            default => Url::to('home', 'index'),
+        };
     }
 
     private function notFound(string $message): Response

@@ -26,7 +26,7 @@ final class IntentionRowView extends View
     {
         $i = $this->intention;
         $id = (int) $i['id'];
-        $actions = [];
+        $actions = [new IntentionActionView('link', Url::to('intention', 'show', ['id' => $id]), 'Ouvrir', 'btn btn-outline-secondary btn-sm', $this->csrfToken)];
         if ($i['status'] === 'open') {
             $actions[] = new IntentionActionView('link', Url::to('project', 'new', ['intention' => $id]), 'Convertir en projet', 'btn btn-outline-primary btn-sm', $this->csrfToken);
             $actions[] = new IntentionActionView('link', Url::to('intention', 'abandon', ['id' => $id]), 'Abandonner', 'btn btn-outline-danger btn-sm', $this->csrfToken);
