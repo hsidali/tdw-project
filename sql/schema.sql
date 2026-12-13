@@ -371,7 +371,7 @@ CREATE TABLE `status_history` (
     PRIMARY KEY (`id`),
     KEY `ix_history_intention` (`intention_id`),
     KEY `ix_history_project` (`project_id`),
-    CONSTRAINT `fk_history_project` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`),
+    CONSTRAINT `fk_status_history_project` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`),
     CONSTRAINT `fk_history_intention` FOREIGN KEY (`intention_id`) REFERENCES `intention` (`id`),
     CONSTRAINT `fk_history_recorded_by` FOREIGN KEY (`recorded_by`) REFERENCES `account` (`id`),
     CONSTRAINT `ck_history_one_parent` CHECK ((`project_id` IS NULL) <> (`intention_id` IS NULL))
