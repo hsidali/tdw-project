@@ -5,14 +5,20 @@ namespace App\Views\Pages;
 
 use App\Core\Url;
 use App\Core\View;
+use App\Views\Components\Form\AttributeView;
 use App\Views\Components\Form\CsrfFieldView;
 use App\Views\Components\Form\FormFieldView;
 use App\Views\Components\Form\SelectFieldView;
 use App\Views\Components\Form\TextareaFieldView;
 use App\Views\Components\Ui\AlertView;
+use App\Views\Components\Ui\ConfirmModalView;
 use App\Views\Components\Ui\StatusPillView;
 
-/** A project's page: its state, the form that declares the next state, and the timeline of its history. */
+/**
+ * A project's page: its state, the form that declares the next state (asking
+ * for confirmation when it is a submission, which freezes the project), the
+ * form that cancels a submission, and the timeline of its history.
+ */
 final class ProjectShowView extends View
 {
     private const STATE_LABELS = [
@@ -48,7 +54,17 @@ final class ProjectShowView extends View
             new SelectFieldView('status', 'Le projet est maintenant…', $options, $this->typed['status'] ?? null),
             new FormFieldView('event_date', 'Date de l\'événement', 'date', $this->typed['event_date'] ?? $this->today, null, ['required' => true, 'max' => $this->today]),
             new TextareaFieldView('comment', 'Commentaire (facultatif)', $this->typed['comment'] ?? '', null, false, 2),
+            in_array('submitted', $this->targets, true) ? [
+                new AttributeView('data-confirm', 'Une fois la soumission déclarée, le projet ne sera plus modifiable (titre, portée, type, programme, appel, budget). Vous pourrez l\'annuler tant qu\'il est « Soumis ».'),
+                new AttributeView('data-confirm-field', 'status'),
+                new AttributeView('data-confirm-value', 'submitted'),
+            ] : [],
         );
+        $cancel = $this->project['status'] === 'submitted' ? new CancelDeclarationFormView(
+            Url::to('project', 'cancel', ['id' => $this->project['id']]),
+            new CsrfFieldView($this->csrfToken),
+            new TextareaFieldView('reason', 'Motif de l\'annulation', $this->typed['reason'] ?? '', null, true, 2),
+        ) : [];
 
         $items = [];
         foreach ($this->history as $row) {
@@ -60,14 +76,18 @@ final class ProjectShowView extends View
 <p class="mb-4">{{state}}</p>
 {{error}}
 {{form}}
+{{cancel}}
 <h2 class="h5 mt-4">Historique</h2>
 <ol class="list-unstyled timeline">{{items}}</ol>
 <p><a href="{{back}}">Retour à mes projets</a></p>
+{{modal}}
 HTML, [
             'title' => $this->project['title'],
             'state' => new StatusPillView($this->project['status']),
             'error' => $this->error === null ? [] : new AlertView('error', $this->error),
             'form'  => $form,
+            'cancel' => $cancel,
+            'modal' => new ConfirmModalView(),
             'items' => $items,
             'back'  => Url::to('project', 'index'),
         ]);

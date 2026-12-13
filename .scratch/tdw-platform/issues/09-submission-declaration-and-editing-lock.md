@@ -4,13 +4,13 @@
 
 **Blocked by:** 08
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] "Declare submitted" opens a confirmation dialog warning that the project will no longer be editable, and requires a funding program on the project
-- [ ] A project can also be created directly at `submitted` (with a program), producing the same history row
-- [ ] Declaring a submission fills in the submission-date cache column from the declared event date
-- [ ] After submission, the title, scope, type, program, call, budget and the core fields stay read-only (the server refuses changes, not only the form). Partners and submitted documents are locked once tickets 11 and 12 exist
-- [ ] Moving from submitted to evaluation works as a declaration
-- [ ] Cancelling a declaration is allowed only while the project is `submitted`. It requires a reason, sends the project back to `preparation`, clears the submission date and writes a "cancelled declaration" history row, so it stays visible
-- [ ] Every action is audit-logged
-- [ ] Tests cover the program being required, the lock (a refused edit after submission), creating directly at submitted, cancelling a declaration with and without a reason, and refusal to cancel once in evaluation
+- [X] "Declare submitted" opens a confirmation dialog warning that the project will no longer be editable, and requires a funding program on the project
+- [X] A project can also be created directly at `submitted` (with a program), producing the same history row
+- [X] Declaring a submission fills in the submission-date cache column from the declared event date
+- [X] After submission, the title, scope, type, program, call, budget and the core fields stay read-only (the server refuses changes, not only the form). Partners and submitted documents are locked once tickets 11 and 12 exist
+- [X] Moving from submitted to evaluation works as a declaration
+- [X] Cancelling a declaration is allowed only while the project is `submitted`. It requires a reason, sends the project back to `preparation`, clears the submission date and writes a "cancelled declaration" history row, so it stays visible
+- [X] Every action is audit-logged
+- [X] Tests cover the program being required, the lock (a refused edit after submission), creating directly at submitted, cancelling a declaration with and without a reason, and refusal to cancel once in evaluation

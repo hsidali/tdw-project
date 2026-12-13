@@ -99,14 +99,14 @@ final class ProjectsTest extends TestCase
         $this->assertSee('value="Texte gardé"', $response);
     }
 
-    public function test_a_project_can_start_in_preparation_but_not_elsewhere(): void
+    public function test_a_project_can_start_in_preparation_but_not_after_submission(): void
     {
         $this->actAsHolder();
 
         $this->assertStatus(302, $this->post(self::NEW, $this->minimal(['title' => 'En prépa', 'status' => 'preparation'])));
         $this->assertSame('preparation', $this->db->query("SELECT `status` FROM `project` WHERE `title` = 'En prépa'")->fetchColumn());
 
-        $this->assertStatus(422, $this->post(self::NEW, $this->minimal(['title' => 'Déjà soumis', 'status' => 'submitted'])));
+        $this->assertStatus(422, $this->post(self::NEW, $this->minimal(['title' => 'Déjà évalué', 'status' => 'evaluation'])));
         $this->assertSame(1, $this->countProjects());
     }
 

@@ -20,7 +20,7 @@ use App\Views\Components\Form\TextareaFieldView;
 final class ProjectFormView extends View
 {
     private const SCOPES = ['national' => 'National', 'international' => 'International'];
-    private const STATES = ['draft' => 'Brouillon', 'preparation' => 'En préparation'];
+    private const STATES = ['draft' => 'Brouillon', 'preparation' => 'En préparation', 'submitted' => 'Soumis (un programme est alors obligatoire)'];
     private const CURRENCIES = ['DZD' => 'DZD (dinar)', 'EUR' => 'EUR (euro)', 'USD' => 'USD (dollar)'];
 
     /**
@@ -54,7 +54,7 @@ final class ProjectFormView extends View
         $e = $this->errors;
         return $this->fill(<<<'HTML'
 <h1 class="h3 mb-3">{{heading}}</h1>
-<p class="text-body-secondary">Seuls le titre, la portée et le type sont obligatoires : le reste peut être complété plus tard, tant que le projet est un brouillon ou en préparation.</p>
+<p class="text-body-secondary">Seuls le titre, la portée et le type sont obligatoires : le reste peut être complété plus tard, tant que le projet est un brouillon ou en préparation. Un projet soumis ne peut plus être modifié.</p>
 <form method="post" action="{{action}}" novalidate>
     {{csrf}}
     {{title}}
@@ -93,7 +93,7 @@ HTML, [
             'scope'       => new SelectFieldView('scope', 'Portée', self::SCOPES, $t['scope'] ?? null, $e['scope'] ?? null),
             'type'        => new SelectFieldView('project_type_id', 'Type', $this->types, $t['project_type_id'] ?? null, $e['project_type_id'] ?? null),
             'state'       => $this->creating ? new SelectFieldView('status', 'État de départ', self::STATES, $t['status'] ?? 'draft', $e['status'] ?? null) : '',
-            'program'     => new SelectFieldView('program_id', 'Programme de financement (facultatif)', $this->programs, $t['program_id'] ?? null, $e['program_id'] ?? null, false),
+            'program'     => new SelectFieldView('program_id', 'Programme de financement (obligatoire pour un projet soumis)', $this->programs, $t['program_id'] ?? null, $e['program_id'] ?? null, false),
             'call'        => new SelectFieldView(
                 'call_id', 'Appel (facultatif)',
                 array_map(fn(array $c) => $c['label'], $this->calls),
