@@ -25,7 +25,7 @@ final class TimelineItemView extends View
 </li>
 HTML, [
             'date'     => $r['event_date'],
-            'what'     => ['create' => 'Projet créé :', 'cancel_declaration' => 'Déclaration annulée :'][$r['action']] ?? 'Déclaré :',
+            'what'     => ['create' => 'Projet créé :', 'cancel_declaration' => 'Déclaration annulée :', 'archive' => 'Projet archivé :', 'unarchive' => 'Projet désarchivé :'][$r['action']] ?? 'Déclaré :',
             'state'    => new StatusPillView($r['to_status']),
             'recorded' => $r['recorded_at'],
             'author'   => $r['author'],

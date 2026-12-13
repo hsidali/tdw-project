@@ -44,6 +44,10 @@ return [
     'project/show'   => [ProjectController::class, 'show', ['GET'], 'project.declare'],
     'project/declare' => [ProjectController::class, 'declare', ['POST'], 'project.declare'],
     'project/cancel' => [ProjectController::class, 'cancel', ['POST'], 'project.declare'],
+    'project/decide' => [ProjectController::class, 'decide', ['GET', 'POST'], 'project.declare'],
+    'project/feedback' => [ProjectController::class, 'feedback', ['POST'], 'project.declare'],
+    'project/archive' => [ProjectController::class, 'archive', ['GET', 'POST'], 'project.declare'],
+    'project/unarchive' => [ProjectController::class, 'unarchive', ['POST'], 'project.declare'],
     'project/budget' => [ProjectController::class, 'budget', ['GET'], 'project.declare'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
 ];

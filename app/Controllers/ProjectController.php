@@ -8,12 +8,16 @@ use App\Core\Csrf;
 use App\Core\Response;
 use App\Core\Url;
 use App\Models\Call;
+use App\Models\EvaluationFeedback;
+use App\Models\FailureCause;
 use App\Models\FundingProgram;
 use App\Models\Intention;
 use App\Models\Project;
 use App\Models\ProjectLifecycle;
 use App\Models\ProjectType;
 use App\Models\StatusHistory;
+use App\Views\Pages\ArchiveFormView;
+use App\Views\Pages\DecisionFormView;
 use App\Views\Pages\ErrorView;
 use App\Views\Pages\ProjectFormView;
 use App\Views\Pages\ProjectShowView;
@@ -190,6 +194,116 @@ final class ProjectController extends Controller
         return $this->redirect(Url::to('project', 'show', ['id' => $project['id']]));
     }
 
+    /** GET: the decision form. POST: records the funder's decision, with its causes and first evaluator feedback. */
+    public function decide(): Response
+    {
+        $project = $this->target();
+        if ($project instanceof Response) {
+            return $project;
+        }
+        if (!in_array($project['status'], ['submitted', 'evaluation'], true)) {
+            return $this->conflict('Seul un projet soumis ou en évaluation peut recevoir une décision.');
+        }
+        $typed = ['outcome' => '', 'decision_date' => '', 'comment' => '', 'primary' => '', 'other_text' => '', 'feedback_kind' => 'comment', 'feedback_body' => '', 'causes' => []];
+        if ($this->request->method === 'GET') {
+            return $this->decisionForm($project, $typed, null);
+        }
+
+        foreach (['outcome', 'decision_date', 'primary', 'other_text', 'feedback_kind'] as $field) {
+            $typed[$field] = $this->request->input($field, '');
+        }
+        foreach (['comment', 'feedback_body'] as $field) {
+            $typed[$field] = trim($this->request->input($field, ''));
+        }
+        $typed['causes'] = $this->postedIds('causes');
+        $day = $this->dayOrToday($typed['decision_date']);
+        if ($day === null) {
+            return $this->decisionForm($project, $typed, 'La date n\'est pas une date valide.', 422);
+        }
+
+        $error = (new ProjectLifecycle($this->app->db()))->decide(
+            $project['id'], $typed['outcome'], $day, $typed['comment'] === '' ? null : $typed['comment'],
+            $typed['causes'], ctype_digit($typed['primary']) ? (int) $typed['primary'] : null, trim($typed['other_text']),
+            ['kind' => $typed['feedback_kind'], 'body' => $typed['feedback_body']],
+            $this->app->clock()->now(), $this->request->account()['id'], $this->auditLog(),
+        );
+        if ($error !== null) {
+            return $this->decisionForm($project, $typed, $error, 422);
+        }
+        $this->request->session->flash('Décision enregistrée.');
+        return $this->redirect(Url::to('project', 'show', ['id' => $project['id']]));
+    }
+
+    /** Adds an evaluator comment or recommendation to a project that was submitted. */
+    public function feedback(): Response
+    {
+        $project = $this->target();
+        if ($project instanceof Response) {
+            return $project;
+        }
+        if (!in_array($project['status'], ['submitted', 'evaluation', 'accepted', 'refused'], true)) {
+            return $this->conflict('Un projet jamais soumis n\'a pas de retour d\'évaluateur.');
+        }
+        $typed = ['kind' => $this->request->input('kind', ''), 'body' => trim($this->request->input('body', '')), 'received_on' => $this->request->input('received_on', '')];
+        $day = $this->dayOrToday($typed['received_on']);
+        if ($day === null) {
+            return $this->showPage($project, $typed, 'La date n\'est pas une date valide.', 422);
+        }
+        $error = (new EvaluationFeedback($this->app->db()))->add(
+            $project['id'], $typed['kind'], $typed['body'], $day, $this->app->clock()->now(), $this->request->account()['id'], $this->auditLog(),
+        );
+        if ($error !== null) {
+            return $this->showPage($project, $typed, $error, 422);
+        }
+        $this->request->session->flash('Retour d\'évaluateur enregistré.');
+        return $this->redirect(Url::to('project', 'show', ['id' => $project['id']]));
+    }
+
+    /** GET: the archive form (only a never-submitted project needs one). POST: archives the project. */
+    public function archive(): Response
+    {
+        $project = $this->target();
+        if ($project instanceof Response) {
+            return $project;
+        }
+        if ($project['archived_at'] !== null) {
+            return $this->conflict('Ce projet est déjà archivé.');
+        }
+        $needsCauses = in_array($project['status'], self::EDITABLE_STATES, true);
+        $show = Url::to('project', 'show', ['id' => $project['id']]);
+        if ($this->request->method === 'GET') {
+            return $needsCauses ? $this->archiveForm($project, [], '', '', null) : $this->redirect($show);
+        }
+
+        $chosen = $this->postedIds('causes');
+        $primary = ctype_digit($this->request->input('primary', '')) ? (int) $this->request->input('primary') : null;
+        $otherText = trim($this->request->input('other_text', ''));
+        $error = (new ProjectLifecycle($this->app->db()))->archive(
+            $project['id'], $chosen, $primary, $otherText, $this->app->clock()->now(), $this->request->account()['id'], $this->auditLog(),
+        );
+        if ($error !== null) {
+            return $needsCauses ? $this->archiveForm($project, $chosen, $primary === null ? '' : (string) $primary, $otherText, $error, 422) : $this->conflict($error);
+        }
+        $this->request->session->flash('Projet archivé.');
+        return $this->redirect($show);
+    }
+
+    public function unarchive(): Response
+    {
+        $project = $this->target();
+        if ($project instanceof Response) {
+            return $project;
+        }
+        $error = (new ProjectLifecycle($this->app->db()))->unarchive(
+            $project['id'], $this->app->clock()->now(), $this->request->account()['id'], $this->auditLog(),
+        );
+        if ($error !== null) {
+            return $this->conflict($error);
+        }
+        $this->request->session->flash('Projet désarchivé.');
+        return $this->redirect(Url::to('project', 'show', ['id' => $project['id']]));
+    }
+
     /** Ajax: does the chosen program ask for a budget estimate? Answers {"budget": true|false}. */
     public function budget(): Response
     {
@@ -211,12 +325,40 @@ final class ProjectController extends Controller
         return $this->can('project.manage', $project) ? $project : $this->forbidden();
     }
 
+    /** A typed day as YYYY-MM-DD (today when empty), or null when it is not a real date. */
+    private function dayOrToday(string $typed): ?string
+    {
+        $day = $typed === '' ? $this->app->clock()->now()->format('Y-m-d') : $typed;
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $day);
+        return $date !== false && $date->format('Y-m-d') === $day ? $day : null;
+    }
+
+    private function decisionForm(array $project, array $typed, ?string $error, int $status = 200): Response
+    {
+        $view = new DecisionFormView(
+            Csrf::token($this->request->session), $project, $typed, (new FailureCause($this->app->db()))->forContext('refusal'),
+            $error, $this->app->clock()->now()->format('Y-m-d'),
+        );
+        return $this->page('Enregistrer la décision', $view, $status);
+    }
+
+    /** @param int[] $chosen */
+    private function archiveForm(array $project, array $chosen, string $primary, string $otherText, ?string $error, int $status = 200): Response
+    {
+        $view = new ArchiveFormView(
+            Csrf::token($this->request->session), $project, (new FailureCause($this->app->db()))->forContext('non_submission'),
+            $chosen, $primary, $otherText, $error,
+        );
+        return $this->page('Archiver le projet', $view, $status);
+    }
+
     /** @param array<string, string> $typed */
     private function showPage(array $project, array $typed, ?string $error, int $status = 200): Response
     {
         $view = new ProjectShowView(
             Csrf::token($this->request->session), $project, (new StatusHistory($this->app->db()))->forProject($project['id']),
             ProjectLifecycle::targets($project['status']), $typed, $error, $this->app->clock()->now()->format('Y-m-d'),
+            (new EvaluationFeedback($this->app->db()))->forProject($project['id']), (new FailureCause($this->app->db()))->forProject($project['id']),
         );
         return $this->page($project['title'], $view, $status);
     }

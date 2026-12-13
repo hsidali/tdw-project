@@ -11,6 +11,7 @@ use App\Views\Components\Form\FormFieldView;
 use App\Views\Components\Form\SelectFieldView;
 use App\Views\Components\Form\TextareaFieldView;
 use App\Views\Components\Ui\AlertView;
+use App\Models\EvaluationFeedback;
 use App\Views\Components\Ui\ConfirmModalView;
 use App\Views\Components\Ui\StatusPillView;
 
@@ -24,12 +25,16 @@ final class ProjectShowView extends View
     private const STATE_LABELS = [
         'draft' => 'Brouillon', 'preparation' => 'En préparation', 'submitted' => 'Soumis', 'evaluation' => 'En évaluation',
     ];
+    private const DECIDABLE = ['submitted', 'evaluation'];
+    private const FEEDBACK_STATES = ['submitted', 'evaluation', 'accepted', 'refused'];
 
     /**
      * @param array<string, mixed>              $project
      * @param array<int, array<string, mixed>>  $history  Rows of StatusHistory::forProject().
      * @param string[]                          $targets  The states the project may be declared to.
-     * @param array<string, string>             $typed    What the holder typed in the declaration form.
+     * @param array<string, string>             $typed    What the holder typed in the declaration, cancellation or feedback form.
+     * @param array<int, array<string, mixed>>  $feedback Rows of EvaluationFeedback::forProject().
+     * @param array<int, array<string, mixed>>  $causes   Rows of FailureCause::forProject().
      */
     public function __construct(
         private string $csrfToken,
@@ -39,6 +44,8 @@ final class ProjectShowView extends View
         private array $typed,
         private ?string $error,
         private string $today,
+        private array $feedback,
+        private array $causes,
     ) {
     }
 
@@ -66,6 +73,27 @@ final class ProjectShowView extends View
             new TextareaFieldView('reason', 'Motif de l\'annulation', $this->typed['reason'] ?? '', null, true, 2),
         ) : [];
 
+        $id = $this->project['id'];
+        $status = $this->project['status'];
+        $buttons = [];
+        if (in_array($status, self::DECIDABLE, true)) {
+            $buttons[] = new ButtonLinkView(Url::to('project', 'decide', ['id' => $id]), 'Enregistrer la décision', 'btn btn-primary');
+        }
+        if ($this->project['archived_at'] !== null) {
+            $buttons[] = new PostButtonView(Url::to('project', 'unarchive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Désarchiver', 'btn btn-outline-secondary');
+        } elseif (in_array($status, ['draft', 'preparation'], true)) {
+            $buttons[] = new ButtonLinkView(Url::to('project', 'archive', ['id' => $id]), 'Archiver', 'btn btn-outline-secondary');
+        } else {
+            $buttons[] = new PostButtonView(Url::to('project', 'archive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Archiver', 'btn btn-outline-secondary');
+        }
+        $feedbackForm = in_array($status, self::FEEDBACK_STATES, true) ? new FeedbackFormView(
+            Url::to('project', 'feedback', ['id' => $id]),
+            new CsrfFieldView($this->csrfToken),
+            new SelectFieldView('kind', 'Nature', EvaluationFeedback::KINDS, $this->typed['kind'] ?? 'comment', null, false),
+            new FormFieldView('received_on', 'Reçu le', 'date', $this->typed['received_on'] ?? $this->today, null, ['required' => true, 'max' => $this->today]),
+            new TextareaFieldView('body', 'Texte', $this->typed['body'] ?? '', null, true, 3),
+        ) : [];
+
         $items = [];
         foreach ($this->history as $row) {
             $items[] = new TimelineItemView($row);
@@ -75,8 +103,11 @@ final class ProjectShowView extends View
 <h1 class="h3 mb-1">{{title}}</h1>
 <p class="mb-4">{{state}}</p>
 {{error}}
+<div class="d-flex flex-wrap gap-2 mb-4">{{buttons}}</div>
 {{form}}
 {{cancel}}
+{{outcome}}
+{{feedbackForm}}
 <h2 class="h5 mt-4">Historique</h2>
 <ol class="list-unstyled timeline">{{items}}</ol>
 <p><a href="{{back}}">Retour à mes projets</a></p>
@@ -87,6 +118,9 @@ HTML, [
             'error' => $this->error === null ? [] : new AlertView('error', $this->error),
             'form'  => $form,
             'cancel' => $cancel,
+            'buttons' => $buttons,
+            'outcome' => new ProjectOutcomeView($this->feedback, $this->causes),
+            'feedbackForm' => $feedbackForm,
             'modal' => new ConfirmModalView(),
             'items' => $items,
             'back'  => Url::to('project', 'index'),
