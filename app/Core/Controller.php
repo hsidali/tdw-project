@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Models\AuditLog;
-use App\Views\ErrorView;
+use App\Views\Pages\ErrorView;
 
 /** Base class of every controller. Controllers hold no SQL and no HTML. */
 abstract class Controller

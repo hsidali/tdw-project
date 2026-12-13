@@ -8,8 +8,8 @@ use App\Core\Csrf;
 use App\Core\Response;
 use App\Core\Url;
 use App\Models\Account;
-use App\Views\NarrowCardView;
-use App\Views\ProfileView;
+use App\Views\Components\Card\NarrowCardView;
+use App\Views\Pages\ProfileView;
 
 /** The logged-in account's own profile: name, phone and password. */
 final class ProfileController extends Controller

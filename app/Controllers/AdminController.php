@@ -6,7 +6,7 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Core\Response;
 use App\Models\Setting;
-use App\Views\AdminHomeView;
+use App\Views\Pages\AdminHomeView;
 
 final class AdminController extends Controller
 {

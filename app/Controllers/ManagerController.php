@@ -9,10 +9,10 @@ use App\Core\Response;
 use App\Core\Url;
 use App\Models\Account;
 use App\Models\Institution;
-use App\Views\ErrorView;
-use App\Views\ManagerAccountsView;
-use App\Views\ManagerSettingsView;
-use App\Views\NarrowCardView;
+use App\Views\Pages\ErrorView;
+use App\Views\Pages\ManagerAccountsView;
+use App\Views\Pages\ManagerSettingsView;
+use App\Views\Components\Card\NarrowCardView;
 
 /**
  * A manager's work on their own institution: the validation mode of new
