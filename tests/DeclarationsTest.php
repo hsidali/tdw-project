@@ -83,7 +83,9 @@ final class DeclarationsTest extends TestCase
         $this->assertStatus(422, $this->declare($id, 'accepted'));
         $this->assertStatus(422, $this->declare($id, 'refused'));
         $this->assertStatus(422, $this->declare($id, 'nonsense'));
-        $this->assertStatus(422, $this->post(self::DECLARE + ['id' => (string) $id], []));
+        $empty = $this->post(self::DECLARE + ['id' => (string) $id], []);
+        $this->assertStatus(422, $empty);
+        $this->assertSee('Choisissez le nouvel état', $empty);
         $this->assertSame('preparation', $this->statusOf($id));
     }
 
@@ -164,6 +166,17 @@ final class DeclarationsTest extends TestCase
         $this->assertSee('Équipe réunie', $page);
         $this->assertSee('2026-11-02', $page);
         $this->assertTrue(strpos($page->body, '2026-11-02') < strpos($page->body, '2026-12-01'), 'the earlier event comes first');
+    }
+
+    public function test_a_comment_is_shown_as_text_and_html_in_it_is_escaped(): void
+    {
+        $this->actAsHolder();
+        $id = $this->insertProject(self::HOLDER, 'Commentaire', 'draft');
+        $this->declare($id, 'preparation', ['comment' => 'Un <b>mot</b>']);
+
+        $page = $this->get(self::SHOW + ['id' => (string) $id]);
+
+        $this->assertSee('<div>Un &lt;b&gt;mot&lt;/b&gt;</div>', $page);
     }
 
     // ---------------------------------------------------------------

@@ -21,7 +21,7 @@ final class TimelineItemView extends View
 <li class="mb-3">
     <strong>{{date}}</strong> {{what}} {{state}}
     <div class="small text-body-secondary">Enregistré le {{recorded}} par {{author}}</div>
-    {{comment}}
+    <div>{{comment}}</div>
 </li>
 HTML, [
             'date'     => $r['event_date'],
@@ -29,7 +29,7 @@ HTML, [
             'state'    => new StatusPillView($r['to_status']),
             'recorded' => $r['recorded_at'],
             'author'   => $r['author'],
-            'comment'  => $r['comment'] === null ? [] : $this->fill('<div>{{comment}}</div>', ['comment' => $r['comment']]),
+            'comment'  => $r['comment'],
         ]);
     }
 }

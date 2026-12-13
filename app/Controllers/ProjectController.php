@@ -145,6 +145,10 @@ final class ProjectController extends Controller
             'event_date' => $this->request->input('event_date', ''),
             'comment' => trim($this->request->input('comment', '')),
         ];
+        if ($typed['status'] === '') {
+            return $this->showPage($project, $typed, 'Choisissez le nouvel état du projet.', 422);
+        }
+
         // The day defaults to today; anything else must be a real YYYY-MM-DD date.
         $day = $typed['event_date'] === '' ? $this->app->clock()->now()->format('Y-m-d') : $typed['event_date'];
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', $day);
