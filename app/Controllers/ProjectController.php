@@ -223,7 +223,7 @@ final class ProjectController extends Controller
             $errors['currency'] = 'Choisissez la devise du budget.';
             return [null, null];
         }
-        return [$amount, $currency];
+        return [number_format((float) $amount, 2, '.', ''), $currency];
     }
 
     /** The trimmed text in $field, null when empty; an error when longer than $max. */
