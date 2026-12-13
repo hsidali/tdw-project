@@ -458,8 +458,8 @@ CREATE TABLE `project_partner` (
     `partner_id` INT UNSIGNED NOT NULL,
     `role`       ENUM('coordinator', 'partner') NOT NULL,
     PRIMARY KEY (`project_id`, `partner_id`),
-    CONSTRAINT `fk_pp_project` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`),
-    CONSTRAINT `fk_pp_partner` FOREIGN KEY (`partner_id`) REFERENCES `partner` (`id`)
+    CONSTRAINT `fk_project_partner_project` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`),
+    CONSTRAINT `fk_project_partner_partner` FOREIGN KEY (`partner_id`) REFERENCES `partner` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 -- Files attached to a project. The file itself lives in the upload folder
