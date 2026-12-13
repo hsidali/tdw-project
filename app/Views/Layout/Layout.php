@@ -45,6 +45,7 @@ final class Layout extends View
     <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+    <script src="assets/vendor/jquery/jquery-3.7.1.min.js" defer></script>
     <script src="assets/js/call-filter.js" defer></script>
 </head>
 <body class="d-flex flex-column min-vh-100">
