@@ -14,18 +14,45 @@ use App\Views\Components\Ui\AlertView;
 use App\Models\EvaluationFeedback;
 use App\Models\HelpRequest;
 use App\Views\Components\Ui\ConfirmModalView;
+use App\Views\Components\Ui\EmptyStateView;
 use App\Views\Components\Ui\StatusPillView;
 
 /**
- * A project's page: its state, the form that declares the next state (asking
- * for confirmation when it is a submission, which freezes the project), the
- * pop-up that cancels a submission, and the timeline of its history.
+ * A project's page, for every account allowed to read it: its facts, partners,
+ * documents, outcome, help requests and history. When the account may work on
+ * the project ($canWork: its holder, or its institution's manager) the page also
+ * has the form that declares the next state (asking for confirmation when it is
+ * a submission, which freezes the project), the action buttons and the pop-up that
+ * cancels a submission. Everybody else gets the same page without any action.
  */
 final class ProjectShowView extends View
 {
     private const STATE_LABELS = [
         'draft' => 'Brouillon', 'preparation' => 'En préparation', 'submitted' => 'Soumis', 'evaluation' => 'En évaluation',
     ];
+    private const TEMPLATE = <<<'HTML'
+<h1 class="h3 mb-1">{{title}}</h1>
+<p class="mb-4">{{state}}</p>
+{{standIn}}
+{{error}}
+<div class="d-flex flex-wrap gap-2 mb-4">{{buttons}}</div>
+{{form}}
+<h2 class="h5 mt-4">Fiche du projet</h2>
+{{facts}}
+<h2 class="h5 mt-4">Partenaires</h2>
+<div class="mb-3">{{partners}}</div>
+{{documents}}
+{{outcome}}
+{{feedbackForm}}
+<h2 class="h5 mt-4">Demandes d'aide</h2>
+{{help}}
+{{ask}}
+<h2 class="h5 mt-4">Historique</h2>
+<ol class="list-unstyled timeline">{{items}}</ol>
+<p><a href="{{back}}">Retour</a></p>
+{{modal}}
+HTML;
+    private const EDITABLE = ['draft', 'preparation'];
     private const DECIDABLE = ['submitted', 'evaluation'];
     private const FEEDBACK_STATES = ['submitted', 'evaluation', 'accepted', 'refused'];
 
@@ -38,6 +65,7 @@ final class ProjectShowView extends View
      * @param array<int, array<string, mixed>>  $causes   Rows of FailureCause::forProject().
      * @param array<int, array<string, mixed>>  $documents Rows of ProjectDocument::forProject().
      * @param array<int, array<string, mixed>>  $helpRequests Rows of HelpRequest::forProject().
+     * @param array<int, array<string, mixed>>  $partners Rows of ProjectPartner::forProject().
      */
     public function __construct(
         private string $csrfToken,
@@ -55,11 +83,46 @@ final class ProjectShowView extends View
         private string $backUrl,
         /** The holder's name, shown to the manager standing in for them; null for the holder. */
         private ?string $holderName,
+        private bool $canWork,
+        /** Whether this account may ask for help on the project (holders only). */
+        private bool $canAskHelp,
+        private array $partners,
     ) {
     }
 
     public function render(): string
     {
+        $id = $this->project['id'];
+        $facts = new ProjectFactsView($this->project);
+        $items = [];
+        foreach ($this->history as $row) {
+            $items[] = new TimelineItemView($row);
+        }
+        $partners = [];
+        foreach ($this->partners as $partner) {
+            $partners[] = new PartnerRowView($partner, $id, $this->csrfToken, false);
+        }
+        $readOnly = [
+            'title' => $this->project['title'],
+            'state' => [new StatusPillView($this->project['status']), $this->project['archived_at'] === null ? [] : [' ', new StatusPillView('archived')]],
+            'facts' => $facts,
+            'partners' => $partners === [] ? new EmptyStateView('Aucun partenaire pour le moment.') : $partners,
+            'documents' => new DocumentsView($this->csrfToken, $this->project, $this->documents, $this->typed['doc_type'] ?? null, $this->canWork),
+            'outcome' => new ProjectOutcomeView($this->project, $this->feedback, $this->causes),
+            'help' => $this->helpRequests === [] ? new EmptyStateView('Aucune demande d\'aide pour le moment.') : new HelpRequestListView($this->helpRequests, null),
+            'ask' => $this->canAskHelp && HelpRequest::allowedOnProject($this->project) ? new ButtonLinkView(Url::to('help', 'new', ['project' => $id]), 'Demander de l\'aide', 'btn btn-outline-primary btn-sm') : [],
+            'items' => $items,
+            'back' => $this->backUrl,
+        ];
+        if (!$this->canWork) {
+            // The admin roles read only, yet the policy lets them unarchive.
+            $unarchive = $this->canUnarchive && $this->project['archived_at'] !== null
+                ? new PostButtonView(Url::to('project', 'unarchive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Désarchiver', 'btn btn-outline-secondary') : [];
+            return $this->fill(self::TEMPLATE, $readOnly + ['buttons' => $unarchive, 
+                'standIn' => [], 'error' => [], 'form' => [], 'feedbackForm' => [], 'modal' => [],
+            ]);
+        }
+
         $options = [];
         foreach ($this->targets as $state) {
             $options[$state] = self::STATE_LABELS[$state];
@@ -85,13 +148,15 @@ final class ProjectShowView extends View
             $cancelFailed ? new AlertView('error', $this->error) : null,
         ) : [];
 
-        $id = $this->project['id'];
         $status = $this->project['status'];
         $buttons = [];
+        if (in_array($status, self::EDITABLE, true)) {
+            $buttons[] = new ButtonLinkView(Url::to('project', 'edit', ['id' => $id]), 'Modifier', 'btn btn-outline-primary');
+        }
         if (in_array($status, self::DECIDABLE, true)) {
             $buttons[] = new ButtonLinkView(Url::to('project', 'decide', ['id' => $id]), 'Enregistrer la décision', 'btn btn-primary');
         }
-        $buttons[] = new ButtonLinkView(Url::to('project', 'partners', ['id' => $id]), 'Partenaires', 'btn btn-outline-primary');
+        $buttons[] = new ButtonLinkView(Url::to('project', 'partners', ['id' => $id]), 'Gérer les partenaires', 'btn btn-outline-primary');
         $buttons[] = $cancel;
         if ($this->project['archived_at'] !== null) {
             if ($this->canUnarchive) {
@@ -111,41 +176,13 @@ final class ProjectShowView extends View
             new TextareaFieldView('body', 'Texte', $this->typed['body'] ?? '', null, true, 3),
         ) : [];
 
-        $items = [];
-        foreach ($this->history as $row) {
-            $items[] = new TimelineItemView($row);
-        }
-
-        return $this->fill(<<<'HTML'
-<h1 class="h3 mb-1">{{title}}</h1>
-<p class="mb-4">{{state}}</p>
-{{standIn}}
-{{error}}
-<div class="d-flex flex-wrap gap-2 mb-4">{{buttons}}</div>
-{{form}}
-{{outcome}}
-{{feedbackForm}}
-{{documents}}
-<h2 class="h5 mt-4">Demandes d'aide</h2>
-{{help}}
-<h2 class="h5 mt-4">Historique</h2>
-<ol class="list-unstyled timeline">{{items}}</ol>
-<p><a href="{{back}}">Retour</a></p>
-{{modal}}
-HTML, [
-            'title' => $this->project['title'],
-            'state' => new StatusPillView($this->project['status']),
+        return $this->fill(self::TEMPLATE, $readOnly + [
             'standIn' => $this->holderName === null ? [] : new AlertView('info', 'Vous agissez à la place du porteur : ' . $this->holderName . '.'),
             'error' => $this->error === null || $cancelFailed ? [] : new AlertView('error', $this->error),
             'form'  => $form,
             'buttons' => $buttons,
-            'outcome' => new ProjectOutcomeView($this->feedback, $this->causes),
             'feedbackForm' => $feedbackForm,
-            'documents' => new DocumentsView($this->csrfToken, $this->project, $this->documents, $this->typed['doc_type'] ?? null),
-            'help' => new HelpRequestListView($this->helpRequests, HelpRequest::allowedOnProject($this->project) ? Url::to('help', 'new', ['project' => $id]) : null),
             'modal' => new ConfirmModalView(),
-            'items' => $items,
-            'back'  => $this->backUrl,
         ]);
     }
 }

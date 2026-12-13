@@ -43,6 +43,22 @@ final class FailureCause extends Model
     }
 
     /**
+     * The causes an intention was abandoned for, the primary one first.
+     *
+     * @return array<int, array{label: string, is_primary: bool, other_text: ?string}>
+     */
+    public function forIntention(int $intentionId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT ic.`is_primary`, ic.`other_text`, c.`label`
+             FROM `intention_failure_cause` ic JOIN `failure_cause` c ON c.`id` = ic.`cause_id`
+             WHERE ic.`intention_id` = ? ORDER BY ic.`is_primary` DESC, c.`label`'
+        );
+        $stmt->execute([$intentionId]);
+        return array_map(fn(array $r) => ['label' => $r['label'], 'is_primary' => (bool) $r['is_primary'], 'other_text' => $r['other_text']], $stmt->fetchAll());
+    }
+
+    /**
      * The causes recorded on a project (refusal or non-submission), the primary one first.
      *
      * @return array<int, array{context: string, label: string, is_primary: bool, other_text: ?string}>

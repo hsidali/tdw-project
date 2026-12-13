@@ -23,12 +23,14 @@ final class DocumentsView extends View
         private array $project,
         private array $documents,
         private ?string $selectedType,
+        /** False for a reader who may not act on the project: the list only, no remove button, no upload form. */
+        private bool $canWork,
     ) {
     }
 
     public function render(): string
     {
-        $removable = in_array($this->project['status'], ['draft', 'preparation'], true);
+        $removable = $this->canWork && in_array($this->project['status'], ['draft', 'preparation'], true);
         $csrf = new CsrfFieldView($this->csrfToken);
         $items = [];
         foreach ($this->documents as $document) {
@@ -43,19 +45,23 @@ final class DocumentsView extends View
 <h2 class="h5 mt-4">Documents</h2>
 <ul class="list-unstyled">{{items}}</ul>
 <p class="small text-body-secondary">{{empty}}</p>
+{{form}}
+HTML, [
+            'items' => $items,
+            'empty' => $items === [] ? 'Aucun document pour le moment.' : '',
+            'form' => $this->canWork ? $this->fill(<<<'FORM'
 <form method="post" action="{{action}}" enctype="multipart/form-data" class="card card-body mb-4" novalidate>
     <h3 class="h6">Ajouter un document</h3>
     {{csrf}}{{type}}{{file}}
     <div><button type="submit" class="btn btn-outline-primary">Envoyer</button></div>
 </form>
-HTML, [
-            'items' => $items,
-            'empty' => $items === [] ? 'Aucun document pour le moment.' : '',
-            'action' => Url::to('project', 'upload', ['id' => $this->project['id']]),
-            'csrf' => $csrf,
-            'type' => new SelectFieldView('doc_type', 'Type de document', $types, $this->selectedType),
-            'file' => new FormFieldView('document', 'Fichier', 'file', null, null, ['required' => true, 'accept' => '.pdf,.docx,.xlsx,.jpg,.jpeg,.png'],
-                'PDF, DOCX, XLSX, JPG ou PNG, 10 Mo au maximum.'),
+FORM, [
+                'action' => Url::to('project', 'upload', ['id' => $this->project['id']]),
+                'csrf' => $csrf,
+                'type' => new SelectFieldView('doc_type', 'Type de document', $types, $this->selectedType),
+                'file' => new FormFieldView('document', 'Fichier', 'file', null, null, ['required' => true, 'accept' => '.pdf,.docx,.xlsx,.jpg,.jpeg,.png'],
+                    'PDF, DOCX, XLSX, JPG ou PNG, 10 Mo au maximum.'),
+            ]) : '',
         ]);
     }
 }

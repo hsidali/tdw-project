@@ -23,6 +23,29 @@ final class Intention extends Model
     }
 
     /**
+     * An intention with the labels its page shows: type, program, call, institution and holder name.
+     *
+     * @return array<string, mixed>|null the intention row plus type_label, program_name, call_title, institution_name, holder_name
+     */
+    public function details(int $id): ?array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT i.*, t.`label` AS `type_label`, p.`name` AS `program_name`, c.`title` AS `call_title`,
+                    n.`name` AS `institution_name`, a.`full_name` AS `holder_name`
+             FROM `intention` i
+             LEFT JOIN `project_type` t ON t.`id` = i.`project_type_id`
+             LEFT JOIN `funding_program` p ON p.`id` = i.`program_id`
+             LEFT JOIN `call` c ON c.`id` = i.`call_id`
+             JOIN `institution` n ON n.`id` = i.`institution_id`
+             JOIN `account` a ON a.`id` = i.`holder_id`
+             WHERE i.`id` = ?'
+        );
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row === false ? null : $this->typed($row);
+    }
+
+    /**
      * A holder's own intentions, newest first. Archived ones only when asked.
      *
      * @return array<int, array<string, mixed>>

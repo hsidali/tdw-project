@@ -1,0 +1,47 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Views\Pages;
+
+use App\Core\View;
+
+/** The facts of a project: classification, program and call, institution and region, holder, dates and budget estimate. */
+final class ProjectFactsView extends View
+{
+    private const SCOPES = ['national' => 'National', 'international' => 'International'];
+
+    /** @param array<string, mixed> $project a row of Project::details() */
+    public function __construct(private array $project)
+    {
+    }
+
+    public function render(): string
+    {
+        $p = $this->project;
+        $program = $p['program_name'] === null ? null : $p['program_name'] . ($p['program_acronym'] === '' ? '' : ' (' . $p['program_acronym'] . ')');
+        $call = $p['call_title'] !== null ? $p['call_title'] . ' (' . $p['call_year'] . ')' : $p['other_call_name'];
+        $dates = array_filter([
+            $p['start_date'] === null ? null : 'du ' . $p['start_date'],
+            $p['end_date'] === null ? null : 'au ' . $p['end_date'],
+        ]);
+        $facts = [
+            'Type' => $p['type_label'],
+            'Portée' => self::SCOPES[$p['scope']],
+            'Programme' => $program,
+            'Appel' => $call,
+            'Établissement' => $p['institution_name'],
+            'Région' => $p['region_name'],
+            'Porteur' => $p['holder_name'],
+            'Dates du projet' => $dates === [] ? null : implode(' ', $dates),
+            'Déclaré soumis le' => $p['submitted_at'],
+            'Budget estimé' => $p['estimated_budget'] === null ? null : number_format((float) $p['estimated_budget'], 2, ',', ' ') . ' ' . $p['currency'],
+            'Résumé' => $p['summary'],
+            'Équipe' => $p['team_note'],
+        ];
+        $rows = [];
+        foreach ($facts as $label => $value) {
+            $rows[] = $this->fill('<dt class="col-sm-3">{{label}}</dt><dd class="col-sm-9">{{value}}</dd>', ['label' => $label, 'value' => $value ?? '—']);
+        }
+        return $this->fill('<dl class="row">{{rows}}</dl>', ['rows' => $rows]);
+    }
+}

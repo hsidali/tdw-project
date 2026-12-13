@@ -13,9 +13,11 @@ use App\Models\FundingProgram;
 use App\Models\HelpRequest;
 use App\Models\Intention;
 use App\Models\ProjectType;
+use App\Models\StatusHistory;
 use App\Views\Pages\ErrorView;
 use App\Views\Pages\IntentionAbandonView;
 use App\Views\Pages\IntentionFormView;
+use App\Views\Pages\IntentionShowView;
 use App\Views\Pages\IntentionsView;
 
 /**
@@ -57,6 +59,26 @@ final class IntentionController extends Controller
         (new Intention($this->app->db()))->create($account['id'], (int) $account['institution_id'], $values, $this->app->clock()->now(), $this->auditLog());
         $this->request->session->flash('Intention enregistrée.');
         return $this->redirect(Url::to('intention', 'index'));
+    }
+
+    /** The intention's page, for whoever the policy lets read it; the action buttons only for whoever may work on it. */
+    public function show(): Response
+    {
+        $id = $this->request->query('id', '');
+        $intention = ctype_digit($id) ? (new Intention($this->app->db()))->details((int) $id) : null;
+        if ($intention === null) {
+            return $this->page('Erreur 404', new ErrorView(404, 'Cette intention n\'existe pas.'), 404);
+        }
+        if (!$this->can('intention.read', $intention)) {
+            return $this->forbidden();
+        }
+        $db = $this->app->db();
+        $view = new IntentionShowView(
+            Csrf::token($this->request->session), $intention, (new FailureCause($db))->forIntention($intention['id']),
+            (new HelpRequest($db))->forIntentions([$intention['id']])[$intention['id']] ?? [], (new StatusHistory($db))->forIntention($intention['id']),
+            $this->can('intention.manage', $intention), $this->can('intention.declare'),
+        );
+        return $this->page($intention['title'], $view);
     }
 
     /** GET: the abandon form. POST: checks the causes and abandons. */
