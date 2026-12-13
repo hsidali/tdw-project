@@ -38,6 +38,9 @@ final class AccessPolicy
             'account.moderate'     => $role === 'manager' && ($account['institution_id'] ?? null) !== null
                 && $record !== null && ($record['role'] ?? null) === 'holder'
                 && (int) $record['institution_id'] === (int) $account['institution_id'],
+            // Only holders declare intentions, and each sees and changes only their own.
+            'intention.declare'    => $role === 'holder',
+            'intention.manage'     => $role === 'holder' && $record !== null && (int) $record['holder_id'] === (int) $account['id'],
             'admin.panel'          => in_array($role, ['admin', 'superadmin'], true),
             'audit.read'           => $role === 'superadmin',
             default                => false,

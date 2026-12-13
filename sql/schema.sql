@@ -267,6 +267,76 @@ CREATE TABLE `audit_log` (
     CONSTRAINT `fk_audit_account` FOREIGN KEY (`account_id`) REFERENCES `account` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- ---------------------------------------------------------------------
+-- Intentions: "I have an idea and need help". status: open ->
+-- converted | abandoned. Archiving is a separate flag (archived_at), kept
+-- apart from the status. scope, type, program and call are optional.
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS `intention`;
+CREATE TABLE `intention` (
+    `id`              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `holder_id`       INT UNSIGNED NOT NULL,
+    `institution_id`  INT UNSIGNED NOT NULL,
+    `title`           VARCHAR(255) NOT NULL,
+    `idea`            TEXT         NOT NULL,
+    `scope`           ENUM('national', 'international') NULL DEFAULT NULL,
+    `project_type_id` INT UNSIGNED NULL DEFAULT NULL,
+    `program_id`      INT UNSIGNED NULL DEFAULT NULL,
+    `call_id`         INT UNSIGNED NULL DEFAULT NULL,
+    `status`          ENUM('open', 'converted', 'abandoned') NOT NULL DEFAULT 'open',
+    `abandoned_at`    DATETIME     NULL DEFAULT NULL,
+    `abandon_note`    TEXT         NULL DEFAULT NULL,
+    `archived_at`     DATETIME     NULL DEFAULT NULL,
+    `created_at`      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `ix_intention_holder` (`holder_id`),
+    KEY `ix_intention_institution` (`institution_id`),
+    KEY `ix_intention_created` (`created_at`),
+    CONSTRAINT `fk_intention_holder` FOREIGN KEY (`holder_id`) REFERENCES `account` (`id`),
+    CONSTRAINT `fk_intention_institution` FOREIGN KEY (`institution_id`) REFERENCES `institution` (`id`),
+    CONSTRAINT `fk_intention_type` FOREIGN KEY (`project_type_id`) REFERENCES `project_type` (`id`),
+    CONSTRAINT `fk_intention_program` FOREIGN KEY (`program_id`) REFERENCES `funding_program` (`id`),
+    CONSTRAINT `fk_intention_call` FOREIGN KEY (`call_id`) REFERENCES `call` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- The history of intentions and of projects, one table for both: each row
+-- belongs to exactly one of the two (the CHECK). project_id has no foreign
+-- key yet: the project table comes with the projects. event_date is the day
+-- declared, recorded_at the moment it was recorded.
+DROP TABLE IF EXISTS `status_history`;
+CREATE TABLE `status_history` (
+    `id`           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `project_id`   INT UNSIGNED NULL DEFAULT NULL,
+    `intention_id` INT UNSIGNED NULL DEFAULT NULL,
+    `action`       ENUM('create', 'transition', 'cancel_declaration', 'archive', 'unarchive', 'convert', 'abandon', 'correction') NOT NULL,
+    `from_status`  VARCHAR(20)  NULL DEFAULT NULL,
+    `to_status`    VARCHAR(20)  NULL DEFAULT NULL,
+    `event_date`   DATE         NOT NULL,
+    `recorded_at`  DATETIME     NOT NULL,
+    `recorded_by`  INT UNSIGNED NOT NULL,
+    `comment`      TEXT         NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `ix_history_intention` (`intention_id`),
+    KEY `ix_history_project` (`project_id`),
+    CONSTRAINT `fk_history_intention` FOREIGN KEY (`intention_id`) REFERENCES `intention` (`id`),
+    CONSTRAINT `fk_history_recorded_by` FOREIGN KEY (`recorded_by`) REFERENCES `account` (`id`),
+    CONSTRAINT `ck_history_one_parent` CHECK ((`project_id` IS NULL) <> (`intention_id` IS NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- The causes of an abandoned intention: several, exactly one primary
+-- (checked in PHP). other_text is the free text of the "Other" cause.
+DROP TABLE IF EXISTS `intention_failure_cause`;
+CREATE TABLE `intention_failure_cause` (
+    `intention_id` INT UNSIGNED NOT NULL,
+    `cause_id`     INT UNSIGNED NOT NULL,
+    `is_primary`   TINYINT(1)   NOT NULL DEFAULT 0,
+    `other_text`   VARCHAR(500) NULL DEFAULT NULL,
+    PRIMARY KEY (`intention_id`, `cause_id`),
+    CONSTRAINT `fk_ifc_intention` FOREIGN KEY (`intention_id`) REFERENCES `intention` (`id`),
+    CONSTRAINT `fk_ifc_cause` FOREIGN KEY (`cause_id`) REFERENCES `failure_cause` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
 -- Now that `account` exists: who created and who deleted reference rows.
 ALTER TABLE `region`          ADD CONSTRAINT `fk_region_deleted_by`          FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
 ALTER TABLE `wilaya`          ADD CONSTRAINT `fk_wilaya_deleted_by`          FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`);
