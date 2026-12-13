@@ -300,9 +300,61 @@ CREATE TABLE `intention` (
     CONSTRAINT `fk_intention_call` FOREIGN KEY (`call_id`) REFERENCES `call` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- ---------------------------------------------------------------------
+-- Projects: "I have a project", recorded at draft or preparation for now.
+-- status: draft -> preparation -> submitted -> evaluation -> accepted |
+-- refused; archiving is a separate flag. Only title, scope and type are
+-- required at creation. intention_id is set when the project was converted
+-- from an intention (UNIQUE: one conversion only). institution_id is copied
+-- from the holder at creation. The budget estimate is kept only for a
+-- program whose budget_mode is 'estimate'. other_call_name is the typed name
+-- of a call that is not listed. submitted_at and decision_date are copies of
+-- the history, for fast filtering.
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS `project`;
+CREATE TABLE `project` (
+    `id`               INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+    `intention_id`     INT UNSIGNED  NULL DEFAULT NULL,
+    `holder_id`        INT UNSIGNED  NOT NULL,
+    `institution_id`   INT UNSIGNED  NOT NULL,
+    `title`            VARCHAR(255)  NOT NULL,
+    `summary`          TEXT          NULL DEFAULT NULL,
+    `scope`            ENUM('national', 'international') NOT NULL,
+    `project_type_id`  INT UNSIGNED  NOT NULL,
+    `program_id`       INT UNSIGNED  NULL DEFAULT NULL,
+    `call_id`          INT UNSIGNED  NULL DEFAULT NULL,
+    `other_call_name`  VARCHAR(255)  NULL DEFAULT NULL,
+    `status`           ENUM('draft', 'preparation', 'submitted', 'evaluation', 'accepted', 'refused') NOT NULL DEFAULT 'draft',
+    `estimated_budget` DECIMAL(14,2) NULL DEFAULT NULL,
+    `currency`         ENUM('DZD', 'EUR', 'USD') NULL DEFAULT NULL,
+    `start_date`       DATE          NULL DEFAULT NULL,
+    `end_date`         DATE          NULL DEFAULT NULL,
+    `team_note`        TEXT          NULL DEFAULT NULL,
+    `submitted_at`     DATE          NULL DEFAULT NULL,
+    `decision_date`    DATE          NULL DEFAULT NULL,
+    `archived_at`      DATETIME      NULL DEFAULT NULL,
+    `archived_by`      INT UNSIGNED  NULL DEFAULT NULL,
+    `created_at`       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at`       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_project_intention` (`intention_id`),
+    KEY `ix_project_holder` (`holder_id`),
+    KEY `ix_project_institution` (`institution_id`),
+    KEY `ix_project_status` (`status`),
+    KEY `ix_project_program` (`program_id`),
+    KEY `ix_project_submitted` (`submitted_at`),
+    CONSTRAINT `fk_project_intention` FOREIGN KEY (`intention_id`) REFERENCES `intention` (`id`),
+    CONSTRAINT `fk_project_holder` FOREIGN KEY (`holder_id`) REFERENCES `account` (`id`),
+    CONSTRAINT `fk_project_institution` FOREIGN KEY (`institution_id`) REFERENCES `institution` (`id`),
+    CONSTRAINT `fk_project_type` FOREIGN KEY (`project_type_id`) REFERENCES `project_type` (`id`),
+    CONSTRAINT `fk_project_program` FOREIGN KEY (`program_id`) REFERENCES `funding_program` (`id`),
+    CONSTRAINT `fk_project_call` FOREIGN KEY (`call_id`) REFERENCES `call` (`id`),
+    CONSTRAINT `fk_project_archived_by` FOREIGN KEY (`archived_by`) REFERENCES `account` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
 -- The history of intentions and of projects, one table for both: each row
--- belongs to exactly one of the two (the CHECK). project_id has no foreign
--- key yet: the project table comes with the projects. event_date is the day
+-- belongs to exactly one of the two (the CHECK). project_id points to the
+-- project table. event_date is the day
 -- declared, recorded_at the moment it was recorded.
 DROP TABLE IF EXISTS `status_history`;
 CREATE TABLE `status_history` (
@@ -319,6 +371,7 @@ CREATE TABLE `status_history` (
     PRIMARY KEY (`id`),
     KEY `ix_history_intention` (`intention_id`),
     KEY `ix_history_project` (`project_id`),
+    CONSTRAINT `fk_status_history_project` FOREIGN KEY (`project_id`) REFERENCES `project` (`id`),
     CONSTRAINT `fk_history_intention` FOREIGN KEY (`intention_id`) REFERENCES `intention` (`id`),
     CONSTRAINT `fk_history_recorded_by` FOREIGN KEY (`recorded_by`) REFERENCES `account` (`id`),
     CONSTRAINT `ck_history_one_parent` CHECK ((`project_id` IS NULL) <> (`intention_id` IS NULL))

@@ -22,6 +22,15 @@ final class FundingProgram extends Model
         return array_map(fn(array $r) => ['id' => (int) $r['id']] + $r, $rows);
     }
 
+    /** 'none' or 'estimate' for a program not logically deleted; null for any other id. */
+    public function budgetMode(int $id): ?string
+    {
+        $stmt = $this->db->prepare('SELECT `budget_mode` FROM `funding_program` WHERE `id` = ? AND `deleted_at` IS NULL');
+        $stmt->execute([$id]);
+        $mode = $stmt->fetchColumn();
+        return $mode === false ? null : $mode;
+    }
+
     /**
      * The programs not logically deleted, as id => acronym (or name) for a drop-down list.
      *

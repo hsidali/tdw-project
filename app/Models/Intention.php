@@ -100,6 +100,24 @@ final class Intention extends Model
     }
 
     /**
+     * Marks an open intention as converted. Returns false, changing nothing,
+     * when it is not open any more (already converted or abandoned).
+     */
+    public function convert(int $id, DateTimeImmutable $now, int $actorId, AuditLog $audit): bool
+    {
+        return $this->transaction(function () use ($id, $now, $actorId, $audit): bool {
+            if ($this->lockedStatus($id) !== 'open') {
+                return false;
+            }
+            $stmt = $this->db->prepare('UPDATE `intention` SET `status` = \'converted\' WHERE `id` = ?');
+            $stmt->execute([$id]);
+            (new StatusHistory($this->db))->addForIntention($id, 'convert', 'open', 'converted', $now, $actorId);
+            $audit->record('status_change', 'intention', $id, ['status' => 'open'], ['status' => 'converted']);
+            return true;
+        });
+    }
+
+    /**
      * Archives an intention, whatever its status. No cause is needed: an
      * archived intention still counts in every statistic. Returns false when
      * it is already archived.

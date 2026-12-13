@@ -4,7 +4,7 @@
 
 **Blocked by:** 06
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] The schema has projects (holder, institution copied from the holder at creation, title, summary, scope, project type, optional program, optional call, other call name, state, budget estimate and currency, planned start and end dates, team note, cache columns for the submission and decision dates, archive columns)
 - [ ] Creation needs only a title, scope and project type, and the project can start at `draft` or `preparation`. Creation adds a history row

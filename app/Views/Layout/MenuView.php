@@ -22,6 +22,7 @@ final class MenuView extends View
         ['Accueil', 'home', 'index', 'public'],
         ['Appels ouverts', 'call', 'open', 'public'],
         ['Mes intentions', 'intention', 'index', 'intention.declare'],
+        ['Mes projets', 'project', 'index', 'project.declare'],
         ['Comptes à valider', 'manager', 'accounts', 'institution.manage'],
         ['Mon établissement', 'manager', 'settings', 'institution.manage'],
         ['Administration', 'admin', 'index', 'admin.panel'],
