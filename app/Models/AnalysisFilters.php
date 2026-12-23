@@ -12,7 +12,7 @@ use App\Core\QueryString;
  */
 final class AnalysisFilters
 {
-    /** Which causes are counted: every one recorded, or the main one of each case. */
+    /** Which causes are counted: every one recorded, or the primary one of each case. */
     public const CAUSES = ['all' => 'Toutes les causes', 'primary' => 'Causes principales seulement'];
 
     private function __construct(

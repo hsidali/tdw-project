@@ -31,7 +31,7 @@ HTML, [
             'cases' => [
                 new StatCardView('abandonment', 'Intentions abandonnées', 'par date d\'abandon', 'intentions'),
                 new StatCardView('archived_without_reason', 'Archivées sans motif', 'intentions jamais abandonnées, par date d\'archivage', 'unexplained'),
-                new StatCardView('non_submission', 'Jamais soumis', 'projets archivés avant soumission, par date d\'archivage', 'drafts'),
+                new StatCardView('non_submission', 'Archivés sans soumission', 'projets en brouillon ou en préparation, par date d\'archivage', 'drafts'),
                 new StatCardView('refusal', 'Projets refusés', 'par date de décision', 'refused'),
             ],
             'charts' => [

@@ -7,8 +7,7 @@ use App\Core\Url;
 use App\Core\View;
 use App\Models\AnalysisFilters;
 use App\Models\EvaluationFeedback;
-use App\Views\Components\Table\DataTableView;
-use App\Views\Components\Table\PaginationView;
+use App\Views\Components\Table\PagedTableView;
 use App\Views\Components\Ui\ElementView;
 use App\Views\Components\Ui\LinkView;
 use App\Views\Components\Ui\StatusPillView;
@@ -35,14 +34,9 @@ final class FeedbackResultsView extends View
         if ($this->national) {
             $columns['Établissement'] = fn(array $r) => $r['institution'];
         }
-        $total = $this->found['total'];
-        return $this->fill('<p class="text-body-secondary small">{{count}}</p>{{table}}{{pages}}', [
-            'count' => $total . ($total > 1 ? ' retours' : ' retour'),
-            'table' => new DataTableView($columns, $this->found['rows'], 'Retours d\'évaluateurs', 'Aucun retour d\'évaluateur ne correspond.'),
-            'pages' => new PaginationView(
-                $this->found['page'], $this->found['pages'],
-                fn(int $page) => Url::to('analysis', 'feedback', $this->filters->toQuery() + ['page' => $page]),
-            ),
-        ]);
+        return (new PagedTableView(
+            $columns, $this->found, ['retour', 'retours'], 'Retours d\'évaluateurs', 'Aucun retour d\'évaluateur ne correspond.',
+            fn(int $page) => Url::to('analysis', 'feedback', $this->filters->toQuery() + ['page' => $page]),
+        ))->render();
     }
 }

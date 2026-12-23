@@ -9,6 +9,7 @@ use App\Views\Components\Table\HelpRequestRowView;
 use App\Views\Components\Table\TableView;
 use App\Views\Components\Ui\AlertView;
 use App\Views\Components\Ui\PageHeaderView;
+use App\Views\Components\Ui\TabLinkView;
 
 /** The manager's list of the institution's help requests, filtered by status. */
 final class HelpRequestsView extends View
@@ -24,7 +25,7 @@ final class HelpRequestsView extends View
     {
         $filters = [];
         foreach (self::FILTERS as $value => $label) {
-            $filters[] = new HelpFilterLinkView(
+            $filters[] = new TabLinkView(
                 $value === '' ? Url::to('help', 'index') : Url::to('help', 'index', ['status' => $value]), $label, $value === $this->status,
             );
         }

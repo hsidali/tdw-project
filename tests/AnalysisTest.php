@@ -79,13 +79,13 @@ final class AnalysisTest extends TestCase
         $this->assertSame(['Qualité scientifique' => 3, 'Budget' => 2, 'Éligibilité' => 1], $this->counts($rankings['refusal']));
     }
 
-    public function test_the_primary_view_counts_each_case_once_by_its_main_cause(): void
+    public function test_the_primary_view_counts_each_case_once_by_its_primary_cause(): void
     {
         $this->insertCases();
         $this->actingAs(4, 'ministry', 'ministry');
 
         $rankings = $this->json(self::CAUSES + ['causes' => 'primary'])['rankings'];
-        // Budget is named most often in abandonments, but is the main reason of one only.
+        // Budget is named most often in abandonments, but is the primary cause of one only.
         $this->assertSame(['Budget' => 1, 'Délais' => 1, 'Manque de partenaires' => 1], $this->counts($rankings['abandonment']));
         $this->assertSame(['Délais' => 2], $this->counts($rankings['non_submission']));
         $this->assertSame(['Budget' => 2, 'Qualité scientifique' => 1], $this->counts($rankings['refusal']));
@@ -186,6 +186,14 @@ final class AnalysisTest extends TestCase
         $this->assertSee('controller=analysis&amp;action=feedback&amp;program=3&amp;from=2026-01-01', $page);
     }
 
+    public function test_a_list_keeps_the_primary_causes_choice_of_the_charts(): void
+    {
+        $this->actingAs(4, 'ministry', 'ministry');
+        // The lists do not use it, but filtering one must not lose it on the way back.
+        $this->assertSee('<input type="hidden" name="causes" value="primary">', $this->get(self::FEEDBACK + ['causes' => 'primary']));
+        $this->assertDontSee('name="causes"', $this->get(self::FEEDBACK));
+    }
+
     // ---------------------------------------------------------------
     // Comparisons
     // ---------------------------------------------------------------
@@ -204,7 +212,7 @@ final class AnalysisTest extends TestCase
         $this->assertSame(['PHC Tassili' => [1 => 1, 4 => 1, 5 => 2], 'KA171' => [4 => 1, 5 => 1]], $this->compared($programs['refusal']));
     }
 
-    public function test_causes_are_compared_by_institution_in_one_context_and_by_main_cause(): void
+    public function test_causes_are_compared_by_institution_in_one_context_and_by_primary_cause(): void
     {
         $this->insertCases();
         $this->actingAs(4, 'ministry', 'ministry');

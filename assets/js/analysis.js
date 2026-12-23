@@ -9,7 +9,7 @@ $(function () {
     var CONTEXTS = { abandonment: C.VIOLET, non_submission: C.SLATE, refusal: C.RED };
     var INTENTIONS = [
         { key: 'abandonment', label: 'Abandonnées, avec cause', color: C.VIOLET },
-        { key: 'archived_without_reason', label: 'Archivées sans motif', color: '#b9a8f2' }
+        { key: 'archived_without_reason', label: 'Archivées sans motif', color: C.LILAC }
     ];
     var STATUSES = [
         { key: 'open', label: 'Ouverte', color: C.AMBER },

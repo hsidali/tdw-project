@@ -7,7 +7,7 @@ namespace App\Models;
  * Why intentions are abandoned, projects never submitted and projects
  * refused. Everything is counted from one list of cases (CASES), each on the
  * day it happened. With the "primary causes only" filter a case counts once,
- * by its main cause; otherwise once for each of its causes.
+ * by its primary cause; otherwise once for each of its causes.
  *
  * A logically deleted cause, program or institution gets no row of its own;
  * the cases behind it still count in cases().

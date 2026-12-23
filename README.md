@@ -66,7 +66,7 @@ The email link starts with `base_url` and the mail goes through `app/Core/SmtpMa
 
 ## Failure and help-need analysis
 
-`index.php?controller=analysis&action=index`: why intentions are abandoned, projects never submitted and projects refused, for the whole country or, for a manager, their institution. Three tabs share the filters `program`, `region`, `institution`, `from` and `to`; the charts add `causes=primary` (the main cause of each case only).
+`index.php?controller=analysis&action=index`: why intentions are abandoned, projects never submitted and projects refused, for the whole country or, for a manager, their institution. Three tabs share the filters `program`, `region`, `institution`, `from` and `to`; the charts add `causes=primary` (the primary cause of each case only).
 
 | Route | Gives |
 |---|---|
@@ -97,7 +97,8 @@ Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/
 | Data table | `new TableView($headers, $rowViews, $caption, $emptyMessage)`; each row view renders a `<tr>` of plain `<td>`; dates `d/m/Y` in a `text-nowrap` cell |
 | A grid of cards (calls on the home page and on "Appels ouverts") | `new CardGridView($cardViews)`; a call card is `new CallCardView($call, $today)` |
 | An account status | `new StatusPillView('active')`: a coloured pill that always writes the status in words |
-| A list given as data (columns and rows) | `new DataTableView(['Nom' => fn(array $r) => $r['name']], $rows, $caption, $emptyMessage)`; page links with `new PaginationView($page, $pages, $url)` |
+| A list given as data (columns and rows) | `new DataTableView(['Nom' => fn(array $r) => $r['name']], $rows, $caption, $emptyMessage)`; page links with `new PaginationView($page, $pages, $url)`. The two together, with the count, for what `Model::paginate()` finds: `new PagedTableView($columns, $found, ['projet', 'projets'], $caption, $emptyMessage, $url)` |
+| A row of tabs or of ready-made filters | `new TabLinkView($href, $label, $current)` in a `<nav class="d-flex flex-wrap gap-2 mb-3">` |
 | A plain link, a checkbox | `new LinkView($href, $label)`, `new CheckboxFieldView('archived', 'Inclure…', $checked)` |
 | A dashboard figure, a chart | `new StatCardView('submitted', 'Soumis', $hint, $tone)`, `new RateCardView(…)`, `new ChartCardView('chart-x', 'Titre', $note, 'col-lg-6', [new SwitchView('group', 'Répartir par', $choices)])`; the script fills them. Every chart has a "Tableau" button showing its numbers. One colour per thing counted: the `.tone-*` classes and `COLORS` in `charts.js` hold the same values |
 | Nothing to list | `new EmptyStateView('Aucun …')` |

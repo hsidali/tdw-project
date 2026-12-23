@@ -7,8 +7,7 @@ use App\Core\Url;
 use App\Core\View;
 use App\Models\AnalysisFilters;
 use App\Models\HelpRequest;
-use App\Views\Components\Table\DataTableView;
-use App\Views\Components\Table\PaginationView;
+use App\Views\Components\Table\PagedTableView;
 use App\Views\Components\Ui\ElementView;
 use App\Views\Components\Ui\LinkView;
 use App\Views\Components\Ui\StatusPillView;
@@ -38,14 +37,9 @@ final class HelpNeedResultsView extends View
             'État' => fn(array $r) => new StatusPillView($r['status']),
             'Réponse' => fn(array $r) => $r['handler_note'] ?? '—',
         ];
-        $total = $this->found['total'];
-        return $this->fill('<p class="text-body-secondary small">{{count}}</p>{{table}}{{pages}}', [
-            'count' => $total . ($total > 1 ? ' demandes' : ' demande'),
-            'table' => new DataTableView($columns, $this->found['rows'], 'Demandes d\'aide', 'Aucune demande d\'aide ne correspond.'),
-            'pages' => new PaginationView(
-                $this->found['page'], $this->found['pages'],
-                fn(int $page) => Url::to('analysis', 'help', $this->filters->toQuery() + ['page' => $page]),
-            ),
-        ]);
+        return (new PagedTableView(
+            $columns, $this->found, ['demande', 'demandes'], 'Demandes d\'aide', 'Aucune demande d\'aide ne correspond.',
+            fn(int $page) => Url::to('analysis', 'help', $this->filters->toQuery() + ['page' => $page]),
+        ))->render();
     }
 }

@@ -4,7 +4,7 @@
 var ChartCards = (function ($) {
     // One colour per thing counted, checked for colour-blind readers (same values in style.css, .tone-*).
     var COLORS = {
-        VIOLET: '#6a4ce2', AMBER: '#e89f12', GREEN: '#10a37f', RED: '#c93a3a', BLUE: '#3b82d6', GREY: '#b3bdc9', SLATE: '#76839a',
+        VIOLET: '#6a4ce2', LILAC: '#b9a8f2', AMBER: '#e89f12', GREEN: '#10a37f', RED: '#c93a3a', BLUE: '#3b82d6', GREY: '#b3bdc9', SLATE: '#76839a',
         BRAND: '#0b5d3b', INK: '#1b2430', MUTED: '#4f5b6b'
     };
     var INK = COLORS.INK, MUTED = COLORS.MUTED;

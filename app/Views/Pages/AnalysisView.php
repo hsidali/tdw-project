@@ -7,6 +7,7 @@ use App\Core\Url;
 use App\Core\View;
 use App\Models\AnalysisFilters;
 use App\Views\Components\Ui\PageHeaderView;
+use App\Views\Components\Ui\TabLinkView;
 
 /**
  * The frame of the three pages of the analysis: title, tabs, filters, then
@@ -36,7 +37,7 @@ final class AnalysisView extends View
         $tabs = [];
         foreach (self::TABS as $action => [$label]) {
             if ($action !== 'help' || $this->withHelp) {
-                $tabs[] = new HelpFilterLinkView(Url::to('analysis', $action, $this->filters->toQuery()), $label, $action === $this->action);
+                $tabs[] = new TabLinkView(Url::to('analysis', $action, $this->filters->toQuery()), $label, $action === $this->action);
             }
         }
         return $this->fill(<<<'HTML'
