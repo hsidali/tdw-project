@@ -215,6 +215,8 @@ body { background: linear-gradient(180deg, #e9f2ed 0, var(--tdw-page) 22rem) no-
 .site-header .nav-link { border-radius: 2rem; padding-left: .85rem !important; padding-right: .85rem !important; }
 .site-header .nav-link:hover { background: rgba(255, 255, 255, .1); }
 .site-header .nav-link.active { background: rgba(255, 255, 255, .18); text-decoration: none; }
+/* A manager's menu is long: it goes on a second row instead of off the screen. */
+@media (min-width: 1200px) { .site-header .navbar-nav { flex-wrap: wrap; } .site-header .navbar-brand { max-width: 14rem; flex: none; } .site-header .nav-link { padding-left: .65rem !important; padding-right: .65rem !important; } }
 
 /* Form cards. */
 .form-card { border-radius: .85rem; overflow: hidden; }
@@ -289,3 +291,23 @@ abbr.chip[title] { display: inline-block; padding: .4rem .8rem; background: #fff
 
 /* Page links in the platform colour. */
 .pagination { --bs-pagination-color: var(--tdw-brand); --bs-pagination-hover-color: var(--tdw-brand-dark); --bs-pagination-focus-color: var(--tdw-brand-dark); --bs-pagination-active-bg: var(--tdw-brand); --bs-pagination-active-border-color: var(--tdw-brand); }
+
+/* ---- Dashboard ------------------------------------------------------------ */
+
+.stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+@media (min-width: 1200px) { .stat-cards { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 575.98px) { .stat-cards { grid-template-columns: repeat(2, 1fr); gap: .6rem; } }
+.stat-card, .chart-card { background: #fff; border: 1px solid var(--tdw-line); border-radius: .85rem; padding: 1.1rem 1.25rem; }
+.stat-card { display: flex; flex-direction: column; }
+.stat-card .stat-label { font-weight: 600; color: var(--tdw-ink); }
+.stat-card .stat-value { font-variant-numeric: normal; margin: .2rem 0; }
+.stat-hint { font-size: .8rem; color: var(--tdw-muted); }
+
+.chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.chart-card-wide { grid-column: 1 / -1; }
+@media (max-width: 991.98px) { .chart-grid { grid-template-columns: minmax(0, 1fr); } }
+.chart-box { position: relative; height: 300px; }
+.chart-empty { color: var(--tdw-muted); text-align: center; padding: 2rem 0; margin: 0; }
+.chart-numbers { margin-top: .75rem; font-size: .9rem; }
+.chart-numbers summary { color: var(--tdw-brand); font-weight: 600; cursor: pointer; }
+.chart-numbers td { font-variant-numeric: tabular-nums; }

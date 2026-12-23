@@ -44,6 +44,15 @@ abstract class Controller
         return $this->app->policy()->allows($this->request->account(), $ability, $record);
     }
 
+    /**
+     * The institution this account's lists and statistics are limited to, from
+     * the account and never from the request; null for the whole country.
+     */
+    protected function ownInstitutionOnly(): ?int
+    {
+        return $this->can('national.read') ? null : (int) $this->request->account()['institution_id'];
+    }
+
     /** The audit-log recorder for this request. Every write records itself through it. */
     protected function auditLog(): AuditLog
     {

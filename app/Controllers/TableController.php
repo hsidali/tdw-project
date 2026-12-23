@@ -24,7 +24,7 @@ final class TableController extends Controller
     public function index(): Response
     {
         $filters = $this->filters();
-        $institutionId = $this->scope();
+        $institutionId = $this->ownInstitutionOnly();
         $db = $this->app->db();
         $choices = [
             'type' => ['Type', (new ProjectType($db))->options()],
@@ -47,19 +47,13 @@ final class TableController extends Controller
     /** The results alone, asked by Ajax when a filter or a page changes. */
     public function results(): Response
     {
-        return $this->fragment($this->table($this->scope(), $this->filters()));
-    }
-
-    /** The institution the table is limited to, from the account and never from the request; null for the whole country. */
-    private function scope(): ?int
-    {
-        return $this->can('table.national') ? null : (int) $this->request->account()['institution_id'];
+        return $this->fragment($this->table($this->ownInstitutionOnly(), $this->filters()));
     }
 
     private function filters(): ProjectFilters
     {
         $filters = ProjectFilters::fromQuery($this->request->query);
-        return $this->scope() === null ? $filters : $filters->withoutPlaces();
+        return $this->ownInstitutionOnly() === null ? $filters : $filters->withoutPlaces();
     }
 
     private function table(?int $institutionId, ProjectFilters $filters): ProjectTableResultsView

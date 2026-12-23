@@ -27,6 +27,7 @@ final class MenuView extends View
         ['À relancer', 'manager', 'followup', 'institution.manage'],
         ['Demandes d\'aide', 'help', 'index', 'institution.manage'],
         ['Tableau des projets', 'table', 'index', 'table.view'],
+        ['Tableau de bord', 'dashboard', 'index', 'dashboard.view'],
         ['Créer un appel', 'call', 'new', 'call.create'],
         ['Mon établissement', 'manager', 'settings', 'institution.manage'],
         ['Administration', 'admin', 'index', 'admin.panel'],

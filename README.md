@@ -1,6 +1,6 @@
 # TDW: national platform for tracking university projects
 
-PHP MVC application (classes for models, views and controllers), MySQL, no external library and no `.htaccess`.
+PHP MVC application (classes for models, views and controllers), MySQL and no `.htaccess`. The only libraries are the local copies of Bootstrap, jQuery and Chart.js in `assets/vendor/`, and PHPMailer when installed (see below).
 
 ## Installation (XAMPP)
 
@@ -46,6 +46,24 @@ The email link starts with `base_url` and the mail goes through `app/Core/SmtpMa
 
 `index.php?controller=table&action=index`: every project for the ministry and admin roles, the institution's own for a manager. Open calls come first, then the current year; calls closed in earlier years (and, without a call, projects with nothing declared this year) and archived projects appear only when their box is ticked.
 
+## Dashboard
+
+`index.php?controller=dashboard&action=index`: the figures of the whole country or of one institution (a manager only gets their own), for one year or all of them. The page holds empty charts; `assets/js/dashboard.js` fills them with Chart.js 4.5.1 (local copy in `assets/vendor/chartjs/`) from three JSON routes taking `institution` and `year`:
+
+| Route | Gives |
+|---|---|
+| `dashboard/figures` | the cards, the two rates, the projects by state, the funnel |
+| `dashboard/breakdowns` | by program, institution, region and year |
+| `dashboard/partners` | different partners by region and by country |
+
+`app/Models/Dashboard.php` counts everything from one list of dated events:
+
+- Each event counts in its own year: intentions and never-submitted projects by creation date, submitted and pending projects by submission date, decisions by decision date.
+- Conversion rate: among the intentions created in the period, those whose project has been submitted, even in a later year. A rate with nothing to divide by is `null`, shown as a dash.
+- A partnership has no date, so it counts in the year its project was created.
+- The yearly charts always show every year.
+- Archived projects count. A logically deleted program, institution, region, partner or country has no row, but the projects behind it stay in the totals.
+
 ## Front-end style guide
 
 Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/css/style.css` holds only the platform's colours (the green brand in `:root`) and small adjustments. Build every page from these pieces instead of writing new CSS:
@@ -62,6 +80,7 @@ Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/
 | An account status | `new StatusPillView('active')`: a coloured pill that always writes the status in words |
 | A list given as data (columns and rows) | `new DataTableView(['Nom' => fn(array $r) => $r['name']], $rows, $caption, $emptyMessage)`; page links with `new PaginationView($page, $pages, $url)` |
 | A plain link, a checkbox | `new LinkView($href, $label)`, `new CheckboxFieldView('archived', 'Inclure…', $checked)` |
+| A dashboard figure, a chart | `new StatCardView('submitted', 'Projets soumis', $hint)`, `new ChartCardView('chart-x', 'Titre', $note)`; the script fills them, with the numbers in a table under each chart |
 | Nothing to list | `new EmptyStateView('Aucun …')` |
 | A new menu entry | one line in `MenuView::ENTRIES`: label, controller, action, ability |
 
