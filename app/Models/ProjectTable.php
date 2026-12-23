@@ -108,7 +108,7 @@ final class ProjectTable extends Model
                 $add("$column = ?", $value);
             }
         }
-        // A decision is the status of a decided project, so both filters look at the status.
+        // A decision is the state of a decided project, so both filters look at the same column.
         foreach ([$filters->state, $filters->decision] as $status) {
             if ($status !== null) {
                 $add('pr.`status` = ?', $status);

@@ -8,6 +8,7 @@ use App\Core\View;
 use App\Models\ProjectFilters;
 use App\Views\Components\Table\DataTableView;
 use App\Views\Components\Table\PaginationView;
+use App\Views\Components\Ui\ElementView;
 use App\Views\Components\Ui\LinkView;
 use App\Views\Components\Ui\ScopeTagView;
 use App\Views\Components\Ui\StatusPillView;
@@ -23,7 +24,7 @@ final class ProjectTableResultsView extends View
 
     public function render(): string
     {
-        $date = fn(?string $day): string => $day === null ? '—' : (new DateTimeImmutable($day))->format('d/m/Y');
+        $date = fn(?string $day): string|View => $day === null ? '—' : new ElementView('span', (new DateTimeImmutable($day))->format('d/m/Y'), 'text-nowrap');
         $columns = [
             'Projet' => fn(array $r) => new LinkView(Url::to('project', 'show', ['id' => $r['id']]), $r['title']),
             'Porteur' => fn(array $r) => $r['holder_name'],

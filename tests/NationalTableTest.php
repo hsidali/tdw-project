@@ -63,6 +63,17 @@ final class NationalTableTest extends TestCase
         $this->assertSee("index.php?controller=project&amp;action=show&amp;id=$id", $this->get(self::RESULTS));
     }
 
+    public function test_dates_are_written_day_month_year_and_do_not_wrap(): void
+    {
+        $this->insertProject('Décidé', ['status' => 'accepted', 'submitted_at' => '2026-02-05', 'decision_date' => '2026-09-01']);
+        $this->actingAs(4, 'ministry', 'ministry');
+
+        $results = $this->get(self::RESULTS);
+
+        $this->assertSee('<span class="text-nowrap">05/02/2026</span>', $results);
+        $this->assertSee('<span class="text-nowrap">01/09/2026</span>', $results);
+    }
+
     // ---------------------------------------------------------------
     // Search and filters
     // ---------------------------------------------------------------

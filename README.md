@@ -44,7 +44,7 @@ The email link starts with `base_url` and the mail goes through `app/Core/SmtpMa
 
 ## Table of projects
 
-`index.php?controller=table&action=index`: every project for the ministry and admin roles, the institution's own for a manager. Open calls come first, then the current year; calls closed in earlier years (and, without a call, projects with nothing declared this year) and archived projects appear only when their box is ticked. For another list, reuse `DataTableView` (columns as header => cell, rows as data) and `PaginationView`.
+`index.php?controller=table&action=index`: every project for the ministry and admin roles, the institution's own for a manager. Open calls come first, then the current year; calls closed in earlier years (and, without a call, projects with nothing declared this year) and archived projects appear only when their box is ticked.
 
 ## Front-end style guide
 
@@ -60,6 +60,8 @@ Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/
 | Data table | `new TableView($headers, $rowViews, $caption, $emptyMessage)`; each row view renders a `<tr>` of plain `<td>`; dates `d/m/Y` in a `text-nowrap` cell |
 | A grid of cards (calls on the home page and on "Appels ouverts") | `new CardGridView($cardViews)`; a call card is `new CallCardView($call, $today)` |
 | An account status | `new StatusPillView('active')`: a coloured pill that always writes the status in words |
+| A list given as data (columns and rows) | `new DataTableView(['Nom' => fn(array $r) => $r['name']], $rows, $caption, $emptyMessage)`; page links with `new PaginationView($page, $pages, $url)` |
+| A plain link, a checkbox | `new LinkView($href, $label)`, `new CheckboxFieldView('archived', 'Inclure…', $checked)` |
 | Nothing to list | `new EmptyStateView('Aucun …')` |
 | A new menu entry | one line in `MenuView::ENTRIES`: label, controller, action, ability |
 
