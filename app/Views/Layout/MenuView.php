@@ -6,77 +6,76 @@ namespace App\Views\Layout;
 use App\Core\AccessPolicy;
 use App\Core\Url;
 use App\Core\View;
-use App\Models\Account;
-use App\Views\Components\Form\CsrfFieldView;
 
 /**
- * The menu of the layout. Each entry names the ability its page needs, and
- * the entry is shown only when the access policy grants it to the
- * logged-in account, so the menu follows the role without comparing roles.
- * Later tickets add their pages here, with their ability.
+ * The pages an account can go to. Each entry names the ability its page
+ * needs, and is shown only when the access policy grants it, so the menu
+ * follows the role without comparing roles. A logged-in account gets them in
+ * titled groups (the sidebar), without the groups it has no page in; a
+ * visitor gets the bare entries (the top bar).
  */
 final class MenuView extends View
 {
-    /** label, controller, action, ability */
+    /** group => entries: label, controller, action, ability */
     private const ENTRIES = [
-        ['Accueil', 'home', 'index', 'public'],
-        ['Appels ouverts', 'call', 'open', 'public'],
-        ['Mes intentions', 'intention', 'index', 'intention.declare'],
-        ['Mes projets', 'project', 'index', 'project.declare'],
-        ['Comptes à valider', 'manager', 'accounts', 'institution.manage'],
-        ['À relancer', 'manager', 'followup', 'institution.manage'],
-        ['Demandes d\'aide', 'help', 'index', 'institution.manage'],
-        ['Tableau des projets', 'table', 'index', 'table.view'],
-        ['Tableau de bord', 'dashboard', 'index', 'dashboard.view'],
-        ['Analyse des échecs', 'analysis', 'index', 'analysis.view'],
-        ['Créer un appel', 'call', 'new', 'call.create'],
-        ['Mon établissement', 'manager', 'settings', 'institution.manage'],
-        ['Administration', 'admin', 'index', 'admin.panel'],
-        ['Mon profil', 'profile', 'edit', 'logged_in'],
+        'Général' => [
+            ['Accueil', 'home', 'index', 'public'],
+            ['Appels ouverts', 'call', 'open', 'public'],
+        ],
+        'Mes dossiers' => [
+            ['Mes intentions', 'intention', 'index', 'intention.declare'],
+            ['Mes projets', 'project', 'index', 'project.declare'],
+        ],
+        'Suivi' => [
+            ['Tableau des projets', 'table', 'index', 'table.view'],
+            ['À relancer', 'manager', 'followup', 'institution.manage'],
+            ['Demandes d\'aide', 'help', 'index', 'institution.manage'],
+        ],
+        'Analyse' => [
+            ['Tableau de bord', 'dashboard', 'index', 'dashboard.view'],
+            ['Analyse des échecs', 'analysis', 'index', 'analysis.view'],
+        ],
+        'Gestion' => [
+            ['Comptes à valider', 'manager', 'accounts', 'institution.manage'],
+            ['Créer un appel', 'call', 'new', 'call.create'],
+            ['Mon établissement', 'manager', 'settings', 'institution.manage'],
+            ['Administration', 'admin', 'index', 'admin.panel'],
+        ],
     ];
 
     /** @param string $currentRoute "controller/action" of the page being shown */
-    public function __construct(
-        private ?array $account,
-        private string $currentRoute,
-        private AccessPolicy $policy,
-        private string $csrfToken,
-    ) {
+    public function __construct(private ?array $account, private string $currentRoute, private AccessPolicy $policy)
+    {
     }
 
     public function render(): string
     {
-        $links = [];
-        foreach (self::ENTRIES as [$label, $controller, $action, $ability]) {
-            if ($this->policy->allows($this->account, $ability)) {
-                $links[] = new NavLinkView(Url::to($controller, $action), $label, "$controller/$action" === $this->currentRoute);
+        $groups = [];
+        foreach (self::ENTRIES as $title => $entries) {
+            $links = [];
+            foreach ($entries as [$label, $controller, $action, $ability]) {
+                if ($this->policy->allows($this->account, $ability)) {
+                    $links[] = new NavLinkView(Url::to($controller, $action), $label, $this->current($controller, $action));
+                }
+            }
+            if ($links !== []) {
+                $groups[] = $this->account === null ? $links : new MenuGroupView('menu-' . (count($groups) + 1), $title, $links);
             }
         }
+        return $this->fill('{{groups}}', ['groups' => $groups]);
+    }
 
-        if ($this->account === null) {
-            return $this->fill(<<<'HTML'
-<ul class="navbar-nav me-auto">{{links}}</ul>
-<div class="d-flex flex-wrap gap-2 my-2 my-xl-0">
-    <a class="btn btn-outline-light btn-sm" href="{{signup}}">Inscription</a>
-    <a class="btn btn-light btn-sm" href="{{login}}">Connexion</a>
-</div>
-HTML, ['links' => $links, 'login' => Url::to('auth', 'login'), 'signup' => Url::to('auth', 'signup')]);
+    /**
+     * How an entry is marked (see NavLinkView). A page without an entry of
+     * its own, such as one project, belongs to its controller's section.
+     */
+    private function current(string $controller, string $action): ?string
+    {
+        if ("$controller/$action" === $this->currentRoute) {
+            return 'page';
         }
-        return $this->fill(<<<'HTML'
-<ul class="navbar-nav me-auto">{{links}}</ul>
-<div class="d-flex flex-wrap align-items-center gap-3 my-2 my-xl-0">
-    <span class="navbar-text who">{{username}} · {{role}}</span>
-    <form method="post" action="{{logout}}" class="m-0">
-        {{csrf}}
-        <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
-    </form>
-</div>
-HTML, [
-            'links'    => $links,
-            'username' => $this->account['username'],
-            'role'     => Account::roleLabel($this->account['role']),
-            'logout'   => Url::to('auth', 'logout'),
-            'csrf'     => new CsrfFieldView($this->csrfToken),
-        ]);
+        $routes = array_map(fn(array $entry) => "$entry[1]/$entry[2]", array_merge(...array_values(self::ENTRIES)));
+        return $action === 'index' && !in_array($this->currentRoute, $routes, true)
+            && str_starts_with($this->currentRoute, "$controller/") ? 'true' : null;
     }
 }

@@ -40,4 +40,31 @@ final class MenuTest extends TestCase
             $this->assertDontSee('href="index.php?controller=auth&amp;action=login"', $response);
         }
     }
+
+    public function test_the_sidebar_groups_the_entries_and_leaves_out_the_groups_a_role_has_no_page_in(): void
+    {
+        $groups = [
+            [2, 'user', 'holder', 1, ['Général', 'Mes dossiers']],
+            [3, 'manager', 'manager', 1, ['Général', 'Suivi', 'Analyse', 'Gestion']],
+            [4, 'ministry', 'ministry', null, ['Général', 'Suivi', 'Analyse']],
+            [1, 'admin', 'admin', null, ['Général', 'Suivi', 'Analyse', 'Gestion']],
+        ];
+        foreach ($groups as [$id, $username, $role, $institution, $expected]) {
+            $this->actingAs($id, $username, $role, $institution);
+            preg_match_all('#<p class="sidebar-title"[^>]*>([^<]+)</p>#', $this->get()->body, $found);
+            $this->assertSame($expected, $found[1], "$role :");
+        }
+    }
+
+    public function test_a_page_inside_a_section_marks_the_entry_of_its_section(): void
+    {
+        $this->actingAs(4, 'ministry', 'ministry');
+        $entry = 'href="index.php?controller=analysis&amp;action=index" aria-current=';
+        $this->assertSee($entry . '"page"', $this->get(['controller' => 'analysis', 'action' => 'index']));
+        $this->assertSee($entry . '"true"', $this->get(['controller' => 'analysis', 'action' => 'help']));
+
+        // A page with its own entry marks that one only.
+        $this->actingAs(3, 'manager', 'manager', 1);
+        $this->assertSame(1, substr_count($this->get(['controller' => 'manager', 'action' => 'followup'])->body, 'aria-current='));
+    }
 }
