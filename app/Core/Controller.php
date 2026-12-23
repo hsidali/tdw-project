@@ -21,6 +21,12 @@ abstract class Controller
         return $this->app->page($this->request, $title, $content, $status);
     }
 
+    /** A piece of a page, without the layout: what an Ajax request puts into the page. */
+    protected function fragment(View $view): Response
+    {
+        return Response::html($view->render());
+    }
+
     protected function redirect(string $url): Response
     {
         return Response::redirect($url);

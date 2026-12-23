@@ -53,6 +53,7 @@ final class Layout extends View
     <script src="assets/js/decision-form.js" defer></script>
     <script src="assets/js/cause-other.js" defer></script>
     <script src="assets/js/partner-search.js" defer></script>
+    <script src="assets/js/table-filters.js" defer></script>
 </head>
 <body class="d-flex flex-column min-vh-100">
     <a class="visually-hidden-focusable skip-link" href="#content">Aller au contenu</a>

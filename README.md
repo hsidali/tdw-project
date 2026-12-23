@@ -42,6 +42,10 @@ The email link starts with `base_url` and the mail goes through `app/Core/SmtpMa
 - `app/Core/AccessPolicy.php` is the only place that decides who may do what: `allows($account, $ability, $record)`. Each route in `app/routes.php` names the ability it needs, the menu shows an entry only if its ability is granted, and controllers call `$this->can($ability, $record)` for record-level checks. No other code compares roles.
 - `app/Models/AuditLog.php` is the only writer of the `audit_log` table. Every write and security event goes through `record($action, $entityType, $entityId, $old, $new)`; the acting account, its role, the IP address and the time are added by the recorder. Controllers get it with `$this->auditLog()` and pass it to the model that writes; security events that change no record (login, failed login, logout) are recorded by the controller directly.
 
+## Table of projects
+
+`index.php?controller=table&action=index`: every project for the ministry and admin roles, the institution's own for a manager. Open calls come first, then the current year; calls closed in earlier years (and, without a call, projects with nothing declared this year) and archived projects appear only when their box is ticked. For another list, reuse `DataTableView` (columns as header => cell, rows as data) and `PaginationView`.
+
 ## Front-end style guide
 
 Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/css/style.css` holds only the platform's colours (the green brand in `:root`) and small adjustments. Build every page from these pieces instead of writing new CSS:

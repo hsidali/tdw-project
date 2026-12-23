@@ -12,7 +12,7 @@ use App\Core\View;
  */
 final class ElementView extends View
 {
-    private const TAGS = ['h2', 'p', 'ul', 'li', 'dt', 'dd'];
+    private const TAGS = ['div', 'h2', 'p', 'ul', 'li', 'dt', 'dd'];
 
     /** @param string|View|array<int, string|View> $content */
     public function __construct(private string $tag, private string|View|array $content, private string $class = '')
