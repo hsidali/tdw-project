@@ -50,13 +50,14 @@ final class DashboardView extends View
     </form>
 </div>
 <noscript><p class="alert alert-info">Le tableau de bord a besoin de JavaScript pour dessiner ses graphiques.</p></noscript>
-<p class="alert alert-danger" id="dashboard-error" role="alert" hidden>Les statistiques n'ont pas pu être chargées. Réessayez dans un instant.</p>
+<p class="alert alert-danger" id="chart-error" role="alert" hidden>Les statistiques n'ont pas pu être chargées. Réessayez dans un instant.</p>
 <div id="dashboard" aria-live="polite">
     <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-3">{{counts}}</div>
     <div class="row g-3 mb-3">{{rates}}</div>
 </div>
 <div class="row g-3">{{charts}}</div>
 <script src="assets/vendor/chartjs/chart.umd.min.js" defer></script>
+<script src="assets/js/charts.js" defer></script>
 <script src="assets/js/dashboard.js" defer></script>
 HTML, [
             'header' => new PageHeaderView(

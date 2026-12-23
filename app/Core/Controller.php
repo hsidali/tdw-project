@@ -53,6 +53,13 @@ abstract class Controller
         return $this->can('national.read') ? null : (int) $this->request->account()['institution_id'];
     }
 
+    /** The page of a list asked with ?page=, 1 when it is missing or meaningless. */
+    protected function pageNumber(): int
+    {
+        $page = $this->request->query('page', '');
+        return ctype_digit($page) ? (int) $page : 1;
+    }
+
     /** The audit-log recorder for this request. Every write records itself through it. */
     protected function auditLog(): AuditLog
     {

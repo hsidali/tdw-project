@@ -58,9 +58,8 @@ final class TableController extends Controller
 
     private function table(?int $institutionId, ProjectFilters $filters): ProjectTableResultsView
     {
-        $page = $this->request->query('page', '');
         return new ProjectTableResultsView(
-            (new ProjectTable($this->app->db()))->search($institutionId, $filters, $this->app->clock()->now(), ctype_digit($page) ? (int) $page : 1),
+            (new ProjectTable($this->app->db()))->search($institutionId, $filters, $this->app->clock()->now(), $this->pageNumber()),
             $filters,
             $institutionId === null,
         );

@@ -64,6 +64,25 @@ The email link starts with `base_url` and the mail goes through `app/Core/SmtpMa
 - The yearly charts always show every year.
 - Archived projects count. A logically deleted program, institution, region, partner or country has no row, but the projects behind it stay in the totals.
 
+## Failure and help-need analysis
+
+`index.php?controller=analysis&action=index`: why intentions are abandoned, projects never submitted and projects refused, for the whole country or, for a manager, their institution. Three tabs share the filters `program`, `region`, `institution`, `from` and `to`; the charts add `causes=primary` (the main cause of each case only).
+
+| Route | Gives |
+|---|---|
+| `analysis/causes` | the number of cases, and the ranked causes of each context |
+| `analysis/comparisons` | the causes by program and by institution, in each context and in all of them |
+| `analysis/needs` | help requests by need and status |
+| `analysis/help` (+ `help_results`) | the help requests one by one, read-only: ability `help.read`, ministry and admin roles. A manager has their own list, `help/index`, with the actions |
+| `analysis/feedback` (+ `feedback_results`) | the evaluators' comments and recommendations, with their project |
+
+- A case counts on the day of the abandonment, of the archiving (never-submitted projects, and intentions archived without a reason) or of the decision. A help request counts on the day it was made, feedback on the day it was received.
+- "Archived without reason" is an intention archived while still open. One abandoned, then archived, stays an abandoned one.
+- A help request has the program of the intention or project it is about.
+- A logically deleted cause, program or institution has no row; its cases stay in the number of cases.
+
+The models are `FailureAnalysis`, `HelpNeedAnalysis` and `FeedbackAnalysis`; their scope and filters are applied in one place, `AnalysisModel::conditions()`. `assets/js/charts.js` holds what this page and the dashboard share.
+
 ## Front-end style guide
 
 Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/css/style.css` holds only the platform's colours (the green brand in `:root`) and small adjustments. Build every page from these pieces instead of writing new CSS:
@@ -80,7 +99,7 @@ Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/
 | An account status | `new StatusPillView('active')`: a coloured pill that always writes the status in words |
 | A list given as data (columns and rows) | `new DataTableView(['Nom' => fn(array $r) => $r['name']], $rows, $caption, $emptyMessage)`; page links with `new PaginationView($page, $pages, $url)` |
 | A plain link, a checkbox | `new LinkView($href, $label)`, `new CheckboxFieldView('archived', 'Inclure…', $checked)` |
-| A dashboard figure, a chart | `new StatCardView('submitted', 'Soumis', $hint, $tone)`, `new RateCardView(…)`, `new ChartCardView('chart-x', 'Titre', $note, 'col-lg-6', [new SwitchView('group', 'Répartir par', $choices)])`; the script fills them. Every chart has a "Tableau" button showing its numbers. One colour per thing counted: the `.tone-*` classes and the top of `dashboard.js` hold the same values |
+| A dashboard figure, a chart | `new StatCardView('submitted', 'Soumis', $hint, $tone)`, `new RateCardView(…)`, `new ChartCardView('chart-x', 'Titre', $note, 'col-lg-6', [new SwitchView('group', 'Répartir par', $choices)])`; the script fills them. Every chart has a "Tableau" button showing its numbers. One colour per thing counted: the `.tone-*` classes and `COLORS` in `charts.js` hold the same values |
 | Nothing to list | `new EmptyStateView('Aucun …')` |
 | A new menu entry | one line in `MenuView::ENTRIES`: label, controller, action, ability |
 

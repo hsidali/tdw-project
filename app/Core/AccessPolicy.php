@@ -62,9 +62,11 @@ final class AccessPolicy
             // A manager moves forward the help requests of their own institution.
             'help.handle'          => $role === 'manager' && ($account['institution_id'] ?? null) !== null
                 && $record !== null && (int) $record['institution_id'] === (int) $account['institution_id'],
-            // The table of projects and the dashboard: the ministry and admin roles nationwide, a manager for their institution only.
+            // The ministry and admin roles read the help requests of the whole country; only managers act on them.
+            'help.read'            => in_array($role, ['ministry', 'admin', 'superadmin'], true),
+            // The table of projects, the dashboard and the analysis: the ministry and admin roles nationwide, a manager for their institution only.
             'national.read'        => in_array($role, ['ministry', 'admin', 'superadmin'], true),
-            'table.view', 'dashboard.view' => in_array($role, ['ministry', 'admin', 'superadmin'], true)
+            'table.view', 'dashboard.view', 'analysis.view' => in_array($role, ['ministry', 'admin', 'superadmin'], true)
                 || ($role === 'manager' && ($account['institution_id'] ?? null) !== null),
             'admin.panel'          => in_array($role, ['admin', 'superadmin'], true),
             'audit.read'           => $role === 'superadmin',

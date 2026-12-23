@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use DateTimeImmutable;
+use App\Core\QueryString;
 
 /**
  * What the reader of the table asked for. Built from the query string:
@@ -41,21 +41,13 @@ final class ProjectFilters
     /** @param array<string, mixed> $query the request's query string */
     public static function fromQuery(array $query): self
     {
-        $text = fn(string $key): string => is_string($query[$key] ?? null) ? trim($query[$key]) : '';
-        $id = fn(string $key): ?int => ctype_digit($text($key)) ? (int) $text($key) : null;
-        $choice = fn(string $key, array $allowed): ?string => isset($allowed[$text($key)]) ? $text($key) : null;
-        $day = function (string $key) use ($text): ?string {
-            $value = $text($key);
-            $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-            return $date !== false && $date->format('Y-m-d') === $value ? $value : null;
-        };
-
+        $asked = new QueryString($query);
         return new self(
-            mb_substr($text('q'), 0, 100),
-            $id('type'), $id('program'), $id('region'), $id('institution'),
-            $choice('scope', self::SCOPES), $choice('state', self::STATES), $choice('decision', self::DECISIONS),
-            $choice('date', self::DATES) ?? 'created', $day('from'), $day('to'),
-            $text('previous') === '1', $text('archived') === '1',
+            mb_substr($asked->text('q'), 0, 100),
+            $asked->id('type'), $asked->id('program'), $asked->id('region'), $asked->id('institution'),
+            $asked->choice('scope', self::SCOPES), $asked->choice('state', self::STATES), $asked->choice('decision', self::DECISIONS),
+            $asked->choice('date', self::DATES) ?? 'created', $asked->day('from'), $asked->day('to'),
+            $asked->text('previous') === '1', $asked->text('archived') === '1',
         );
     }
 
