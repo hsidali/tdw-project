@@ -102,9 +102,9 @@ Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/
 | A plain link, a checkbox | `new LinkView($href, $label)`, `new CheckboxFieldView('archived', 'Inclure…', $checked)` |
 | A dashboard figure, a chart | `new StatCardView('submitted', 'Soumis', $hint, $tone)`, `new RateCardView(…)`, `new ChartCardView('chart-x', 'Titre', $note, 'col-lg-6', [new SwitchView('group', 'Répartir par', $choices)])`; the script fills them. Every chart has a "Tableau" button showing its numbers. One colour per thing counted: the `.tone-*` classes and `COLORS` in `charts.js` hold the same values |
 | Nothing to list | `new EmptyStateView('Aucun …')` |
-| A new menu entry | one line in `MenuView::ENTRIES`: label, controller, action, ability |
+| A new menu entry | one line in a group of `MenuView::ENTRIES`: label, controller, action, ability. Logged-in accounts see the groups in the sidebar, visitors see the public entries in the top bar |
 
-Every value still goes through `fill()`, so it is escaped; an HTML attribute list is built with `AttributeView`. Pages are checked by hand at 375 px (phone) and 1280 px wide: the menu collapses behind a button below 1200 px, and wide tables scroll sideways inside their frame.
+Every value still goes through `fill()`, so it is escaped; an HTML attribute list is built with `AttributeView`. Pages are checked by hand at 375 px (phone) and 1280 px wide: below 1200 px the sidebar (or the visitor's menu) is behind a button, and wide tables scroll sideways inside their frame.
 
 ## Tests
 

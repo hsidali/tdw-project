@@ -42,6 +42,18 @@ final class LayoutTest extends TestCase
         $this->assertSee('id="main-menu"', $response);
     }
 
+    public function test_a_logged_in_account_gets_a_sidebar_that_slides_in_on_a_narrow_screen(): void
+    {
+        $this->assertDontSee('id="sidebar"', $this->get());
+
+        $this->actingAs(4, 'ministry', 'ministry');
+        $response = $this->get();
+        $this->assertSee('data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Afficher le menu"', $response);
+        $this->assertSee('id="sidebar"', $response);
+        $this->assertDontSee('id="main-menu"', $response);
+        $this->assertSee('action="index.php?controller=auth&amp;action=logout"', $response);
+    }
+
     public function test_the_current_page_is_marked_in_the_menu(): void
     {
         $response = $this->get(['controller' => 'call', 'action' => 'open']);

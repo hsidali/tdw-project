@@ -8,9 +8,9 @@ use App\Core\View;
 use App\Views\Components\Ui\AlertView;
 
 /**
- * The shared page frame: a header with the site name and the role-based
- * menu (collapsed behind a button on narrow screens), the page content
- * with the flash message above it, and the footer.
+ * The shared page: the <head>, then the frame around the content (menu,
+ * flash message, footer). Visitors get PublicFrameView, logged-in accounts
+ * AccountFrameView.
  *
  * Bootstrap is a local copy (assets/vendor/bootstrap); style.css holds the
  * platform's own colours and adjustments on top of it.
@@ -57,35 +57,43 @@ final class Layout extends View
 </head>
 <body class="d-flex flex-column min-vh-100">
     <a class="visually-hidden-focusable skip-link" href="#content">Aller au contenu</a>
-    <header class="site-header">
-        <nav class="navbar navbar-expand-xl" data-bs-theme="dark" aria-label="Menu principal">
-            <div class="container">
-                <a class="navbar-brand d-flex align-items-center gap-2" href="index.php">{{mark}}<span>{{siteName}}</span></a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Afficher le menu">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="main-menu">
-                    {{menu}}
-                </div>
-            </div>
-        </nav>
-    </header>
-    <main id="content" class="container flex-grow-1 py-4 py-lg-5">
-        {{flash}}
-        {{content}}
-    </main>
-    {{footer}}
+    {{frame}}
 </body>
 </html>
 HTML, [
             'csrfToken' => $this->csrfToken,
             'title'     => $this->title,
             'siteName'  => $this->siteName,
-            'menu'      => new MenuView($this->account, $this->currentRoute, $this->policy, $this->csrfToken),
-            'flash'     => $this->flash === null ? [] : new AlertView('success', $this->flash),
-            'content'   => $this->content,
-            'mark'      => new BrandMarkView(),
-            'footer'    => new FooterView($this->siteName, $this->year, $this->account !== null),
+            'frame'     => $this->account === null ? $this->publicFrame() : $this->accountFrame($this->account),
         ]);
+    }
+
+    /** A visitor has two pages to go to: a bar at the top is enough. */
+    private function publicFrame(): View
+    {
+        return new PublicFrameView($this->siteName, new MenuView(null, $this->currentRoute, $this->policy), $this->body(), $this->footer());
+    }
+
+    /** A logged-in account: its pages in a sidebar, its name and logout at the top. */
+    private function accountFrame(array $account): View
+    {
+        return new AccountFrameView(
+            $this->siteName,
+            new MenuView($account, $this->currentRoute, $this->policy),
+            new AccountMenuView($account, $this->currentRoute, $this->csrfToken),
+            $this->body(),
+            $this->footer(),
+        );
+    }
+
+    /** @return array<int, View> the message left by the previous page, then the page */
+    private function body(): array
+    {
+        return $this->flash === null ? [$this->content] : [new AlertView('success', $this->flash), $this->content];
+    }
+
+    private function footer(): View
+    {
+        return new FooterView($this->siteName, $this->year, $this->account !== null);
     }
 }
