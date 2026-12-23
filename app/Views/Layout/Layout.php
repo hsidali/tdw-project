@@ -74,7 +74,7 @@ HTML, [
         return new PublicFrameView($this->siteName, new MenuView(null, $this->currentRoute, $this->policy), $this->body(), $this->footer());
     }
 
-    /** A logged-in account: its pages in a sidebar, its name and logout at the top. */
+    /** A logged-in account: everything in a sidebar, with its name and logout at the bottom. */
     private function accountFrame(array $account): View
     {
         return new AccountFrameView(

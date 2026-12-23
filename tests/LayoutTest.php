@@ -51,7 +51,12 @@ final class LayoutTest extends TestCase
         $this->assertSee('data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Afficher le menu"', $response);
         $this->assertSee('id="sidebar"', $response);
         $this->assertDontSee('id="main-menu"', $response);
-        $this->assertSee('action="index.php?controller=auth&amp;action=logout"', $response);
+
+        // The site name, the pages and the account all sit in the sidebar, before the page itself.
+        $sidebar = strstr(strstr($response->body, 'id="sidebar"'), '<main', true);
+        foreach (['Plateforme nationale de suivi des projets', 'Tableau de bord', 'ministry · Ministère', 'controller=profile&amp;action=edit', 'action="index.php?controller=auth&amp;action=logout"'] as $text) {
+            $this->assertTrue(str_contains($sidebar, $text), "« $text » n'est pas dans la barre latérale.");
+        }
     }
 
     public function test_the_current_page_is_marked_in_the_menu(): void
