@@ -83,6 +83,24 @@ The email link starts with `base_url` and the mail goes through `app/Core/SmtpMa
 
 The models are `FailureAnalysis`, `HelpNeedAnalysis` and `FeedbackAnalysis`; their scope and filters are applied in one place, `AnalysisModel::conditions()`. `assets/js/charts.js` holds what this page and the dashboard share.
 
+## Partner analysis
+
+`index.php?controller=partner&action=index`: who the institutions collaborate with, for the whole country or, for a manager, their institution (ability `partner.view`). The filters `country`, `program`, `region`, `institution`, `from` and `to` apply to the cards, the charts and the ranking.
+
+| Route | Gives |
+|---|---|
+| `partner/figures` | the cards: different partners, and their collaborations |
+| `partner/places` | the collaborations by continent and by country |
+| `partner/results` | the ranking of the partners by number of shared projects (HTML, paginated) |
+| `partner/show&id=` | one partner: details, Algerian institutions involved, projects. The filters do not apply here |
+
+- A collaboration is one partner in one project: two French partners in a project are two collaborations with France. National (Algerian) partners count too.
+- Each count is split into all, submitted and accepted; each is part of the one before.
+- A collaboration has no date, so it counts on the day its project was created, as on the dashboard.
+- Archived projects count. A logically deleted partner does not count and has no page; a logically deleted country has no row, but its collaborations stay in the other counts.
+
+The model is `PartnerAnalysis`, on the same scope and filters as the failure analysis (`AnalysisModel::conditions()`).
+
 ## Front-end style guide
 
 Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/css/style.css` holds only the platform's colours (the green brand in `:root`) and small adjustments. Build every page from these pieces instead of writing new CSS:

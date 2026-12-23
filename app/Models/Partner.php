@@ -47,6 +47,18 @@ final class Partner extends Model
         return $stmt->fetch() ?: null;
     }
 
+    /** @return array<string, mixed>|null the same, with the name of its country and its continent */
+    public function details(int $id): ?array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT p.*, c.`name` AS `country`, c.`continent`
+             FROM `partner` p JOIN `country` c ON c.`id` = p.`country_id`
+             WHERE p.`id` = ? AND p.`deleted_at` IS NULL'
+        );
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
+    }
+
     /**
      * Up to 10 partners whose name matches what is typed, in a country when one is given.
      *

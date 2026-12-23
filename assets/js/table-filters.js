@@ -1,4 +1,4 @@
-// The table of projects: a filter, the search box or a page link asks the
+// A list with filters (projects, help requests, feedback, partners): a filter, the search box or a page link asks the
 // server (Ajax) for the results alone and puts them in place. The address bar
 // follows, so reloading or sharing the address shows the same table.
 $(function () {
