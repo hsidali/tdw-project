@@ -16,7 +16,7 @@ final class MenuGroupView extends View
     public function render(): string
     {
         return $this->fill(
-            '<p class="sidebar-title" id="{{id}}">{{title}}</p><ul class="nav flex-column" aria-labelledby="{{id}}">{{links}}</ul>',
+            '<div class="sidebar-group"><p class="sidebar-title" id="{{id}}">{{title}}</p><ul class="nav flex-column" aria-labelledby="{{id}}">{{links}}</ul></div>',
             ['id' => $this->id, 'title' => $this->title, 'links' => $this->links],
         );
     }

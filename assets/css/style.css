@@ -74,28 +74,31 @@ h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
 .topbar .navbar { min-height: 3.75rem; }
 .topbar .navbar-brand { font-size: 1rem; padding-block: 0; }
 
-.sidebar { --bs-offcanvas-width: 17rem; display: flex; flex-direction: column; background: var(--tdw-brand-dark); color: #fff; }
+.sidebar { --bs-offcanvas-width: 17rem; display: flex; flex-direction: column; background: #fff; }
 /* Bootstrap moves the focus to the whole panel when it opens: only its links and buttons need a ring. */
 .sidebar:focus-visible { outline: 0; }
-.sidebar a:focus-visible, .sidebar button:focus-visible { outline: 3px solid rgba(255, 255, 255, .75); outline-offset: -1px; box-shadow: none; }
-.sidebar-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; padding: 1.25rem 1.25rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, .15); }
+.sidebar-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; padding: 1.25rem; background: var(--tdw-brand); }
+.sidebar-head :focus-visible { outline-color: rgba(255, 255, 255, .8); }
 .sidebar-brand { display: flex; align-items: center; gap: .65rem; color: #fff; font-weight: 700; line-height: 1.25; text-decoration: none; }
 /* Only the pages scroll when they are taller than the screen: the name and the account stay in view. */
-.sidebar-pages { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: .25rem .75rem 1rem; }
-.sidebar-title { margin: 1rem .75rem .3rem; color: rgba(255, 255, 255, .72); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.sidebar .nav-link { padding: .45rem .75rem; border-radius: .55rem; color: rgba(255, 255, 255, .9); }
-.sidebar .nav-link:hover { background: rgba(255, 255, 255, .1); color: #fff; }
-.sidebar .nav-link.active { background: rgba(255, 255, 255, .18); color: #fff; font-weight: 700; }
-.sidebar-account { padding: .75rem; border-top: 1px solid rgba(255, 255, 255, .15); }
+.sidebar-pages { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: .75rem; }
+/* Each group is a panel of its own, under a green title. */
+.sidebar-group { padding: .6rem .4rem .4rem; background: #f1f5f3; border: 1px solid #e0e8e4; border-radius: .7rem; }
+.sidebar-group + .sidebar-group { margin-top: .6rem; }
+.sidebar-title { margin: 0 .6rem .3rem; color: var(--tdw-brand); font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.sidebar .nav-link { padding: .4rem .6rem; border-radius: .45rem; color: var(--tdw-ink); }
+.sidebar .nav-link:hover { background: #dfeae5; }
+.sidebar .nav-link.active { background: var(--tdw-brand); color: #fff; font-weight: 700; }
+.sidebar-account { padding: .75rem; border-top: 1px solid var(--tdw-line); }
 .account-button {
-    --bs-btn-color: #fff; --bs-btn-border-color: transparent;
-    --bs-btn-hover-color: #fff; --bs-btn-hover-bg: rgba(255, 255, 255, .1); --bs-btn-hover-border-color: transparent;
-    --bs-btn-active-color: #fff; --bs-btn-active-bg: rgba(255, 255, 255, .18); --bs-btn-active-border-color: transparent;
+    --bs-btn-color: var(--tdw-ink); --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--tdw-ink); --bs-btn-hover-bg: #f1f5f3; --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-color: var(--tdw-ink); --bs-btn-active-bg: var(--tdw-brand-tint); --bs-btn-active-border-color: transparent;
     display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left;
 }
-.account-button svg { flex: none; }
+.account-button svg { flex: none; color: var(--tdw-brand); }
 .account-who { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
-.account-role { color: rgba(255, 255, 255, .75); font-size: .8rem; font-weight: 400; }
+.account-role { color: var(--tdw-muted); font-size: .8rem; font-weight: 400; }
 /* As wide as the button, right above it (data-bs-display="static": Bootstrap does not move it). */
 .sidebar-account .dropdown-menu[data-bs-popper] { left: .75rem; right: .75rem; margin-bottom: 0; }
 .dropdown-menu { --bs-dropdown-link-active-bg: var(--tdw-brand); --bs-dropdown-link-hover-bg: var(--tdw-brand-tint); }
@@ -106,7 +109,7 @@ h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
 @media (min-width: 1200px) {
     .app-frame { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); }
     /* !important: Bootstrap makes an offcanvas transparent once it is part of the page. */
-    .sidebar { position: sticky; top: 0; align-self: start; height: 100vh; background: var(--tdw-brand-dark) !important; }
+    .sidebar { position: sticky; top: 0; align-self: start; height: 100vh; border-right: 1px solid var(--tdw-line); background: #fff !important; }
     .app-content { padding: 2.25rem 2rem; }
     .app-page .site-footer .container { padding-inline: 2rem; }
 }
