@@ -21,10 +21,16 @@ final class OtherGroupView extends View
     {
     }
 
+    /** The pop-up of both ways to deal with a group: the page itself is in RecordFormView. */
+    public static function confirm(string $question): string
+    {
+        return $question . ' Le texte saisi par les porteurs sera remplacé, et ne pourra pas être rétabli depuis cette page.';
+    }
+
     public function render(): string
     {
         $link = $this->targets === [] ? '' : <<<'HTML'
-<form method="post" action="{{action}}" class="card card-body my-4" novalidate>
+<form method="post" action="{{action}}" class="card card-body my-4" data-confirm="{{confirm}}" novalidate>
     <h2 class="h5">Ou rattacher à un élément qui existe déjà</h2>
     {{csrf}}{{targets}}
     <div><button type="submit" class="btn btn-outline-primary">Rattacher</button></div>
@@ -32,6 +38,7 @@ final class OtherGroupView extends View
 HTML;
         return $this->fill($link . '<h2 class="h5 mt-4">Dossiers concernés</h2>{{records}}', [
             'action'  => $this->action,
+            'confirm' => self::confirm('Rattacher ces dossiers à cet élément ?'),
             'csrf'    => new CsrfFieldView($this->csrfToken),
             'targets' => new SelectFieldView('target', 'Élément', $this->targets, null, $this->error),
             'records' => new DataTableView([

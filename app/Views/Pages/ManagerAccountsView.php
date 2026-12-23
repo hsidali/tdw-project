@@ -7,6 +7,7 @@ use App\Core\View;
 use App\Views\Components\Table\HolderRowView;
 use App\Views\Components\Table\PendingAccountRowView;
 use App\Views\Components\Table\TableView;
+use App\Views\Components\Ui\ConfirmModalView;
 use App\Views\Components\Ui\PageHeaderView;
 
 /** The holders of a manager's institution: the accounts to approve or reject, then the active and suspended ones. */
@@ -35,6 +36,7 @@ final class ManagerAccountsView extends View
 {{pending}}
 <h2 class="h5 mt-5 mb-3">Porteurs de l'établissement</h2>
 {{holders}}
+{{modal}}
 HTML, [
             'header'  => new PageHeaderView('Comptes de l\'établissement', 'Approuvez ou refusez les nouveaux porteurs, suspendez ou réactivez les autres.'),
             'pending' => new TableView(
@@ -49,6 +51,7 @@ HTML, [
                 'Porteurs de l\'établissement',
                 'Aucun porteur actif.',
             ),
+            'modal'   => new ConfirmModalView(),
         ]);
     }
 }

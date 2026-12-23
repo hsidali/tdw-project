@@ -5,8 +5,10 @@ namespace App\Views\Pages;
 
 use App\Core\View;
 use App\Models\Field;
+use App\Views\Components\Form\AttributeView;
 use App\Views\Components\Form\CsrfFieldView;
 use App\Views\Components\Form\RecordFieldView;
+use App\Views\Components\Ui\ConfirmModalView;
 use App\Views\Components\Ui\PageHeaderView;
 
 /** The one form of the administration: it adds or edits any record described by a list of Field. */
@@ -27,6 +29,8 @@ final class RecordFormView extends View
         private array $errors,
         /** Shown under the form: what is saved apart from it, such as a logo. */
         private ?View $below = null,
+        /** What the pop-up asks before saving, when saving cannot be taken back. */
+        private ?string $confirm = null,
     ) {
     }
 
@@ -34,7 +38,7 @@ final class RecordFormView extends View
     {
         return $this->fill(<<<'HTML'
 {{header}}
-<form method="post" action="{{action}}" novalidate>
+<form method="post" action="{{action}}"{{confirm}} novalidate>
     {{csrf}}
     {{fields}}
     <div class="d-flex gap-2">
@@ -43,6 +47,7 @@ final class RecordFormView extends View
     </div>
 </form>
 {{below}}
+{{modal}}
 HTML, [
             'header' => new PageHeaderView($this->title),
             'action' => $this->action,
@@ -53,6 +58,8 @@ HTML, [
             ),
             'cancel' => new ButtonLinkView($this->cancel, 'Annuler', 'btn btn-outline-secondary'),
             'below'  => $this->below ?? [],
+            'confirm' => $this->confirm === null ? [] : new AttributeView('data-confirm', $this->confirm),
+            'modal'  => $this->confirm === null ? [] : new ConfirmModalView(),
         ]);
     }
 }

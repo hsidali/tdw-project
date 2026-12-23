@@ -73,7 +73,7 @@ final class SubmissionTest extends TestCase
         $this->assertSee('data-confirm="', $page);
         $this->assertSee('ne sera plus modifiable', $page);
         $this->assertSee('data-confirm-field="status"', $page);
-        $this->assertSee('data-confirm-value="submitted"', $page);
+        $this->assertSee('data-confirm-value="submitted evaluation"', $page);
         $this->assertSee('id="confirm-modal"', $page);
     }
 

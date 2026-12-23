@@ -94,7 +94,7 @@ HTML, [
         }
         return [
             new AlertView('error', $message . ' Vous pouvez le désactiver : il ne sera plus proposé, et rien de ce qui l\'utilise ne change.'),
-            new ElementView('div', $this->button('deactivate', $record, 'Désactiver plutôt', 'btn btn-outline-primary'), 'mb-3'),
+            new ElementView('div', $this->deactivation($record, 'Désactiver plutôt', 'btn btn-outline-primary'), 'mb-3'),
         ];
     }
 
@@ -105,8 +105,13 @@ HTML, [
             return [];
         }
         return [$record['is_active'] === 1
-            ? $this->button('deactivate', $record, 'Désactiver', 'btn btn-sm btn-outline-secondary')
+            ? $this->deactivation($record, 'Désactiver', 'btn btn-sm btn-outline-secondary')
             : $this->button('activate', $record, 'Réactiver', 'btn btn-sm btn-outline-secondary')];
+    }
+
+    private function deactivation(array $record, string $label, string $class): View
+    {
+        return $this->button('deactivate', $record, $label, $class, 'Désactiver « ' . $record[$this->model::LABEL] . ' » ? Cet élément ne sera plus proposé, mais ce qui l\'utilise déjà ne change pas. Vous pourrez le réactiver.');
     }
 
     private function button(string $action, array $record, string $label, string $class, ?string $confirm = null): View

@@ -16,7 +16,7 @@ final class HelpUpdateFormView extends View
     public function render(): string
     {
         return $this->fill(<<<'HTML'
-<form method="post" action="{{action}}" novalidate>
+<form method="post" action="{{action}}" data-confirm="Clôturer cette demande ? Elle ne pourra plus être rouverte." data-confirm-field="status" data-confirm-value="closed" novalidate>
     {{csrf}}
     <label class="form-label small mb-1" for="note_{{id}}">Qui a aidé ? (facultatif)</label>
     <textarea class="form-control form-control-sm mb-2" id="note_{{id}}" name="note" rows="2" maxlength="1000"></textarea>

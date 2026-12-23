@@ -116,10 +116,9 @@ HTML;
         ];
         if (!$this->canWork) {
             // The admin roles read only, yet the policy lets them unarchive.
-            $unarchive = $this->canUnarchive && $this->project['archived_at'] !== null
-                ? new PostButtonView(Url::to('project', 'unarchive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Désarchiver', 'btn btn-outline-secondary') : [];
-            return $this->fill(self::TEMPLATE, $readOnly + ['buttons' => $unarchive, 
-                'standIn' => [], 'error' => [], 'form' => [], 'feedbackForm' => [], 'modal' => [],
+            $unarchive = $this->canUnarchive && $this->project['archived_at'] !== null;
+            return $this->fill(self::TEMPLATE, $readOnly + ['buttons' => $unarchive ? $this->unarchiveButton() : [],
+                'standIn' => [], 'error' => [], 'form' => [], 'feedbackForm' => [], 'modal' => $unarchive ? new ConfirmModalView() : [],
             ]);
         }
 
@@ -133,11 +132,7 @@ HTML;
             new SelectFieldView('status', 'Le projet est maintenant…', $options, $this->typed['status'] ?? null),
             new FormFieldView('event_date', 'Date de l\'événement', 'date', $this->typed['event_date'] ?? $this->today, null, ['required' => true, 'max' => $this->today]),
             new TextareaFieldView('comment', 'Commentaire (facultatif)', $this->typed['comment'] ?? '', null, false, 2),
-            in_array('submitted', $this->targets, true) ? [
-                new AttributeView('data-confirm', 'Une fois la soumission déclarée, le projet ne sera plus modifiable (titre, portée, type, programme, appel, budget). Vous pourrez l\'annuler tant qu\'il est « Soumis ».'),
-                new AttributeView('data-confirm-field', 'status'),
-                new AttributeView('data-confirm-value', 'submitted'),
-            ] : [],
+            in_array('evaluation', $this->targets, true) ? $this->declarationConfirm() : [],
         );
         // A refused cancellation shows its error in the pop-up, which opens again.
         $cancelFailed = $this->error !== null && isset($this->typed['reason']);
@@ -160,13 +155,13 @@ HTML;
         $buttons[] = $cancel;
         if ($this->project['archived_at'] !== null) {
             if ($this->canUnarchive) {
-                $buttons[] = new PostButtonView(Url::to('project', 'unarchive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Désarchiver', 'btn btn-outline-secondary');
+                $buttons[] = $this->unarchiveButton();
             }
         } elseif (in_array($status, ['draft', 'preparation'], true)) {
             $buttons[] = new ButtonLinkView(Url::to('project', 'archive', ['id' => $id]), 'Archiver', 'btn btn-outline-secondary');
         } else {
             $buttons[] = new PostButtonView(Url::to('project', 'archive', ['id' => $id]), new CsrfFieldView($this->csrfToken), 'Archiver', 'btn btn-outline-secondary',
-                'Archiver ce projet ? Il sera masqué de votre liste, mais il restera compté dans les statistiques. Seul le gestionnaire de l\'établissement pourra le désarchiver.');
+                ArchiveFormView::CONFIRM);
         }
         $feedbackForm = in_array($status, self::FEEDBACK_STATES, true) ? new FeedbackFormView(
             Url::to('project', 'feedback', ['id' => $id]),
@@ -184,5 +179,28 @@ HTML;
             'feedbackForm' => $feedbackForm,
             'modal' => new ConfirmModalView(),
         ]);
+    }
+
+    /** @return View[] the attributes that ask before the declarations that lock the project: "submitted" and, further on, "evaluation" */
+    private function declarationConfirm(): array
+    {
+        $submitting = in_array('submitted', $this->targets, true);
+        return [
+            new AttributeView('data-confirm', $submitting
+                ? 'Une fois la soumission déclarée, le projet ne sera plus modifiable (titre, portée, type, programme, appel, budget). Vous pourrez l\'annuler tant qu\'il est « Soumis », mais plus une fois « En évaluation ».'
+                : 'Déclarer le projet en évaluation ? Sa soumission ne pourra plus être annulée.'),
+            new AttributeView('data-confirm-field', 'status'),
+            new AttributeView('data-confirm-value', $submitting ? 'submitted evaluation' : 'evaluation'),
+        ];
+    }
+
+    private function unarchiveButton(): View
+    {
+        // Only a project that was never submitted gave causes when it was archived.
+        $causes = in_array($this->project['status'], ['draft', 'preparation'], true) ? ' Les causes notées à l\'archivage seront effacées.' : '';
+        return new PostButtonView(
+            Url::to('project', 'unarchive', ['id' => $this->project['id']]), new CsrfFieldView($this->csrfToken), 'Désarchiver', 'btn btn-outline-secondary',
+            'Désarchiver ce projet ? Il redeviendra actif.' . $causes,
+        );
     }
 }

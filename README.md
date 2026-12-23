@@ -171,6 +171,7 @@ Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/
 | A form field with label, hint and error | `new FormFieldView('phone', 'Téléphone', 'tel', $value, $errors['phone'] ?? null, ['maxlength' => 32], hint: '…')`; a password field gets no value; `id: 'x'` when the same field repeats on a page |
 | Submit button | `<button type="submit" class="btn btn-primary">Action</button>`; secondary: `btn btn-outline-primary` |
 | Refusal or confirmation message | `new AlertView('error', $message)` / `new AlertView('success', $message)`; after a redirect use `$session->flash($message)`, which the layout shows once |
+| A critical action: it removes or hides something, takes away someone's access, or can't be taken back | it asks first, in a pop-up: `data-confirm="Question ?"` on the form (or the last argument of `PostButtonView`), and `new ConfirmModalView()` once on the page. `data-confirm-field` and `data-confirm-value` ask only for some answers. `tests/ConfirmationsTest.php` fails for a new POST route that neither asks nor is listed as harmless |
 | Data table | `new TableView($headers, $rowViews, $caption, $emptyMessage)`; each row view renders a `<tr>` of plain `<td>`; dates `d/m/Y` in a `text-nowrap` cell |
 | A grid of cards (calls on the home page and on "Appels ouverts") | `new CardGridView($cardViews)`; a call card is `new CallCardView($call, $today)` |
 | An account status | `new StatusPillView('active')`: a coloured pill that always writes the status in words |
@@ -205,7 +206,7 @@ If MySQL is not on `127.0.0.1:3306`, set `TDW_DB_HOST` and `TDW_DB_PORT` first, 
 
 ### Writing a test
 
-A test is a public method whose name starts with `test`, in a class that extends `Tests\Support\TestCase`, in a file `tests/*Test.php`. It talks to the application only through the request handler (`RoleChecksTest` is the exception: it reads the code):
+A test is a public method whose name starts with `test`, in a class that extends `Tests\Support\TestCase`, in a file `tests/*Test.php`. It talks to the application only through the request handler (two exceptions: `RoleChecksTest` reads the code, `ConfirmationsTest` the list of routes):
 
 ```php
 public function test_holder_is_refused_the_admin_page_with_403(): void

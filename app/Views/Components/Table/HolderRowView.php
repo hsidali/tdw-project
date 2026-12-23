@@ -5,6 +5,7 @@ namespace App\Views\Components\Table;
 
 use App\Core\Url;
 use App\Core\View;
+use App\Views\Components\Form\AttributeView;
 use App\Views\Components\Form\CsrfFieldView;
 use App\Views\Components\Ui\StatusPillView;
 
@@ -26,7 +27,7 @@ final class HolderRowView extends View
     <td>{{email}}</td>
     <td>{{state}}</td>
     <td>
-        <form method="post" action="{{action}}" class="m-0">
+        <form method="post" action="{{action}}" class="m-0"{{confirm}}>
             {{csrf}}
             <button type="submit" class="{{class}}">{{label}}</button>
         </form>
@@ -38,6 +39,7 @@ HTML, [
             'email'    => $this->account['email'],
             'state'    => new StatusPillView($this->account['status']),
             'action'   => Url::to('manager', $suspended ? 'reactivate' : 'suspend', ['id' => (int) $this->account['id']]),
+            'confirm'  => $suspended ? [] : new AttributeView('data-confirm', 'Suspendre le compte de ' . $this->account['full_name'] . ' ? Cette personne ne pourra plus se connecter.'),
             'csrf'     => new CsrfFieldView($this->csrfToken),
             'class'    => $suspended ? 'btn btn-success btn-sm' : 'btn btn-outline-danger btn-sm',
             'label'    => $suspended ? 'Réactiver' : 'Suspendre',

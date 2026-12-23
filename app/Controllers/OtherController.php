@@ -88,6 +88,7 @@ final class OtherController extends Controller
             $title . ' : ajouter à la liste', $csrf, Url::to('other', 'create', $params), Url::to('other', 'index', ['kind' => $this->kind()]),
             $model->reference()->fields(), $typed, $errors,
             new OtherGroupView($csrf, Url::to('other', 'link', $params), $group, $model::CONTEXT_HEADING, $model->targets($group), $linkError),
+            OtherGroupView::confirm('Ajouter cet élément et y rattacher ces dossiers ?'),
         ), $errors === [] && $linkError === null ? 200 : 422);
     }
 
