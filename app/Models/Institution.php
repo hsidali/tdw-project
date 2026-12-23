@@ -22,6 +22,21 @@ final class Institution extends Model
         return array_map(fn(array $r) => ['id' => (int) $r['id'], 'acronym' => $r['acronym'], 'name' => $r['name']], $rows);
     }
 
+    /**
+     * The institutions not logically deleted, as id => acronym, to filter the
+     * table by. A deactivated one stays: its projects are still there to find.
+     *
+     * @return array<int, string>
+     */
+    public function options(): array
+    {
+        $options = [];
+        foreach ($this->db->query('SELECT `id`, `acronym`, `name` FROM `institution` WHERE `deleted_at` IS NULL ORDER BY `acronym`, `name`') as $r) {
+            $options[(int) $r['id']] = $r['acronym'] !== '' ? $r['acronym'] : $r['name'];
+        }
+        return $options;
+    }
+
     /** @return array{id: int, acronym: string, name: string, validation_mode: string}|null */
     public function find(int $id): ?array
     {

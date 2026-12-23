@@ -286,3 +286,6 @@ abbr.chip[title] { display: inline-block; padding: .4rem .8rem; background: #fff
 }
 .invite p { color: rgba(255, 255, 255, .92); max-width: 36rem; }
 .invite .btn-light { color: var(--tdw-brand-dark); }
+
+/* Page links in the platform colour. */
+.pagination { --bs-pagination-color: var(--tdw-brand); --bs-pagination-hover-color: var(--tdw-brand-dark); --bs-pagination-focus-color: var(--tdw-brand-dark); --bs-pagination-active-bg: var(--tdw-brand); --bs-pagination-active-border-color: var(--tdw-brand); }

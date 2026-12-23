@@ -11,6 +11,7 @@ use App\Controllers\ManagerController;
 use App\Controllers\PartnerController;
 use App\Controllers\ProjectController;
 use App\Controllers\ProfileController;
+use App\Controllers\TableController;
 
 /*
  * Route table: "controller/action" (from index.php?controller=...&action=...)
@@ -64,6 +65,8 @@ return [
     'help/index'    => [HelpController::class, 'index', ['GET'], 'institution.manage'],
     'help/update'   => [HelpController::class, 'update', ['POST'], 'institution.manage'],
     'manager/followup'   => [ManagerController::class, 'followup', ['GET'], 'institution.manage'],
+    'table/index'   => [TableController::class, 'index', ['GET'], 'table.view'],
+    'table/results' => [TableController::class, 'results', ['GET'], 'table.view'],
     'call/new'      => [CallController::class, 'new', ['GET', 'POST'], 'call.create'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
 ];

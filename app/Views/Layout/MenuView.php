@@ -26,6 +26,7 @@ final class MenuView extends View
         ['Comptes à valider', 'manager', 'accounts', 'institution.manage'],
         ['À relancer', 'manager', 'followup', 'institution.manage'],
         ['Demandes d\'aide', 'help', 'index', 'institution.manage'],
+        ['Tableau des projets', 'table', 'index', 'table.view'],
         ['Créer un appel', 'call', 'new', 'call.create'],
         ['Mon établissement', 'manager', 'settings', 'institution.manage'],
         ['Administration', 'admin', 'index', 'admin.panel'],
