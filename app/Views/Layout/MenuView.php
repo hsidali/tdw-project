@@ -35,6 +35,7 @@ final class MenuView extends View
             ['Tableau de bord', 'dashboard', 'index', 'dashboard.view'],
             ['Analyse des échecs', 'analysis', 'index', 'analysis.view'],
             ['Partenaires', 'partner', 'index', 'partner.view'],
+            ['Carte', 'map', 'index', 'map.view'],
         ],
         'Gestion' => [
             ['Comptes à valider', 'manager', 'accounts', 'institution.manage'],

@@ -12,7 +12,8 @@ namespace App\Models;
  */
 final class PartnerAnalysis extends AnalysisModel
 {
-    private const FROM = '
+    /** Which partners and projects collaborate; the map of collaborations reads the same ones. */
+    public const FROM = '
         FROM `project_partner` pp
         JOIN `project` pr ON pr.`id` = pp.`project_id`
         JOIN `partner` pa ON pa.`id` = pp.`partner_id` AND pa.`deleted_at` IS NULL

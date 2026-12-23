@@ -14,6 +14,8 @@
     --tdw-muted: #4f5b6b;        /* secondary text: 7:1 on white */
     --tdw-line: #d9dee5;
     --tdw-page: #f5f7f6;
+    --tdw-map-country: #2a6db5;  /* the map's countries; its continents are in the brand colour */
+    --tdw-map-partner: #c2410c;
 
     /* Bootstrap's own variables, pointed at the brand. */
     --bs-body-color: var(--tdw-ink);
@@ -384,3 +386,27 @@ abbr.chip[title] { display: inline-block; padding: .4rem .8rem; background: #fff
 .chart-table { font-size: .88rem; }
 .chart-table td, .chart-table thead th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .chart-table thead th { color: var(--tdw-muted); font-size: .8rem; }
+
+/* ---- World map ------------------------------------------------------------ */
+
+/* isolation: Leaflet's layers go up to z-index 1000, they must stay under the sidebar. */
+.world-map { height: min(70vh, 40rem); min-height: 24rem; isolation: isolate; border: 1px solid var(--tdw-line); border-radius: .85rem; }
+.world-map.leaflet-container { font-family: inherit; }
+.map-bubble { display: flex; justify-content: center; text-align: center; }
+.map-count {
+    display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-size: 1rem; font-weight: 800;
+    border: 3px solid rgba(255, 255, 255, .85); box-shadow: 0 2px 8px rgba(16, 32, 24, .35);
+}
+.map-continent .map-count { background: var(--tdw-brand); }
+.map-country .map-count { background: var(--tdw-map-country); }
+.map-bubble:hover .map-count { filter: brightness(.85); }
+.map-name {
+    position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: .1rem; padding: 0 .4rem; white-space: nowrap;
+    background: rgba(255, 255, 255, .9); border-radius: .35rem; color: var(--tdw-ink); font-size: .78rem; font-weight: 700;
+}
+.map-pin { background: var(--tdw-map-partner); border: 3px solid #fff; border-radius: 50%; box-shadow: 0 1px 5px rgba(16, 32, 24, .5); }
+.map-popup h2 { margin: 0 1rem .5rem 0; font-size: 1.05rem; font-weight: 700; }
+.map-popup h3 { margin: .6rem 0 .2rem; color: var(--tdw-muted); font-size: .8rem; font-weight: 700; }
+.map-popup ul { margin: 0; padding-left: 1.1rem; }
+.map-popup .leaflet-popup-content a { color: var(--tdw-brand); }
+.map-note { color: var(--tdw-muted); }

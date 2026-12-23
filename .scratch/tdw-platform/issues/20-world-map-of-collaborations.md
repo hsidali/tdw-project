@@ -6,10 +6,10 @@
 
 **Status:** ready-for-agent
 
-- [ ] The map opens zoomed out with one bubble per continent showing a count, and allows zoom and pan
-- [ ] A switch chooses between counting partners and counting projects
-- [ ] Clicking a continent zooms to it and shows one marker per country, using the country's centre coordinates (continent zoom positions come from one shared constant)
-- [ ] Clicking a country (or a partner marker, when the partner has its own coordinates) opens a popup listing partners, institutions and projects, each linking to the partner page or project page
-- [ ] Algerian partners are hidden by default, with a toggle to show them
-- [ ] The data comes from JSON endpoints that go through the request handler
-- [ ] Tests check the JSON aggregation by continent and by country, and the effect of the Algeria toggle; the drawing itself is checked by hand
+- [x] The map opens zoomed out with one bubble per continent showing a count, and allows zoom and pan
+- [x] A switch chooses between counting partners and counting projects
+- [x] Clicking a continent zooms to it and shows one marker per country, using the country's centre coordinates (continent zoom positions come from one shared constant)
+- [x] Clicking a country (or a partner marker, when the partner has its own coordinates) opens a popup listing partners, institutions and projects, each linking to the partner page or project page
+- [x] Algerian partners are hidden by default, with a toggle to show them
+- [x] The data comes from JSON endpoints that go through the request handler
+- [x] Tests check the JSON aggregation by continent and by country, and the effect of the Algeria toggle; the drawing itself is checked by hand
