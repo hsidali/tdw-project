@@ -65,7 +65,8 @@ final class AccessPolicy
             // The ministry and admin roles read the help requests of the whole country; only managers act on them.
             'help.read'            => in_array($role, ['ministry', 'admin', 'superadmin'], true),
             // The table of projects, the dashboard, the failure analysis and the partner analysis: the ministry and admin roles nationwide, a manager for their institution only.
-            'national.read'        => in_array($role, ['ministry', 'admin', 'superadmin'], true),
+            // The world map is national only.
+            'national.read', 'map.view' => in_array($role, ['ministry', 'admin', 'superadmin'], true),
             'table.view', 'dashboard.view', 'analysis.view', 'partner.view' => in_array($role, ['ministry', 'admin', 'superadmin'], true)
                 || ($role === 'manager' && ($account['institution_id'] ?? null) !== null),
             'admin.panel'          => in_array($role, ['admin', 'superadmin'], true),

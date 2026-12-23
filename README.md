@@ -1,6 +1,6 @@
 # TDW: national platform for tracking university projects
 
-PHP MVC application (classes for models, views and controllers), MySQL and no `.htaccess`. The only libraries are the local copies of Bootstrap, jQuery and Chart.js in `assets/vendor/`, and PHPMailer when installed (see below).
+PHP MVC application (classes for models, views and controllers), MySQL and no `.htaccess`. The only libraries are the local copies of Bootstrap, jQuery, Chart.js and Leaflet in `assets/vendor/`, and PHPMailer when installed (see below).
 
 ## Installation (XAMPP)
 
@@ -100,6 +100,23 @@ The models are `FailureAnalysis`, `HelpNeedAnalysis` and `FeedbackAnalysis`; the
 - Archived projects count. A logically deleted partner does not count and has no page; a logically deleted country has no row, but its collaborations stay in the other counts.
 
 The model is `PartnerAnalysis`, on the same scope and filters as the failure analysis (`AnalysisModel::conditions()`).
+
+## World map
+
+`index.php?controller=map&action=index`: the collaborations on a map, for the ministry and admin roles only (ability `map.view`). `assets/js/map.js` draws it with Leaflet 1.9.4 (local copy in `assets/vendor/leaflet/`); the background images come from OpenStreetMap, so they need an Internet connection. Without one, the bubbles and pop-ups still work on a grey background.
+
+| Route | Gives |
+|---|---|
+| `map/places` | different partners and different projects by continent and by country; `algeria=1` adds the Algerian partners |
+| `map/country&id=` | the pop-up of a country: partners, Algerian institutions, projects, with the addresses of their pages |
+| `map/partner&id=` | the same for one partner, shown on its own marker when it has coordinates |
+
+- The map counts partners and projects, not collaborations: a project with two French partners is one project in France.
+- A project with partners on two continents counts once on each, so the bubbles do not add up to the number of projects.
+- Archived projects count. A logically deleted country has no marker, but its partners stay in the count of its continent.
+- The position and zoom of each continent are in `Country::CONTINENT_POSITIONS`; the script gets them from `map/places`.
+
+The model is `CollaborationMap`.
 
 ## Front-end style guide
 

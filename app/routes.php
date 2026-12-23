@@ -10,6 +10,7 @@ use App\Controllers\HelpController;
 use App\Controllers\HomeController;
 use App\Controllers\IntentionController;
 use App\Controllers\ManagerController;
+use App\Controllers\MapController;
 use App\Controllers\PartnerController;
 use App\Controllers\ProjectController;
 use App\Controllers\ProfileController;
@@ -64,6 +65,10 @@ return [
     'partner/places'  => [PartnerController::class, 'places', ['GET'], 'partner.view'],
     'partner/results' => [PartnerController::class, 'results', ['GET'], 'partner.view'],
     'partner/show'    => [PartnerController::class, 'show', ['GET'], 'partner.view'],
+    'map/index'       => [MapController::class, 'index', ['GET'], 'map.view'],
+    'map/places'      => [MapController::class, 'places', ['GET'], 'map.view'],
+    'map/country'     => [MapController::class, 'country', ['GET'], 'map.view'],
+    'map/partner'     => [MapController::class, 'partner', ['GET'], 'map.view'],
     'project/upload' => [ProjectController::class, 'upload', ['POST'], 'holder.work'],
     'project/remove_document' => [ProjectController::class, 'removeDocument', ['POST'], 'holder.work'],
     'project/download' => [ProjectController::class, 'download', ['GET'], 'logged_in'],
