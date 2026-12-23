@@ -1,4 +1,4 @@
-// What the pages of charts (dashboard.js, analysis.js) share: loading the JSON
+// What the pages of charts (dashboard.js, analysis.js, partner-analysis.js) share: loading the JSON
 // when the form changes, and drawing the chart cards (ChartCardView) with
 // Chart.js. A page calls ChartCards.start(...) with the functions that draw it.
 var ChartCards = (function ($) {

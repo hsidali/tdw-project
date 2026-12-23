@@ -64,9 +64,9 @@ final class AccessPolicy
                 && $record !== null && (int) $record['institution_id'] === (int) $account['institution_id'],
             // The ministry and admin roles read the help requests of the whole country; only managers act on them.
             'help.read'            => in_array($role, ['ministry', 'admin', 'superadmin'], true),
-            // The table of projects, the dashboard and the analysis: the ministry and admin roles nationwide, a manager for their institution only.
+            // The table of projects, the dashboard, the failure analysis and the partner analysis: the ministry and admin roles nationwide, a manager for their institution only.
             'national.read'        => in_array($role, ['ministry', 'admin', 'superadmin'], true),
-            'table.view', 'dashboard.view', 'analysis.view' => in_array($role, ['ministry', 'admin', 'superadmin'], true)
+            'table.view', 'dashboard.view', 'analysis.view', 'partner.view' => in_array($role, ['ministry', 'admin', 'superadmin'], true)
                 || ($role === 'manager' && ($account['institution_id'] ?? null) !== null),
             'admin.panel'          => in_array($role, ['admin', 'superadmin'], true),
             'audit.read'           => $role === 'superadmin',

@@ -6,9 +6,10 @@ namespace App\Models;
 use App\Core\QueryString;
 
 /**
- * What the reader of the analysis asked for: the same choices for the charts
- * and the two lists. The institution an account is limited to is not here
- * (see AnalysisModel).
+ * What the reader of an analysis asked for: the same choices for its charts
+ * and its lists. The country (of the partner) is only offered by the partner
+ * analysis, the causes only by the failure analysis. The institution an
+ * account is limited to is not here (see AnalysisModel).
  */
 final class AnalysisFilters
 {
@@ -22,6 +23,7 @@ final class AnalysisFilters
         public readonly ?string $from,
         public readonly ?string $to,
         public readonly bool $primaryOnly,
+        public readonly ?int $countryId,
     ) {
     }
 
@@ -32,13 +34,14 @@ final class AnalysisFilters
         return new self(
             $asked->id('program'), $asked->id('region'), $asked->id('institution'), $asked->day('from'), $asked->day('to'),
             $asked->choice('causes', self::CAUSES) === 'primary',
+            $asked->id('country'),
         );
     }
 
     /** The same filters without the institution and region, for a reader locked to one institution. */
     public function withoutPlaces(): self
     {
-        return new self($this->programId, null, null, $this->from, $this->to, $this->primaryOnly);
+        return new self($this->programId, null, null, $this->from, $this->to, $this->primaryOnly, $this->countryId);
     }
 
     /**
@@ -49,6 +52,7 @@ final class AnalysisFilters
     public function toQuery(): array
     {
         $query = [
+            'country' => $this->countryId,
             'program' => $this->programId, 'region' => $this->regionId, 'institution' => $this->institutionId,
             'from' => $this->from, 'to' => $this->to, 'causes' => $this->primaryOnly ? 'primary' : null,
         ];

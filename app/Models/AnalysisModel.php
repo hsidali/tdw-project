@@ -7,8 +7,8 @@ use App\Core\Model;
 use PDO;
 
 /**
- * Base of the three analyses (failure causes, help requests, evaluator
- * feedback): they read different tables but share the scope and the filters.
+ * Base of the analyses (failure causes, help requests, evaluator feedback,
+ * partners): they read different tables but share the scope and the filters.
  * The scope is a separate argument from anything the reader chooses, so no
  * choice can widen it.
  */

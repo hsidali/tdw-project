@@ -8,6 +8,12 @@ use App\Core\Model;
 /** The countries of the platform (table `country`). */
 final class Country extends Model
 {
+    /** The names of the values of the `continent` column. */
+    public const CONTINENTS = [
+        'AF' => 'Afrique', 'EU' => 'Europe', 'AS' => 'Asie',
+        'NA' => 'Amérique du Nord', 'SA' => 'Amérique du Sud', 'OC' => 'Océanie',
+    ];
+
     /**
      * The countries not logically deleted, as id => name.
      *

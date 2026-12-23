@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-- [ ] Collaboration counts by country and by continent
-- [ ] A ranking of the most active partners
-- [ ] Each collaboration count can be split into all, submitted and accepted
-- [ ] A partner page shows its details, its projects (linking to project pages) and the Algerian institutions involved
-- [ ] Filters for country, program, institution and period, combinable, through Ajax
-- [ ] Tests check counts, ranking and the submitted/accepted split from known seeded data
+- [x] Collaboration counts by country and by continent
+- [x] A ranking of the most active partners
+- [x] Each collaboration count can be split into all, submitted and accepted
+- [x] A partner page shows its details, its projects (linking to project pages) and the Algerian institutions involved
+- [x] Filters for country, program, institution and period, combinable, through Ajax
+- [x] Tests check counts, ranking and the submitted/accepted split from known seeded data
