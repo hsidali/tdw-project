@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Controllers\AdminController;
 use App\Controllers\AuthController;
 use App\Controllers\CallController;
+use App\Controllers\DashboardController;
 use App\Controllers\HelpController;
 use App\Controllers\HomeController;
 use App\Controllers\IntentionController;
@@ -67,6 +68,10 @@ return [
     'manager/followup'   => [ManagerController::class, 'followup', ['GET'], 'institution.manage'],
     'table/index'   => [TableController::class, 'index', ['GET'], 'table.view'],
     'table/results' => [TableController::class, 'results', ['GET'], 'table.view'],
+    'dashboard/index'      => [DashboardController::class, 'index', ['GET'], 'dashboard.view'],
+    'dashboard/figures'    => [DashboardController::class, 'figures', ['GET'], 'dashboard.view'],
+    'dashboard/breakdowns' => [DashboardController::class, 'breakdowns', ['GET'], 'dashboard.view'],
+    'dashboard/partners'   => [DashboardController::class, 'partners', ['GET'], 'dashboard.view'],
     'call/new'      => [CallController::class, 'new', ['GET', 'POST'], 'call.create'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
 ];

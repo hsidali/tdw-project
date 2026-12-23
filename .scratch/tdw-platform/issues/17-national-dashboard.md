@@ -6,10 +6,10 @@
 
 **Status:** ready-for-agent
 
-- [ ] Each figure counts its own event in its own event year: intentions by creation date, submissions by submission date, decisions by decision date
-- [ ] "Pending" means submitted or in evaluation
-- [ ] Conversion rate = intentions whose linked project reached submission ÷ all intentions in the period. Acceptance rate = accepted ÷ (accepted + refused)
-- [ ] The dashboard has the same scope switch as the national table (national or one institution) and a year selector
-- [ ] Charts: statistic cards, a bar chart per breakdown, a pie chart of states, a trend line over years, and a pipeline funnel (intention → draft → preparation → submitted → decided)
-- [ ] Archived projects are counted; logically deleted reference data is not
-- [ ] Tests call the JSON endpoints with seeded data at known dates and check each count and rate, including event years and a manager's scope
+- [x] Each figure counts its own event in its own event year: intentions by creation date, submissions by submission date, decisions by decision date
+- [x] "Pending" means submitted or in evaluation
+- [x] Conversion rate = intentions whose linked project reached submission ÷ all intentions in the period. Acceptance rate = accepted ÷ (accepted + refused)
+- [x] The dashboard has the same scope switch as the national table (national or one institution) and a year selector
+- [x] Charts: statistic cards, a bar chart per breakdown, a pie chart of states, a trend line over years, and a pipeline funnel (intention → draft → preparation → submitted → decided)
+- [x] Archived projects are counted; logically deleted reference data is not
+- [x] Tests call the JSON endpoints with seeded data at known dates and check each count and rate, including event years and a manager's scope
