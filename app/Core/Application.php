@@ -84,10 +84,16 @@ final class Application
             return $this->error($request, 405, 'Méthode non autorisée pour cette page.');
         }
 
-        // An account suspended (or deleted) after it logged in loses its session at once.
-        if ($request->account() !== null && !(new Account($this->db))->isActive($request->account()['id'])) {
-            $request->session->clear();
-            $request->session->regenerateId();
+        // The session follows the account: suspended or deleted since the login, it is
+        // closed at once; moved to another institution, it works there from now on.
+        if ($request->account() !== null) {
+            $current = (new Account($this->db))->forSession($request->account()['id']);
+            if ($current === null) {
+                $request->session->clear();
+                $request->session->regenerateId();
+            } else {
+                $request->session->set('account', $current);
+            }
         }
 
         $account = $request->account();

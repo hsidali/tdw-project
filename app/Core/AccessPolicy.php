@@ -38,6 +38,12 @@ final class AccessPolicy
             'account.moderate'     => $role === 'manager' && ($account['institution_id'] ?? null) !== null
                 && $record !== null && ($record['role'] ?? null) === 'holder'
                 && (int) $record['institution_id'] === (int) $account['institution_id'],
+            // The admin roles see every account, except that the superadmin's is hidden from the admin; nobody suspends or deletes their own.
+            'account.see'          => in_array($role, ['admin', 'superadmin'], true) && $record !== null
+                && ($role === 'superadmin' || $record['role'] !== 'superadmin'),
+            'account.administer'   => $record !== null && (int) $record['id'] !== (int) $account['id'] && $this->allows($account, 'account.see', $record),
+            // Only a manager's account is given an institution to run.
+            'account.assign'       => ($record['role'] ?? null) === 'manager' && $this->allows($account, 'account.administer', $record),
             // Only holders declare intentions and projects of their own.
             'intention.declare'    => $role === 'holder',
             'project.declare'      => $role === 'holder',

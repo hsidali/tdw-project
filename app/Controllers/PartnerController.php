@@ -6,6 +6,7 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Core\Csrf;
 use App\Core\Response;
+use App\Core\Url;
 use App\Models\AnalysisFilters;
 use App\Models\Country;
 use App\Models\FundingProgram;
@@ -86,6 +87,7 @@ final class PartnerController extends Controller
             $partner, $analysis->projectsOf((int) $id, $this->pageNumber()), $analysis->institutionsOf((int) $id),
             $this->ownInstitutionOnly() === null,
             $this->can('admin.panel') ? new LogoFormView(Csrf::token($this->request->session), 'partner', $partner['id'], $partner['logo']) : null,
+            $this->can('admin.panel') ? Url::to('merge', 'index', ['kind' => 'partner', 'duplicate' => $partner['id']]) : null,
         ));
     }
 

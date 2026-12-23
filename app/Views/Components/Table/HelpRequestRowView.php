@@ -44,7 +44,7 @@ final class HelpRequestRowView extends View
 HTML, [
             'parent'  => $r['parent_title'],
             'kind'    => $r['intention_id'] === null ? 'Projet' : 'Intention',
-            'holder'  => $r['holder_name'],
+            'holder'  => $r['holder_name'] ?? '—',
             'need'    => HelpRequest::NEEDS[$r['help_need']] ?? $r['help_need'],
             'message' => $r['message'],
             'created' => substr($r['created_at'], 0, 10),

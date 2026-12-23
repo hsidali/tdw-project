@@ -39,7 +39,7 @@ The email link starts with `base_url` and the mail goes through `app/Core/SmtpMa
 
 ## Permissions and audit log
 
-- `app/Core/AccessPolicy.php` is the only place that decides who may do what: `allows($account, $ability, $record)`. Each route in `app/routes.php` names the ability it needs, the menu shows an entry only if its ability is granted, and controllers call `$this->can($ability, $record)` for record-level checks. No other code compares roles.
+- `app/Core/AccessPolicy.php` is the only place that decides who may do what: `allows($account, $ability, $record)`. Each route in `app/routes.php` names the ability it needs, the menu shows an entry only if its ability is granted, and controllers call `$this->can($ability, $record)` for record-level checks. No other PHP code compares roles: `tests/RoleChecksTest.php` reads the code and fails, naming the file and line, when some does.
 - `app/Models/AuditLog.php` is the only writer of the `audit_log` table. Every write and security event goes through `record($action, $entityType, $entityId, $old, $new)`; the acting account, its role, the IP address and the time are added by the recorder. Controllers get it with `$this->auditLog()` and pass it to the model that writes; security events that change no record (login, failed login, logout) are recorded by the controller directly.
 
 ## Table of projects
@@ -143,6 +143,23 @@ Active means not archived; a converted intention does not count, its project doe
 
 The settings (`admin/index`, then "Modifier") include the two thresholds of the "À relancer" list. Logos of institutions and partners go through `logo/upload` and `logo/show`: JPG or PNG, checked on their content and stored by `app/Core/FileStorage.php`, the same class as the documents. An institution's logo is public, a partner's needs `partner.view`.
 
+## Administration: accounts, merges, "Other" entries
+
+All three are for the admin roles (ability `admin.panel`), and every change is audit-logged.
+
+**Accounts** (`account/index`): every account, with a search and the filters `role`, `status` and `institution`. The admin never sees the superadmin's account: it is in no list, and its address answers 404 (abilities `account.see` and `account.administer`).
+
+- The admin creates managers and ministry users; holders sign up themselves.
+- An institution has one manager, and a manager always has an institution. Giving an institution a second manager is refused (422) until the first one is moved to another institution or deleted; a suspended manager keeps the place. The unique key on `account.managed_institution_id`, a column the database computes, refuses it too.
+- Deleting a holder with active projects or intentions is refused (409): suspend the account instead. The archived projects of a deleted holder stay archived; the lists no longer name the holder, only the project's own page does.
+- A suspended or deleted account is logged out at its next request. Nobody can suspend or delete their own account.
+
+**Merging duplicates** (`merge/index`, `kind=call` or `kind=partner`): the projects of the duplicate (and, for a call, the intentions) move to the record that is kept, then the duplicate is logically deleted. `Call` and `Partner` implement `Mergeable`. Two calls must be of the same program. A project that had both partners keeps one of them once, as coordinator if either was. A holder who later types the duplicate's name is offered the partner that was kept (`partner.merged_into_id`).
+
+**"Other" entries** (`other/index`, `kind=call` or `kind=cause`): the unlisted call names and the texts of the "Autre" cause, grouped whatever their case, accents and punctuation (`Text::words()`), the most frequent first. For a group, the admin creates the missing call or cause, or picks an existing one, and the records are linked to it. A record is left as it was when the call is of another program than its own, or when the cause does not apply to its situation. The rules are in `OtherCallNames` and `OtherCauseTexts`, what they share in `OtherEntries`.
+
+Neither a merge nor a link counts as work by the holder: `project.updated_at`, which the "À relancer" list reads, does not change.
+
 ## Front-end style guide
 
 Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/css/style.css` holds only the platform's colours (the green brand in `:root`) and small adjustments. Build every page from these pieces instead of writing new CSS:
@@ -188,7 +205,7 @@ If MySQL is not on `127.0.0.1:3306`, set `TDW_DB_HOST` and `TDW_DB_PORT` first, 
 
 ### Writing a test
 
-A test is a public method whose name starts with `test`, in a class that extends `Tests\Support\TestCase`, in a file `tests/*Test.php`. It talks to the application only through the request handler:
+A test is a public method whose name starts with `test`, in a class that extends `Tests\Support\TestCase`, in a file `tests/*Test.php`. It talks to the application only through the request handler (`RoleChecksTest` is the exception: it reads the code):
 
 ```php
 public function test_holder_is_refused_the_admin_page_with_403(): void

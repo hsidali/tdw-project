@@ -201,6 +201,9 @@ CREATE TABLE `failure_cause` (
 -- status: pending_email -> (pending_manager) -> active; a manager can set
 -- rejected (with rejection_reason) or suspended. Only active accounts log in.
 -- Accounts are logically deleted, like reference data.
+-- An institution has one manager: managed_institution_id is computed by MySQL
+-- (the institution for a manager's account that is not deleted, NULL for any
+-- other account) and its unique key refuses a second one.
 DROP TABLE IF EXISTS `account`;
 CREATE TABLE `account` (
     `id`                INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -221,9 +224,11 @@ CREATE TABLE `account` (
     `updated_at`        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `deleted_at`        DATETIME     NULL DEFAULT NULL,
     `deleted_by`        INT UNSIGNED NULL DEFAULT NULL,
+    `managed_institution_id` INT UNSIGNED GENERATED ALWAYS AS (IF(`role` = 'manager' AND `deleted_at` IS NULL, `institution_id`, NULL)) STORED,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_account_username` (`username`),
     UNIQUE KEY `uq_account_email` (`email`),
+    UNIQUE KEY `uq_account_managed_institution` (`managed_institution_id`),
     KEY `ix_account_institution` (`institution_id`),
     -- The unconfirmed-account cleanup deletes on (status, created_at).
     KEY `ix_account_status_created` (`status`, `created_at`),
@@ -449,8 +454,11 @@ CREATE TABLE `partner` (
     `updated_at`      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `deleted_at`      DATETIME      NULL DEFAULT NULL,
     `deleted_by`      INT UNSIGNED  NULL DEFAULT NULL,
+    -- For a duplicate, the partner it was merged into: whoever types its name is offered that one.
+    `merged_into_id`  INT UNSIGNED  NULL DEFAULT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_partner_name_country` (`normalized_name`, `country_id`),
+    CONSTRAINT `fk_partner_merged_into` FOREIGN KEY (`merged_into_id`) REFERENCES `partner` (`id`),
     CONSTRAINT `fk_partner_country` FOREIGN KEY (`country_id`) REFERENCES `country` (`id`),
     CONSTRAINT `fk_partner_created_by` FOREIGN KEY (`created_by`) REFERENCES `account` (`id`),
     CONSTRAINT `fk_partner_deleted_by` FOREIGN KEY (`deleted_by`) REFERENCES `account` (`id`)

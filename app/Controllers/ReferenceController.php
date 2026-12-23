@@ -56,7 +56,7 @@ final class ReferenceController extends Controller
         if ($this->request->method === 'GET') {
             return $this->form($model, null, [], []);
         }
-        $typed = $this->typed($model);
+        $typed = $this->typedFields($model->fields());
         [$values, $errors] = $model->check($typed);
         if ($errors !== []) {
             return $this->form($model, null, $typed, $errors, 422);
@@ -76,7 +76,7 @@ final class ReferenceController extends Controller
         if ($this->request->method === 'GET') {
             return $this->form($model, $record, array_map('strval', $record), []);
         }
-        $typed = $this->typed($model);
+        $typed = $this->typedFields($model->fields());
         [$values, $errors] = $model->check($typed, $record['id']);
         if ($errors !== []) {
             return $this->form($model, $record, $typed, $errors, 422);
@@ -132,16 +132,6 @@ final class ReferenceController extends Controller
     {
         $class = self::TABLES[$this->table()] ?? null;
         return $class === null ? null : new $class($this->app->db());
-    }
-
-    /** @return array<string, string> what the form sent, by field name */
-    private function typed(ReferenceModel $model): array
-    {
-        $typed = [];
-        foreach ($model->fields() as $field) {
-            $typed[$field->name] = trim($this->request->input($field->name, ''));
-        }
-        return $typed;
     }
 
     /** The list; with the record whose deletion was refused and the reason, when there is one. */

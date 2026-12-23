@@ -62,7 +62,7 @@ final class ProjectTable extends Model
     private function from(): string
     {
         return 'FROM `project` pr
-             JOIN `account` a ON a.`id` = pr.`holder_id`
+             LEFT JOIN `account` a ON a.`id` = pr.`holder_id` AND a.`deleted_at` IS NULL
              JOIN `institution` i ON i.`id` = pr.`institution_id`
              LEFT JOIN `project_type` t ON t.`id` = pr.`project_type_id` AND t.`deleted_at` IS NULL
              LEFT JOIN `funding_program` p ON p.`id` = pr.`program_id` AND p.`deleted_at` IS NULL

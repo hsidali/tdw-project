@@ -19,6 +19,9 @@ final class Account extends Model
         'superadmin' => 'Superadministrateur',
     ];
 
+    /** The roles the admin creates accounts for; holders sign up themselves. */
+    public const CREATED_ROLES = ['manager', 'ministry'];
+
     /** The role's name as shown in the interface. */
     public static function roleLabel(string $role): string
     {
@@ -48,12 +51,17 @@ final class Account extends Model
         return $account;
     }
 
-    /** Whether the account exists, is not deleted and has the `active` status. */
-    public function isActive(int $id): bool
+    /**
+     * What a session keeps of an account, or null when the account may not
+     * have one: it is not `active`, or it is deleted.
+     *
+     * @return array{id: int, username: string, role: string, institution_id: ?int}|null
+     */
+    public function forSession(int $id): ?array
     {
-        $stmt = $this->db->prepare("SELECT 1 FROM `account` WHERE `id` = ? AND `status` = 'active' AND `deleted_at` IS NULL");
+        $stmt = $this->db->prepare("SELECT `id`, `username`, `role`, `institution_id` FROM `account` WHERE `id` = ? AND `status` = 'active' AND `deleted_at` IS NULL");
         $stmt->execute([$id]);
-        return $stmt->fetchColumn() !== false;
+        return $stmt->fetch() ?: null;
     }
 
     /** The id of the live account with this username, or null. */
@@ -163,6 +171,20 @@ final class Account extends Model
      */
     public function validateSignUp(string $username, string $email, string $fullName, string $password, string $institutionId): array
     {
+        $errors = $this->identityErrors($username, $email, $fullName, $password);
+        if (!ctype_digit($institutionId) || !(new Institution($this->db))->isSelectable((int) $institutionId)) {
+            $errors['institution_id'] = 'Choisissez votre établissement.';
+        }
+        return $errors;
+    }
+
+    /**
+     * What every new account is checked for, whoever creates it.
+     *
+     * @return array<string, string> errors by field name
+     */
+    private function identityErrors(string $username, string $email, string $fullName, string $password): array
+    {
         $errors = [];
         if ($username === '') {
             $errors['username'] = 'Le nom d\'utilisateur est obligatoire.';
@@ -188,10 +210,6 @@ final class Account extends Model
             $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
         } elseif ($password === $username) {
             $errors['password'] = 'Le mot de passe ne doit pas être identique au nom d\'utilisateur.';
-        }
-
-        if (!ctype_digit($institutionId) || !(new Institution($this->db))->isSelectable((int) $institutionId)) {
-            $errors['institution_id'] = 'Choisissez votre établissement.';
         }
         return $errors;
     }
@@ -244,7 +262,7 @@ final class Account extends Model
 
             $stmt = $this->db->prepare(
                 'SELECT a.`status`, i.`validation_mode` FROM `account` a
-                 JOIN `institution` i ON i.`id` = a.`institution_id` WHERE a.`id` = ? FOR UPDATE'
+                 JOIN `institution` i ON i.`id` = a.`institution_id` WHERE a.`id` = ? AND a.`deleted_at` IS NULL FOR UPDATE'
             );
             $stmt->execute([$accountId]);
             $account = $stmt->fetch();
@@ -336,41 +354,172 @@ final class Account extends Model
     /** pending_manager -> active, by $approverId. False when the account is not waiting (anymore). */
     public function approve(int $id, int $approverId, DateTimeImmutable $now, AuditLog $audit): bool
     {
-        return $this->moderate($id, 'pending_manager', 'approve', 'active',
+        return $this->moderate($id, ['pending_manager'], 'approve', 'active',
             ['approved_by' => $approverId, 'approved_at' => $now->format('Y-m-d H:i:s')], $audit);
     }
 
     /** pending_manager -> rejected, with the reason the holder will read. $reason must have passed rejectionReasonError(). */
     public function reject(int $id, string $reason, AuditLog $audit): bool
     {
-        return $this->moderate($id, 'pending_manager', 'reject', 'rejected', ['rejection_reason' => $reason], $audit);
+        return $this->moderate($id, ['pending_manager'], 'reject', 'rejected', ['rejection_reason' => $reason], $audit);
     }
 
-    /** active -> suspended: the holder can no longer log in. */
+    /** active -> suspended: the account can no longer log in. */
     public function suspend(int $id, AuditLog $audit): bool
     {
-        return $this->moderate($id, 'active', 'suspend', 'suspended', [], $audit);
+        return $this->moderate($id, ['active'], 'suspend', 'suspended', [], $audit);
     }
 
     /** suspended -> active. */
     public function reactivate(int $id, AuditLog $audit): bool
     {
-        return $this->moderate($id, 'suspended', 'reactivate', 'active', [], $audit);
+        return $this->moderate($id, ['suspended'], 'reactivate', 'active', [], $audit);
+    }
+
+    // ---------------------------------------------------------------
+    // The admin's work: manager and ministry accounts, and every account's status
+    // ---------------------------------------------------------------
+
+    /**
+     * Creates an active manager or ministry account from what the admin typed.
+     * A manager gets an institution that has none yet; the ministry gets no
+     * institution. The admin gives the first password to its owner.
+     *
+     * @param array{role: string, institution_id: string, username: string, email: string, full_name: string, password: string} $typed
+     * @return array<string, string> errors by field name; empty when the account was created
+     */
+    public function createByAdmin(array $typed, DateTimeImmutable $now, AuditLog $audit): array
+    {
+        return $this->transaction(function () use ($typed, $now, $audit): array {
+            // The institution first: its lock comes before any plain SELECT, which would fix what this
+            // transaction sees and hide a manager another admin has just created there.
+            $errors = [];
+            $institutionId = null;
+            if (!in_array($typed['role'], self::CREATED_ROLES, true)) {
+                $errors['role'] = 'Choisissez « Gestionnaire » ou « Ministère ».';
+            } elseif ($typed['role'] === 'manager') {
+                $institutionId = ctype_digit($typed['institution_id']) ? (int) $typed['institution_id'] : 0;
+                $refusal = $this->managerRefusal($institutionId);
+                if ($refusal !== null) {
+                    $errors['institution_id'] = $refusal;
+                }
+            }
+            $errors += $this->identityErrors($typed['username'], $typed['email'], $typed['full_name'], $typed['password']);
+            if ($errors !== []) {
+                return $errors;
+            }
+
+            $values = [
+                'username' => $typed['username'], 'email' => self::normalizeEmail($typed['email']), 'full_name' => $typed['full_name'],
+                'role' => $typed['role'], 'institution_id' => $institutionId, 'status' => 'active',
+            ];
+            $this->db->prepare(
+                'INSERT INTO `account` (`username`, `email`, `full_name`, `role`, `institution_id`, `status`, `password_hash`, `created_at`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+            )->execute([...array_values($values), password_hash($typed['password'], PASSWORD_DEFAULT), $now->format('Y-m-d H:i:s')]);
+            $audit->record('create', 'account', (int) $this->db->lastInsertId(), null, $values);
+            return [];
+        });
     }
 
     /**
-     * Moves an account from one status to another, setting $extra columns,
-     * and audit-logs it. The row is locked, so two managers clicking at once
-     * cannot both succeed. False when the account was not in $from.
+     * Why an institution cannot get a (new) manager, or null when it can. The
+     * institution is locked until the end of the transaction, so two admins
+     * cannot both give it one.
      *
-     * @param array<string, string|int> $extra Column => value, written with the status and logged as new values (never a secret).
+     * @param int $accountId the manager being moved there, 0 for a new account
      */
-    private function moderate(int $id, string $from, string $action, string $to, array $extra, AuditLog $audit): bool
+    private function managerRefusal(int $institutionId, int $accountId = 0): ?string
+    {
+        $stmt = $this->db->prepare('SELECT `id` FROM `institution` WHERE `id` = ? AND `deleted_at` IS NULL FOR UPDATE');
+        $stmt->execute([$institutionId]);
+        if ($stmt->fetchColumn() === false) {
+            return 'Choisissez l\'établissement de ce gestionnaire.';
+        }
+        $stmt = $this->db->prepare("SELECT `full_name` FROM `account` WHERE `institution_id` = ? AND `role` = 'manager' AND `deleted_at` IS NULL AND `id` <> ?");
+        $stmt->execute([$institutionId, $accountId]);
+        $current = $stmt->fetchColumn();
+        return $current === false ? null
+            : "Cet établissement a déjà un gestionnaire : $current. Supprimez d'abord ce compte, ou affectez-le à un autre établissement.";
+    }
+
+    /**
+     * Moves a manager to another institution, which must have none.
+     *
+     * @return string|null null when done (or already there), otherwise why it was refused
+     */
+    public function assign(int $id, int $institutionId, AuditLog $audit): ?string
+    {
+        return $this->transaction(function () use ($id, $institutionId, $audit): ?string {
+            $refusal = $this->managerRefusal($institutionId, $id);
+            if ($refusal !== null) {
+                return $refusal;
+            }
+            $stmt = $this->db->prepare("SELECT `institution_id` FROM `account` WHERE `id` = ? AND `role` = 'manager' AND `deleted_at` IS NULL FOR UPDATE");
+            $stmt->execute([$id]);
+            $current = $stmt->fetch();
+            if ($current === false) {
+                return 'Ce compte n\'est plus celui d\'un gestionnaire.';
+            }
+            if ($current['institution_id'] !== $institutionId) {
+                $this->db->prepare('UPDATE `account` SET `institution_id` = ? WHERE `id` = ?')->execute([$institutionId, $id]);
+                $audit->record('update', 'account', $id, $current, ['institution_id' => $institutionId]);
+            }
+            return null;
+        });
+    }
+
+    /**
+     * Makes any account active: a suspended one gets its access back, one that
+     * was waiting or rejected is let in by the admin. False when it is active already.
+     */
+    public function activate(int $id, int $adminId, DateTimeImmutable $now, AuditLog $audit): bool
+    {
+        return $this->reactivate($id, $audit) || $this->moderate(
+            $id, ['pending_email', 'pending_manager', 'rejected'], 'activate', 'active',
+            ['rejection_reason' => null, 'approved_by' => $adminId, 'approved_at' => $now->format('Y-m-d H:i:s')], $audit,
+        );
+    }
+
+    /**
+     * Deletes an account logically: it can no longer log in and leaves every
+     * list. Refused while its holder has active work.
+     *
+     * @return string|null null when done, otherwise why it was refused
+     */
+    public function remove(int $id, int $adminId, DateTimeImmutable $now, AuditLog $audit): ?string
+    {
+        return $this->transaction(function () use ($id, $adminId, $now, $audit): ?string {
+            $stmt = $this->db->prepare('SELECT `username`, `email`, `full_name`, `role`, `institution_id`, `status` FROM `account` WHERE `id` = ? AND `deleted_at` IS NULL FOR UPDATE');
+            $stmt->execute([$id]);
+            $account = $stmt->fetch();
+            if ($account === false) {
+                return 'Ce compte n\'existe plus.';
+            }
+            $work = (new Usages($this->db))->describe(Usages::activeWork('`holder_id` = ?', '`holder_id` = ?'), $id);
+            if ($work !== null) {
+                return "Ce porteur a encore du travail en cours : $work.";
+            }
+            $this->db->prepare('UPDATE `account` SET `deleted_at` = ?, `deleted_by` = ? WHERE `id` = ?')->execute([$now->format('Y-m-d H:i:s'), $adminId, $id]);
+            $audit->record('soft_delete', 'account', $id, $account, null);
+            return null;
+        });
+    }
+
+    /**
+     * Moves an account from one of the statuses $from to another, setting $extra
+     * columns, and audit-logs what changed. The row is locked, so two people
+     * clicking at once cannot both succeed. False when the account was not in $from.
+     *
+     * @param string[] $from
+     * @param array<string, string|int|null> $extra Column => value, written with the status and logged as new values (never a secret).
+     */
+    private function moderate(int $id, array $from, string $action, string $to, array $extra, AuditLog $audit): bool
     {
         return $this->transaction(function () use ($id, $from, $action, $to, $extra, $audit): bool {
-            $stmt = $this->db->prepare('SELECT `status` FROM `account` WHERE `id` = ? AND `deleted_at` IS NULL FOR UPDATE');
+            $stmt = $this->db->prepare('SELECT `status`, `rejection_reason`, `approved_by`, `approved_at` FROM `account` WHERE `id` = ? AND `deleted_at` IS NULL FOR UPDATE');
             $stmt->execute([$id]);
-            if ($stmt->fetchColumn() !== $from) {
+            $current = $stmt->fetch();
+            if ($current === false || !in_array($current['status'], $from, true)) {
                 return false;
             }
             $columns = ['status' => $to] + $extra;
@@ -378,8 +527,12 @@ final class Account extends Model
             $stmt = $this->db->prepare("UPDATE `account` SET $sets WHERE `id` = ?");
             $stmt->execute([...array_values($columns), $id]);
 
-            $logged = ['status' => $to] + array_diff_key($extra, ['approved_by' => 1, 'approved_at' => 1]);
-            $audit->record($action, 'account', $id, ['status' => $from], $logged);
+            // Who approved and when is what the entry itself says.
+            $logged = array_filter(
+                array_diff_key($columns, ['approved_by' => 1, 'approved_at' => 1]),
+                fn(mixed $value, string $column) => $value !== $current[$column], ARRAY_FILTER_USE_BOTH,
+            );
+            $audit->record($action, 'account', $id, array_intersect_key($current, $logged), $logged);
             return true;
         });
     }

@@ -12,7 +12,7 @@ final class HelpNeedAnalysis extends AnalysisModel
 {
     private const FROM = '
         FROM `help_request` h
-        JOIN `account` a ON a.`id` = h.`holder_id`
+        LEFT JOIN `account` a ON a.`id` = h.`holder_id` AND a.`deleted_at` IS NULL
         JOIN `institution` i ON i.`id` = h.`institution_id`
         LEFT JOIN `intention` n ON n.`id` = h.`intention_id`
         LEFT JOIN `project` pr ON pr.`id` = h.`project_id`';

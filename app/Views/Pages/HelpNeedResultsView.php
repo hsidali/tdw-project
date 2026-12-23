@@ -28,7 +28,7 @@ final class HelpNeedResultsView extends View
                 $r['intention_id'] === null
                     ? new LinkView(Url::to('project', 'show', ['id' => $r['project_id']]), $r['parent_title'])
                     : new LinkView(Url::to('intention', 'show', ['id' => $r['intention_id']]), $r['parent_title']),
-                new ElementView('div', ($r['intention_id'] === null ? 'Projet' : 'Intention') . ' · ' . $r['holder_name'], 'small text-body-secondary'),
+                new ElementView('div', ($r['intention_id'] === null ? 'Projet' : 'Intention') . ' · ' . ($r['holder_name'] ?? '—'), 'small text-body-secondary'),
             ],
             'Établissement' => fn(array $r) => $r['institution'],
             'Besoin' => fn(array $r) => HelpRequest::NEEDS[$r['help_need']],

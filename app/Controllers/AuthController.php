@@ -161,12 +161,7 @@ final class AuthController extends Controller
 
         $this->request->session->regenerateId();
         $this->request->session->remove(Csrf::FIELD); // a new CSRF token for the new login
-        $this->request->session->set('account', [
-            'id'             => $account['id'],
-            'username'       => $account['username'],
-            'role'           => $account['role'],
-            'institution_id' => $account['institution_id'],
-        ]);
+        $this->request->session->set('account', $accounts->forSession($account['id']));
         $accounts->recordLogin($account['id'], $this->app->clock()->now());
         $this->auditLog()->record('login', 'account', $account['id']);
         return $this->redirect(Url::to('home'));
@@ -184,7 +179,7 @@ final class AuthController extends Controller
             'pending_email'   => 'Votre compte n\'est pas encore actif : confirmez d\'abord votre adresse e-mail avec le lien reçu.',
             'pending_manager' => 'Votre compte attend la validation du gestionnaire de votre établissement.',
             'rejected'        => 'Votre inscription a été refusée. Motif : ' . ($account['rejection_reason'] ?? 'non précisé') . '.',
-            'suspended'       => 'Votre compte est suspendu. Contactez le gestionnaire de votre établissement.',
+            'suspended'       => 'Votre compte est suspendu. Contactez le gestionnaire de votre établissement ou l\'administrateur de la plateforme.',
             default           => self::WRONG_CREDENTIALS,
         };
     }

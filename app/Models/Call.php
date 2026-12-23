@@ -10,7 +10,7 @@ use DateTimeImmutable;
  * backticks). Whether a call is open is computed from its deadline and
  * today's date, never stored.
  */
-final class Call extends ReferenceModel
+final class Call extends ReferenceModel implements Mergeable
 {
     public const TABLE = 'call';
     public const TITLE = 'Appels';
@@ -18,6 +18,7 @@ final class Call extends ReferenceModel
     public const LABEL = 'title';
     protected const ORDER = '`year` DESC, `title` COLLATE utf8mb4_unicode_ci';
     protected const HAS_CREATOR = true;
+    public const MERGE_KIND = 'call';
 
     public function fields(): array
     {
@@ -34,7 +35,7 @@ final class Call extends ReferenceModel
 
     protected function usages(): array
     {
-        return self::activeWork('`call_id` = ?', '`call_id` = ?');
+        return Usages::activeWork('`call_id` = ?', '`call_id` = ?');
     }
 
     /** The calls of a deleted program are hidden with it. */
@@ -61,6 +62,56 @@ final class Call extends ReferenceModel
         $stmt = $this->db->prepare('SELECT EXISTS (SELECT 1 FROM `project` WHERE `call_id` = ?) OR EXISTS (SELECT 1 FROM `intention` WHERE `call_id` = ?)');
         $stmt->execute([$id, $id]);
         return (bool) $stmt->fetchColumn();
+    }
+
+    public function mergeChoices(): array
+    {
+        $choices = [];
+        foreach ($this->db->query(
+            'SELECT c.`id`, c.`title`, c.`year`, COALESCE(NULLIF(p.`acronym`, \'\'), p.`name`) AS `program`,
+                    (SELECT COUNT(*) FROM `project` pr WHERE pr.`call_id` = c.`id`) AS `projects`
+             FROM `call` c JOIN `funding_program` p ON p.`id` = c.`program_id`
+             WHERE c.`deleted_at` IS NULL AND p.`deleted_at` IS NULL
+             ORDER BY `program` COLLATE utf8mb4_unicode_ci, c.`year` DESC, c.`title` COLLATE utf8mb4_unicode_ci, c.`id`'
+        ) as $r) {
+            $choices[$r['id']] = "{$r['program']} · {$r['title']} ({$r['year']}) · {$r['projects']} projet" . ($r['projects'] > 1 ? 's' : '');
+        }
+        return $choices;
+    }
+
+    /**
+     * Moves every project and intention of the duplicate to the call kept,
+     * whatever their state, then deletes the duplicate logically. Both calls
+     * must be of the same program: a project's program is its call's.
+     */
+    public function merge(int $keepId, int $duplicateId, int $accountId, DateTimeImmutable $now, AuditLog $audit): ?string
+    {
+        return $this->transaction(function () use ($keepId, $duplicateId, $accountId, $now, $audit): ?string {
+            // Always locked in the same order, so two merges cannot block each other.
+            $first = $this->lock(min($keepId, $duplicateId));
+            $second = $this->lock(max($keepId, $duplicateId));
+            if ($first === null || $second === null || $keepId === $duplicateId) {
+                return 'Choisissez deux appels différents.';
+            }
+            if ($first['program_id'] !== $second['program_id']) {
+                return 'Ces deux appels ne sont pas du même programme de financement : ils ne peuvent pas être fusionnés.';
+            }
+            $moved = [];
+            foreach (['project', 'intention'] as $table) {
+                $stmt = $this->db->prepare("SELECT `id` FROM `$table` WHERE `call_id` = ? ORDER BY `id` FOR UPDATE");
+                $stmt->execute([$duplicateId]);
+                $ids = $stmt->fetchAll(\PDO::FETCH_COLUMN);
+                // updated_at stays: it says when the holder last worked on it (see Project::needingFollowUp).
+                $this->db->prepare("UPDATE `$table` SET `call_id` = ?, `updated_at` = `updated_at` WHERE `call_id` = ?")->execute([$keepId, $duplicateId]);
+                foreach ($ids as $id) {
+                    $audit->record('update', $table, $id, ['call_id' => $duplicateId], ['call_id' => $keepId]);
+                }
+                $moved[$table . 's'] = count($ids);
+            }
+            $refusal = $this->remove($duplicateId, $accountId, $now, $audit);
+            $audit->record('merge', self::TABLE, $keepId, null, ['duplicate_id' => $duplicateId] + $moved);
+            return $refusal;
+        });
     }
 
     /**

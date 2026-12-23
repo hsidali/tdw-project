@@ -112,6 +112,10 @@ _Avoid_: Soft-deleted (in prose), removed, trashed
 An institution no longer offered to new holders, while its accounts, projects and statistics stay as they are. The way out when it can't be logically deleted.
 _Avoid_: Disabled, suspended (that word belongs to accounts), archived
 
+**Merge**:
+Joining two records of the same call, or of the same partner: the projects (and, for a call, the intentions) of the duplicate move to the one that is kept, and the duplicate is logically deleted.
+_Avoid_: Deduplication, fusion (in code), replace
+
 **Audit log**:
 The superadmin-only record of every change and security event, with who did it and when.
 _Avoid_: History (that word belongs to project history), activity log
@@ -137,6 +141,10 @@ _Avoid_: Active call, current call
 **Closed call**:
 A call whose deadline has passed.
 _Avoid_: Expired call, past call
+
+**Unlisted call**:
+A call a holder couldn't find in the list, given as free text on the project until the admin links it to a real call.
+_Avoid_: Other call (in prose), custom call, unknown call
 
 **Budget estimate**:
 An approximate amount the holder expects to ask for. Only requested when the funding program doesn't fix the amounts itself.

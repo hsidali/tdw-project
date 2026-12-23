@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Controllers\AccountController;
 use App\Controllers\AdminController;
 use App\Controllers\AnalysisController;
 use App\Controllers\AuthController;
@@ -12,6 +13,8 @@ use App\Controllers\IntentionController;
 use App\Controllers\LogoController;
 use App\Controllers\ManagerController;
 use App\Controllers\MapController;
+use App\Controllers\MergeController;
+use App\Controllers\OtherController;
 use App\Controllers\PartnerController;
 use App\Controllers\ProjectController;
 use App\Controllers\ProfileController;
@@ -96,6 +99,17 @@ return [
     'call/new'      => [CallController::class, 'new', ['GET', 'POST'], 'call.create'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
     'admin/setting' => [AdminController::class, 'setting', ['GET', 'POST'], 'admin.panel'],
+    'account/index'    => [AccountController::class, 'index', ['GET'], 'admin.panel'],
+    'account/new'      => [AccountController::class, 'new', ['GET', 'POST'], 'admin.panel'],
+    'account/results'  => [AccountController::class, 'results', ['GET'], 'admin.panel'],
+    'account/assign'   => [AccountController::class, 'assign', ['GET', 'POST'], 'admin.panel'],
+    'account/activate' => [AccountController::class, 'activate', ['POST'], 'admin.panel'],
+    'account/suspend'  => [AccountController::class, 'suspend', ['POST'], 'admin.panel'],
+    'account/delete'   => [AccountController::class, 'delete', ['POST'], 'admin.panel'],
+    'merge/index'      => [MergeController::class, 'index', ['GET', 'POST'], 'admin.panel'],
+    'other/index'      => [OtherController::class, 'index', ['GET'], 'admin.panel'],
+    'other/create'     => [OtherController::class, 'create', ['GET', 'POST'], 'admin.panel'],
+    'other/link'       => [OtherController::class, 'link', ['POST'], 'admin.panel'],
     'reference/index'  => [ReferenceController::class, 'index', ['GET'], 'admin.panel'],
     'reference/new'    => [ReferenceController::class, 'new', ['GET', 'POST'], 'admin.panel'],
     'reference/edit'   => [ReferenceController::class, 'edit', ['GET', 'POST'], 'admin.panel'],

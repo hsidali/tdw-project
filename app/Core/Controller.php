@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Models\AuditLog;
+use App\Models\Field;
 use App\Views\Pages\ErrorView;
 
 /** Base class of every controller. Controllers hold no SQL and no HTML. */
@@ -71,6 +72,21 @@ abstract class Controller
     protected function auditLog(): AuditLog
     {
         return $this->app->auditLog($this->request);
+    }
+
+    /**
+     * What a record form sent, trimmed.
+     *
+     * @param Field[] $fields
+     * @return array<string, string> by field name
+     */
+    protected function typedFields(array $fields): array
+    {
+        $typed = [];
+        foreach ($fields as $field) {
+            $typed[$field->name] = trim($this->request->input($field->name, ''));
+        }
+        return $typed;
     }
 
     /** The distinct ids posted as `$field[]`, in order; anything that is not a whole number is dropped. */

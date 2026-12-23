@@ -32,7 +32,7 @@ final class Institution extends ReferenceModel
     protected function usages(): array
     {
         return [
-            ...self::activeWork('`institution_id` = ?', '`institution_id` = ?'),
+            ...Usages::activeWork('`institution_id` = ?', '`institution_id` = ?'),
             ['SELECT COUNT(*) FROM `account` WHERE `institution_id` = ? AND `deleted_at` IS NULL', 'compte', 'comptes'],
         ];
     }

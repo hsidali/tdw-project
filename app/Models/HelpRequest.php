@@ -110,7 +110,7 @@ final class HelpRequest extends Model
         $stmt = $this->db->prepare(
             'SELECT h.*, a.`full_name` AS `holder_name`, COALESCE(i.`title`, p.`title`) AS `parent_title`
              FROM `help_request` h
-             JOIN `account` a ON a.`id` = h.`holder_id`
+             LEFT JOIN `account` a ON a.`id` = h.`holder_id` AND a.`deleted_at` IS NULL
              LEFT JOIN `intention` i ON i.`id` = h.`intention_id`
              LEFT JOIN `project` p ON p.`id` = h.`project_id`
              WHERE h.`institution_id` = ?' . ($status === null ? '' : ' AND h.`status` = ?') . '

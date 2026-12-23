@@ -28,8 +28,9 @@ final class PartnerShowView extends View
      * @param array{rows: array<int, array<string, mixed>>, total: int, page: int, pages: int} $projects from PartnerAnalysis::projectsOf()
      * @param array<int, array{label: string, total: int, submitted: int, accepted: int}> $institutions from PartnerAnalysis::institutionsOf()
      * @param LogoFormView|null $logoForm the form that changes the logo, for those who may; the others only see the logo
+     * @param string|null $mergeUrl the page that merges this partner into another, for those who may
      */
-    public function __construct(private array $partner, private array $projects, private array $institutions, private bool $national, private ?LogoFormView $logoForm)
+    public function __construct(private array $partner, private array $projects, private array $institutions, private bool $national, private ?LogoFormView $logoForm, private ?string $mergeUrl)
     {
     }
 
@@ -61,11 +62,13 @@ final class PartnerShowView extends View
 <h2 class="h5 mt-4">Projets</h2>
 {{projects}}
 {{logoForm}}
+{{merge}}
 <p class="mt-4">{{back}}</p>
 HTML, [
             'header' => new PageHeaderView($p['name'], $this->national ? null : 'Les projets de votre établissement avec ce partenaire.'),
             'logo' => new LogoView('partner', $p['id'], $p['logo']),
             'logoForm' => $this->logoForm ?? [],
+            'merge' => $this->mergeUrl === null ? [] : new ButtonLinkView($this->mergeUrl, 'Fusionner ce partenaire avec un autre', 'btn btn-outline-secondary'),
             'facts' => $facts,
             'institutions' => $institutions,
             'projects' => $this->projects(),
