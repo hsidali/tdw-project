@@ -13,7 +13,7 @@ final class FailureCause extends ReferenceModel
     protected const ORDER = '`is_other`, `label` COLLATE utf8mb4_unicode_ci';
 
     /** The flag that says where a cause may be chosen, by context. */
-    private const FLAGS = ['abandon' => 'applies_abandon', 'non_submission' => 'applies_non_submission', 'refusal' => 'applies_refusal'];
+    public const FLAGS = ['abandon' => 'applies_abandon', 'non_submission' => 'applies_non_submission', 'refusal' => 'applies_refusal'];
 
     public function fields(): array
     {
@@ -37,7 +37,7 @@ final class FailureCause extends ReferenceModel
 
     protected function usages(): array
     {
-        return self::activeWork(
+        return Usages::activeWork(
             '`id` IN (SELECT `project_id` FROM `project_failure_cause` WHERE `cause_id` = ?)',
             '`id` IN (SELECT `intention_id` FROM `intention_failure_cause` WHERE `cause_id` = ?)',
         );

@@ -64,7 +64,8 @@ final class StatusHistory extends Model
     private function forParent(string $parentColumn, int $parentId): array
     {
         $stmt = $this->db->prepare(
-            "SELECT h.*, a.`full_name` AS `author`
+            // The superadmin's account is hidden from everyone, its name included.
+            "SELECT h.*, IF(a.`role` = 'superadmin', 'Administration de la plateforme', a.`full_name`) AS `author`
              FROM `status_history` h JOIN `account` a ON a.`id` = h.`recorded_by`
              WHERE h.`$parentColumn` = ? ORDER BY h.`event_date`, h.`id`"
         );

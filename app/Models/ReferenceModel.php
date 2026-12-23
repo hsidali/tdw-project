@@ -31,6 +31,8 @@ abstract class ReferenceModel extends Model
     protected const HAS_CREATOR = false;
     /** Whether a record can be deactivated: kept, but no longer offered (the `is_active` column). */
     public const CAN_DEACTIVATE = false;
+    /** ?kind= of its page in MergeController, null when its records are not merged. */
+    public const MERGE_KIND = null;
     /** The kind of its logos (see Logo), null when its records have none. */
     public const LOGO_KIND = null;
 
@@ -56,8 +58,7 @@ abstract class ReferenceModel extends Model
     }
 
     /**
-     * What may still use a record. Each entry counts the rows that do (one
-     * parameter, the record's id) and names them, one and several.
+     * What may still use a record (see Usages::describe).
      *
      * @return array<int, array{0: string, 1: string, 2: string}>
      */
@@ -67,22 +68,6 @@ abstract class ReferenceModel extends Model
     protected function permanentReason(array $record): ?string
     {
         return null;
-    }
-
-    /**
-     * The usages by active work: projects not archived, and intentions not
-     * archived either and not converted (their project counts instead).
-     *
-     * @param string $project   SQL condition on `project` with one parameter, the record's id
-     * @param string $intention the same on `intention`
-     * @return array<int, array{0: string, 1: string, 2: string}>
-     */
-    protected static function activeWork(string $project, string $intention): array
-    {
-        return [
-            ["SELECT COUNT(*) FROM `project` WHERE $project AND `archived_at` IS NULL", 'projet actif', 'projets actifs'],
-            ["SELECT COUNT(*) FROM `intention` WHERE $intention AND `archived_at` IS NULL AND `status` <> 'converted'", 'intention active', 'intentions actives'],
-        ];
     }
 
     /** @return array<string, mixed>|null */
@@ -175,9 +160,10 @@ abstract class ReferenceModel extends Model
             if ($record === null) {
                 return 'Cet élément n\'existe plus.';
             }
-            $refusal = $this->permanentReason($record) ?? $this->inUse($id);
-            if ($refusal !== null) {
-                return $refusal;
+            $refusal = $this->permanentReason($record);
+            $users = (new Usages($this->db))->describe($this->usages(), $id);
+            if ($refusal !== null || $users !== null) {
+                return $refusal ?? "Encore utilisé par $users.";
             }
             $this->db->prepare('UPDATE `' . static::TABLE . '` SET `deleted_at` = ?, `deleted_by` = ? WHERE `id` = ?')
                 ->execute([$now->format('Y-m-d H:i:s'), $accountId, $id]);
@@ -193,23 +179,8 @@ abstract class ReferenceModel extends Model
         $this->change($id, ['is_active' => $active ? 1 : 0], $audit);
     }
 
-    /** « Encore utilisé par 2 projets actifs, 1 intention active. », or null when nothing uses the record. */
-    private function inUse(int $id): ?string
-    {
-        $users = [];
-        foreach ($this->usages() as [$sql, $one, $several]) {
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([$id]);
-            $count = (int) $stmt->fetchColumn();
-            if ($count > 0) {
-                $users[] = $count . ' ' . ($count > 1 ? $several : $one);
-            }
-        }
-        return $users === [] ? null : 'Encore utilisé par ' . implode(', ', $users) . '.';
-    }
-
     /** The record, locked until the end of the transaction. */
-    private function lock(int $id): ?array
+    protected function lock(int $id): ?array
     {
         $stmt = $this->db->prepare('SELECT * FROM `' . static::TABLE . '` WHERE `id` = ? AND ' . $this->visible() . ' FOR UPDATE');
         $stmt->execute([$id]);

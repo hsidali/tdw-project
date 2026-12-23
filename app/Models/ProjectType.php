@@ -22,7 +22,7 @@ final class ProjectType extends ReferenceModel
 
     protected function usages(): array
     {
-        return self::activeWork('`project_type_id` = ?', '`project_type_id` = ?');
+        return Usages::activeWork('`project_type_id` = ?', '`project_type_id` = ?');
     }
 
     /**

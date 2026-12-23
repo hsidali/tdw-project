@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-- [ ] The admin can create manager and ministry accounts. Assigning a manager to an institution that already has one is refused until the current one is replaced
-- [ ] The admin can list, filter, activate, suspend and logically delete any account (except the superadmin, which the admin never sees)
-- [ ] Merging two calls moves every project to the call that is kept and logically deletes the other; merging two partners does the same for project–partner links, without creating duplicate links
-- [ ] An "Other" review screen groups the free-text call names and "Other" cause texts by frequency, and lets the admin create a reference entry and relink the matching records
-- [ ] Every action is audit-logged
-- [ ] Tests cover the one-manager-per-institution rule, both merges (including a project linked to both partners), the superadmin being invisible to the admin, and the "Other" relinking
+- [x] The admin can create manager and ministry accounts. Assigning a manager to an institution that already has one is refused until the current one is replaced
+- [x] The admin can list, filter, activate, suspend and logically delete any account (except the superadmin, which the admin never sees)
+- [x] Merging two calls moves every project to the call that is kept and logically deletes the other; merging two partners does the same for project–partner links, without creating duplicate links
+- [x] An "Other" review screen groups the free-text call names and "Other" cause texts by frequency, and lets the admin create a reference entry and relink the matching records
+- [x] Every action is audit-logged
+- [x] Tests cover the one-manager-per-institution rule, both merges (including a project linked to both partners), the superadmin being invisible to the admin, and the "Other" relinking

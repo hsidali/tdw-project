@@ -440,7 +440,7 @@ final class ProjectController extends Controller
             return $this->partnersPage($project, $typed, 'Ce partenaire a été retiré de la plateforme : contactez un administrateur.', null, 422);
         }
         if (isset($created['existing'])) {
-            return $this->partnersPage($project, $typed, 'Un partenaire de ce nom existe déjà dans ce pays.', $created['existing'], 422);
+            return $this->partnersPage($project, $typed, 'Ce partenaire existe déjà.', $created['existing'], 422);
         }
         $error = $links->add($project['id'], $created['id'], $typed['new_role'], $this->auditLog());
         return $this->partnersDone($project, $error, 'Partenaire créé et ajouté.', $typed);

@@ -207,7 +207,7 @@ final class ProjectLifecycle extends Model
                 return 'Ce projet n\'est pas archivé.';
             }
             if ($this->usesDeletedReference($projectId)) {
-                return 'Ce projet utilise un type, un programme, un appel ou une cause d\'échec supprimé depuis : il reste archivé.';
+                return 'Le compte du porteur, ou un type, un programme, un appel ou une cause d\'échec de ce projet, a été supprimé depuis : il reste archivé.';
             }
             $this->db->prepare('UPDATE `project` SET `archived_at` = NULL, `archived_by` = NULL WHERE `id` = ?')->execute([$projectId]);
             // The non-submission causes explained this archive: the history and audit log keep them.
@@ -218,15 +218,16 @@ final class ProjectLifecycle extends Model
         });
     }
 
-    /** Deleting reference data only looks at active projects, so an archived one may have lost some. */
+    /** Deleting reference data or an account only looks at active projects, so an archived one may have lost some. */
     private function usesDeletedReference(int $projectId): bool
     {
         $stmt = $this->db->prepare(
             'SELECT 1 FROM `project` pr
+             JOIN `account` a ON a.`id` = pr.`holder_id`
              JOIN `project_type` t ON t.`id` = pr.`project_type_id`
              LEFT JOIN `funding_program` p ON p.`id` = pr.`program_id`
              LEFT JOIN `call` c ON c.`id` = pr.`call_id`
-             WHERE pr.`id` = ? AND (t.`deleted_at` IS NOT NULL OR p.`deleted_at` IS NOT NULL OR c.`deleted_at` IS NOT NULL OR EXISTS (
+             WHERE pr.`id` = ? AND (a.`deleted_at` IS NOT NULL OR t.`deleted_at` IS NOT NULL OR p.`deleted_at` IS NOT NULL OR c.`deleted_at` IS NOT NULL OR EXISTS (
                 SELECT 1 FROM `project_failure_cause` pc JOIN `failure_cause` f ON f.`id` = pc.`cause_id`
                 WHERE pc.`project_id` = pr.`id` AND pc.`context` = \'refusal\' AND f.`deleted_at` IS NOT NULL))'
         );

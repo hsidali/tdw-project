@@ -26,7 +26,7 @@ final class FundingProgram extends ReferenceModel
 
     protected function usages(): array
     {
-        return self::activeWork('`program_id` = ?', '`program_id` = ?');
+        return Usages::activeWork('`program_id` = ?', '`program_id` = ?');
     }
 
     /**

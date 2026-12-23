@@ -26,7 +26,7 @@ final class ProjectTableResultsView extends View
         $date = fn(?string $day): string|View => $day === null ? '—' : new ElementView('span', (new DateTimeImmutable($day))->format('d/m/Y'), 'text-nowrap');
         $columns = [
             'Projet' => fn(array $r) => new LinkView(Url::to('project', 'show', ['id' => $r['id']]), $r['title']),
-            'Porteur' => fn(array $r) => $r['holder_name'],
+            'Porteur' => fn(array $r) => $r['holder_name'] ?? '—',
         ];
         if ($this->national) {
             $columns['Établissement'] = fn(array $r) => $r['institution'];

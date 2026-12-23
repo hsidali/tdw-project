@@ -41,7 +41,10 @@ final class MenuView extends View
             ['Comptes à valider', 'manager', 'accounts', 'institution.manage'],
             ['Créer un appel', 'call', 'new', 'call.create'],
             ['Mon établissement', 'manager', 'settings', 'institution.manage'],
+            ['Comptes', 'account', 'index', 'admin.panel'],
             ['Données de référence', 'reference', 'index', 'admin.panel'],
+            ['Fusion des doublons', 'merge', 'index', 'admin.panel'],
+            ['Saisies « Autre »', 'other', 'index', 'admin.panel'],
             ['Administration', 'admin', 'index', 'admin.panel'],
         ],
     ];

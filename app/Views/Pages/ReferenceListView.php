@@ -78,6 +78,7 @@ HTML, [
         }
         $columns['Actions'] = fn(array $r) => new ElementView('div', [
             new ButtonLinkView($this->url('edit', $r), 'Modifier', 'btn btn-sm btn-outline-primary'),
+            $this->model::MERGE_KIND === null ? [] : new ButtonLinkView(Url::to('merge', 'index', ['kind' => $this->model::MERGE_KIND, 'duplicate' => $r['id']]), 'Fusionner', 'btn btn-sm btn-outline-secondary'),
             $this->activation($r),
             $this->button('delete', $r, 'Supprimer', 'btn btn-sm btn-outline-danger', 'Supprimer « ' . $r[$this->model::LABEL] . ' » ? Cet élément ne sera plus visible nulle part.'),
         ], 'd-flex gap-2');
