@@ -80,7 +80,7 @@ Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/
 | An account status | `new StatusPillView('active')`: a coloured pill that always writes the status in words |
 | A list given as data (columns and rows) | `new DataTableView(['Nom' => fn(array $r) => $r['name']], $rows, $caption, $emptyMessage)`; page links with `new PaginationView($page, $pages, $url)` |
 | A plain link, a checkbox | `new LinkView($href, $label)`, `new CheckboxFieldView('archived', 'Inclure…', $checked)` |
-| A dashboard figure, a chart | `new StatCardView('submitted', 'Projets soumis', $hint)`, `new ChartCardView('chart-x', 'Titre', $note)`; the script fills them, with the numbers in a table under each chart |
+| A dashboard figure, a chart | `new StatCardView('submitted', 'Soumis', $hint, $tone)`, `new RateCardView(…)`, `new ChartCardView('chart-x', 'Titre', $note, 'col-lg-6', [new SwitchView('group', 'Répartir par', $choices)])`; the script fills them. Every chart has a "Tableau" button showing its numbers. One colour per thing counted: the `.tone-*` classes and the top of `dashboard.js` hold the same values |
 | Nothing to list | `new EmptyStateView('Aucun …')` |
 | A new menu entry | one line in `MenuView::ENTRIES`: label, controller, action, ability |
 

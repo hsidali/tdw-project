@@ -4,42 +4,54 @@ declare(strict_types=1);
 namespace App\Views\Components\Chart;
 
 use App\Core\View;
-use App\Views\Components\Form\AttributeView;
 
 /**
- * The empty frame of one chart: title, note, canvas and "Voir les chiffres".
- * assets/js/dashboard.js finds it by its id, draws the chart and writes the
- * same numbers in a table, for those who cannot read the drawing.
+ * The empty card of one chart: title, note, optional switches, and a button
+ * that shows the numbers as a table instead of the drawing.
+ * assets/js/dashboard.js finds it by its id and fills it.
  */
 final class ChartCardView extends View
 {
-    /** @param bool|null $national null for a chart always shown; otherwise it only makes sense nationwide, and this says whether we are */
+    /**
+     * @param string             $column   Bootstrap column of the card, such as 'col-lg-6'
+     * @param array<int, View>   $switches the SwitchViews above the chart
+     * @param bool               $legend   true for a list beside the chart instead of the chart's own legend
+     */
     public function __construct(
         private string $id,
         private string $title,
         private string $note,
-        private bool $wide = false,
-        private ?bool $national = null,
+        private string $column = 'col-lg-6',
+        private array $switches = [],
+        private bool $legend = false,
     ) {
     }
 
     public function render(): string
     {
-        $attributes = $this->national === null ? [] : [new AttributeView('data-national-only', true)];
-        if ($this->national === false) {
-            $attributes[] = new AttributeView('hidden', true);
-        }
         return $this->fill(<<<'HTML'
-<section class="{{class}}" id="{{id}}" aria-labelledby="{{id}}-title"{{attributes}}>
-    <h2 class="h5" id="{{id}}-title">{{title}}</h2>
-    <p class="small text-body-secondary">{{note}}</p>
-    <div class="chart-box"><canvas role="img" aria-label="{{title}}"></canvas></div>
-    <p class="chart-empty" hidden>Aucune donnée pour cette sélection.</p>
-    <details class="chart-numbers"><summary>Voir les chiffres</summary><div class="table-responsive"></div></details>
-</section>
+<div class="{{column}}">
+    <section class="card chart-card h-100" id="{{id}}" aria-labelledby="{{id}}-title">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <h2 class="chart-title" id="{{id}}-title">{{title}}</h2>
+                <button type="button" class="btn btn-sm btn-light chart-toggle" aria-pressed="false" aria-label="Tableau : {{title}}">Tableau</button>
+            </div>
+            <p class="chart-note">{{note}}</p>
+            <div class="d-flex flex-wrap gap-2 chart-switches">{{switches}}</div>
+            <div class="chart-area{{legendClass}}">
+                <div class="chart-box"><canvas role="img" aria-label="{{title}}"></canvas></div>
+                {{legend}}
+            </div>
+            <div class="chart-table table-responsive" hidden></div>
+            <p class="chart-empty" hidden>Aucune donnée pour cette sélection.</p>
+        </div>
+    </section>
+</div>
 HTML, [
-            'id' => $this->id, 'title' => $this->title, 'note' => $this->note, 'attributes' => $attributes,
-            'class' => 'chart-card' . ($this->wide ? ' chart-card-wide' : ''),
+            'id' => $this->id, 'title' => $this->title, 'note' => $this->note, 'column' => $this->column, 'switches' => $this->switches,
+            'legendClass' => $this->legend ? ' chart-area-legend' : '',
+            'legend' => $this->legend ? new ChartLegendView() : [],
         ]);
     }
 }
