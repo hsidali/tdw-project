@@ -12,6 +12,7 @@ use App\Views\Components\Table\DataTableView;
 use App\Views\Components\Table\PagedTableView;
 use App\Views\Components\Ui\ElementView;
 use App\Views\Components\Ui\LinkView;
+use App\Views\Components\Ui\LogoView;
 use App\Views\Components\Ui\PageHeaderView;
 use App\Views\Components\Ui\StatusPillView;
 use DateTimeImmutable;
@@ -26,8 +27,9 @@ final class PartnerShowView extends View
      * @param array<string, mixed> $partner a row of Partner::details()
      * @param array{rows: array<int, array<string, mixed>>, total: int, page: int, pages: int} $projects from PartnerAnalysis::projectsOf()
      * @param array<int, array{label: string, total: int, submitted: int, accepted: int}> $institutions from PartnerAnalysis::institutionsOf()
+     * @param LogoFormView|null $logoForm the form that changes the logo, for those who may; the others only see the logo
      */
-    public function __construct(private array $partner, private array $projects, private array $institutions, private bool $national)
+    public function __construct(private array $partner, private array $projects, private array $institutions, private bool $national, private ?LogoFormView $logoForm)
     {
     }
 
@@ -52,14 +54,18 @@ final class PartnerShowView extends View
 
         return $this->fill(<<<'HTML'
 {{header}}
+{{logo}}
 <dl class="row">{{facts}}</dl>
 <h2 class="h5 mt-4">Établissements algériens impliqués</h2>
 {{institutions}}
 <h2 class="h5 mt-4">Projets</h2>
 {{projects}}
+{{logoForm}}
 <p class="mt-4">{{back}}</p>
 HTML, [
             'header' => new PageHeaderView($p['name'], $this->national ? null : 'Les projets de votre établissement avec ce partenaire.'),
+            'logo' => new LogoView('partner', $p['id'], $p['logo']),
+            'logoForm' => $this->logoForm ?? [],
             'facts' => $facts,
             'institutions' => $institutions,
             'projects' => $this->projects(),

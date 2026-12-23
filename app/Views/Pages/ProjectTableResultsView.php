@@ -34,7 +34,7 @@ final class ProjectTableResultsView extends View
         $columns += [
             'Programme' => fn(array $r) => $r['program'] ?? '—',
             'Appel' => fn(array $r) => $r['call_title'] ?? '—',
-            'Type' => fn(array $r) => $r['type_label'],
+            'Type' => fn(array $r) => $r['type_label'] ?? '—',
             'Portée' => fn(array $r) => new ScopeTagView(ProjectFilters::SCOPES[$r['scope']]),
             'État' => fn(array $r) => [new StatusPillView($r['status']), $r['archived_at'] === null ? [] : [' ', new StatusPillView('archived')]],
             'Soumis le' => fn(array $r) => $date($r['submitted_at']),

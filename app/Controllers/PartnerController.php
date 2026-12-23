@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Core\Csrf;
 use App\Core\Response;
 use App\Models\AnalysisFilters;
 use App\Models\Country;
@@ -13,6 +14,7 @@ use App\Models\Partner;
 use App\Models\PartnerAnalysis;
 use App\Models\Region;
 use App\Views\Pages\ErrorView;
+use App\Views\Pages\LogoFormView;
 use App\Views\Pages\PartnerAnalysisView;
 use App\Views\Pages\PartnerFiltersView;
 use App\Views\Pages\PartnerRankingView;
@@ -83,6 +85,7 @@ final class PartnerController extends Controller
         return $this->page($partner['name'], new PartnerShowView(
             $partner, $analysis->projectsOf((int) $id, $this->pageNumber()), $analysis->institutionsOf((int) $id),
             $this->ownInstitutionOnly() === null,
+            $this->can('admin.panel') ? new LogoFormView(Csrf::token($this->request->session), 'partner', $partner['id'], $partner['logo']) : null,
         ));
     }
 

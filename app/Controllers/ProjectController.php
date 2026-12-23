@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Csrf;
+use App\Core\FileStorage;
 use App\Core\Response;
 use App\Core\Url;
 use App\Models\Account;
@@ -199,7 +200,7 @@ final class ProjectController extends Controller
         $typed = ['doc_type' => $this->request->input('doc_type', '')];
         $file = $this->request->files['document'] ?? [];
         $error = (new ProjectDocument($this->app->db()))->add(
-            $project['id'], $typed['doc_type'], is_array($file) ? $file : [], $this->app->uploadDir(),
+            $project['id'], $typed['doc_type'], is_array($file) ? $file : [], new FileStorage($this->app->uploadDir()),
             $this->app->clock()->now(), $this->request->account()['id'], $this->auditLog(),
         );
         if ($error !== null) {
@@ -231,7 +232,7 @@ final class ProjectController extends Controller
         if ($document instanceof Response) {
             return $document;
         }
-        $path = $this->app->uploadDir() . DIRECTORY_SEPARATOR . 'projects' . DIRECTORY_SEPARATOR . $document['project_id'] . DIRECTORY_SEPARATOR . $document['stored_name'];
+        $path = (new FileStorage($this->app->uploadDir()))->path(ProjectDocument::folder((int) $document['project_id']), $document['stored_name']);
         if (!is_file($path)) {
             return $this->notFound('Le fichier de ce document est introuvable.');
         }

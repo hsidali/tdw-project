@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Core\Model;
 use DateTimeImmutable;
 
 /**
@@ -11,8 +10,59 @@ use DateTimeImmutable;
  * backticks). Whether a call is open is computed from its deadline and
  * today's date, never stored.
  */
-final class Call extends Model
+final class Call extends ReferenceModel
 {
+    public const TABLE = 'call';
+    public const TITLE = 'Appels';
+    public const SINGULAR = 'Appel';
+    public const LABEL = 'title';
+    protected const ORDER = '`year` DESC, `title` COLLATE utf8mb4_unicode_ci';
+    protected const HAS_CREATOR = true;
+
+    public function fields(): array
+    {
+        return [
+            new Field('program_id', 'Programme de financement', 'choice', options: (new FundingProgram($this->db))->options(), listed: true),
+            new Field('title', 'Titre', max: 255, listed: true),
+            new Field('year', 'Année', 'number', min: 2000, max: 2100, listed: true),
+            new Field('opens_at', 'Date d\'ouverture', 'date', required: false),
+            new Field('deadline', 'Date limite', 'date', required: false, listed: true, hint: 'Laissez vide si l\'appel n\'a pas de date limite.'),
+            new Field('results_expected_at', 'Résultats attendus le', 'date', required: false),
+            new Field('description', 'Description', 'textarea', required: false, max: 5000, nullable: true),
+        ];
+    }
+
+    protected function usages(): array
+    {
+        return self::activeWork('`call_id` = ?', '`call_id` = ?');
+    }
+
+    /** The calls of a deleted program are hidden with it. */
+    protected function visible(): string
+    {
+        return '`deleted_at` IS NULL AND `program_id` IN (SELECT `id` FROM `funding_program` WHERE `deleted_at` IS NULL)';
+    }
+
+    /** The dates follow each other, and a call already chosen keeps its program: the project's program must stay the call's. */
+    protected function conflicts(array $values, ?int $id): array
+    {
+        $errors = [];
+        if ($values['opens_at'] !== null && $values['deadline'] !== null && $values['deadline'] < $values['opens_at']) {
+            $errors['deadline'] = 'La date limite ne peut pas précéder la date d\'ouverture.';
+        }
+        if ($id !== null && $this->find($id)['program_id'] !== $values['program_id'] && $this->isChosen($id)) {
+            $errors['program_id'] = 'Des projets ou des intentions ont choisi cet appel : son programme ne change plus.';
+        }
+        return $errors;
+    }
+
+    private function isChosen(int $id): bool
+    {
+        $stmt = $this->db->prepare('SELECT EXISTS (SELECT 1 FROM `project` WHERE `call_id` = ?) OR EXISTS (SELECT 1 FROM `intention` WHERE `call_id` = ?)');
+        $stmt->execute([$id, $id]);
+        return (bool) $stmt->fetchColumn();
+    }
+
     /**
      * The open calls on $today: deadline that day or later, or no deadline.
      * Nearest deadline first, calls without a deadline last. Logically
@@ -35,24 +85,6 @@ final class Call extends Model
         );
         $stmt->execute([$today->format('Y-m-d')]);
         return $stmt->fetchAll();
-    }
-
-    /**
-     * Creates a call, national like every call, and records who created it.
-     * The inputs are already checked by the controller.
-     *
-     * @return int the new call's id
-     */
-    public function create(int $programId, string $title, int $year, ?string $opensAt, ?string $deadline, int $creatorId, DateTimeImmutable $now, AuditLog $audit): int
-    {
-        return $this->transaction(function () use ($programId, $title, $year, $opensAt, $deadline, $creatorId, $now, $audit): int {
-            $this->db->prepare(
-                'INSERT INTO `call` (`program_id`, `title`, `year`, `opens_at`, `deadline`, `created_by`, `created_at`) VALUES (?, ?, ?, ?, ?, ?, ?)'
-            )->execute([$programId, $title, $year, $opensAt, $deadline, $creatorId, $now->format('Y-m-d H:i:s')]);
-            $id = (int) $this->db->lastInsertId();
-            $audit->record('create', 'call', $id, null, ['program_id' => $programId, 'title' => $title, 'year' => $year, 'opens_at' => $opensAt, 'deadline' => $deadline]);
-            return $id;
-        });
     }
 
     /**

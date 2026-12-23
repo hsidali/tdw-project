@@ -64,9 +64,9 @@ final class ProjectTable extends Model
         return 'FROM `project` pr
              JOIN `account` a ON a.`id` = pr.`holder_id`
              JOIN `institution` i ON i.`id` = pr.`institution_id`
-             JOIN `project_type` t ON t.`id` = pr.`project_type_id`
-             LEFT JOIN `funding_program` p ON p.`id` = pr.`program_id`
-             LEFT JOIN `call` c ON c.`id` = pr.`call_id`';
+             LEFT JOIN `project_type` t ON t.`id` = pr.`project_type_id` AND t.`deleted_at` IS NULL
+             LEFT JOIN `funding_program` p ON p.`id` = pr.`program_id` AND p.`deleted_at` IS NULL
+             LEFT JOIN `call` c ON c.`id` = pr.`call_id` AND c.`deleted_at` IS NULL';
     }
 
     /** @return array{0: string, 1: array<int, mixed>} the WHERE clause and its parameters */

@@ -3,23 +3,57 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Core\Model;
-
-/** Institutions (table `institution`): the sign-up choices and the validation mode. */
-final class Institution extends Model
+/** Institutions (table `institution`). Its manager and its validation mode are not in the admin's form. */
+final class Institution extends ReferenceModel
 {
+    public const TABLE = 'institution';
+    public const TITLE = 'Établissements';
+    public const SINGULAR = 'Établissement';
+    public const CAN_DEACTIVATE = true;
+    public const LOGO_KIND = 'institution';
+    public const TYPES = ['university' => 'Université', 'school' => 'École', 'research_center' => 'Centre de recherche', 'other' => 'Autre'];
+
+    public function fields(): array
+    {
+        return [
+            new Field('name', 'Nom', max: 255, listed: true),
+            new Field('acronym', 'Sigle', required: false, max: 32, listed: true),
+            new Field('type', 'Type', 'choice', options: self::TYPES, listed: true),
+            new Field('region_id', 'Région', 'choice', options: (new Region($this->db))->options(), listed: true),
+            new Field('wilaya_id', 'Wilaya', 'choice', options: (new Wilaya($this->db))->options(), listed: true),
+            new Field('city', 'Ville', required: false, max: 100),
+            new Field('address', 'Adresse', required: false, max: 255),
+            new Field('lat', 'Latitude', 'decimal', required: false, min: -90, max: 90, hint: 'Par exemple 36.705.'),
+            new Field('lng', 'Longitude', 'decimal', required: false, min: -180, max: 180),
+        ];
+    }
+
+    /** Its accounts count too: they could still declare work in a deleted institution. */
+    protected function usages(): array
+    {
+        return [
+            ...self::activeWork('`institution_id` = ?', '`institution_id` = ?'),
+            ['SELECT COUNT(*) FROM `account` WHERE `institution_id` = ? AND `deleted_at` IS NULL', 'compte', 'comptes'],
+        ];
+    }
+
+    protected function conflicts(array $values, ?int $id): array
+    {
+        return ($values['lat'] === null) === ($values['lng'] === null) ? [] : ['lng' => 'Donnez la latitude et la longitude, ou aucune des deux.'];
+    }
+
     /**
      * The institutions a new holder may choose, by name: not deleted, active.
      *
-     * @return array<int, array{id: int, acronym: string, name: string}>
+     * @return array<int, array{id: int, acronym: string, name: string, logo_path: ?string}>
      */
     public function selectable(): array
     {
         $rows = $this->db->query(
-            'SELECT `id`, `acronym`, `name` FROM `institution`
+            'SELECT `id`, `acronym`, `name`, `logo_path` FROM `institution`
              WHERE `deleted_at` IS NULL AND `is_active` = 1 ORDER BY `acronym`, `name`'
         )->fetchAll();
-        return array_map(fn(array $r) => ['id' => (int) $r['id'], 'acronym' => $r['acronym'], 'name' => $r['name']], $rows);
+        return array_map(fn(array $r) => ['id' => (int) $r['id']] + $r, $rows);
     }
 
     /**
@@ -35,17 +69,6 @@ final class Institution extends Model
             $options[(int) $r['id']] = $r['acronym'] !== '' ? $r['acronym'] : $r['name'];
         }
         return $options;
-    }
-
-    /** @return array{id: int, acronym: string, name: string, validation_mode: string}|null */
-    public function find(int $id): ?array
-    {
-        $stmt = $this->db->prepare(
-            'SELECT `id`, `acronym`, `name`, `validation_mode` FROM `institution` WHERE `id` = ? AND `deleted_at` IS NULL'
-        );
-        $stmt->execute([$id]);
-        $row = $stmt->fetch();
-        return $row === false ? null : ['id' => (int) $row['id']] + $row;
     }
 
     /**

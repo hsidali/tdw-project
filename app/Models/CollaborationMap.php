@@ -15,7 +15,7 @@ use App\Core\Model;
 final class CollaborationMap extends Model
 {
     /** 1 to count the Algerian partners too, 0 to leave them out. */
-    private const ALGERIA = '(? = 1 OR c.`iso2` <> \'DZ\')';
+    private const ALGERIA = '(? = 1 OR c.`iso2` <> \'' . Country::ALGERIA . '\')';
 
     private const COUNTS = 'COUNT(DISTINCT pa.`id`) AS `partners`, COUNT(DISTINCT pr.`id`) AS `projects`';
 

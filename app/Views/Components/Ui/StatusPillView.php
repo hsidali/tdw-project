@@ -10,6 +10,7 @@ final class StatusPillView extends View
 {
     private const STATUSES = [
         'active'          => ['Actif', 'pill-ok'],
+        'inactive'        => ['Désactivé', 'pill-wait'],
         'suspended'       => ['Suspendu', 'pill-bad'],
         'rejected'        => ['Refusé', 'pill-bad'],
         'pending_manager' => ['En attente', 'pill-wait'],

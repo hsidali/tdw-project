@@ -3,13 +3,51 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Core\Model;
-
 /** The shared list of failure causes (table `failure_cause`). */
-final class FailureCause extends Model
+final class FailureCause extends ReferenceModel
 {
+    public const TABLE = 'failure_cause';
+    public const TITLE = 'Causes d\'échec';
+    public const SINGULAR = 'Cause d\'échec';
+    public const LABEL = 'label';
+    protected const ORDER = '`is_other`, `label` COLLATE utf8mb4_unicode_ci';
+
     /** The flag that says where a cause may be chosen, by context. */
     private const FLAGS = ['abandon' => 'applies_abandon', 'non_submission' => 'applies_non_submission', 'refusal' => 'applies_refusal'];
+
+    public function fields(): array
+    {
+        return [
+            new Field('code', 'Code', max: 32, unique: true, pattern: ['/^[a-z0-9_]+$/', 'Le code n\'a que des lettres minuscules sans accent, des chiffres et « _ ».'], hint: 'Un identifiant court, par exemple budget.'),
+            new Field('label', 'Nom', max: 100, listed: true),
+            new Field('description', 'Description', required: false, max: 255),
+            new Field('applies_abandon', 'Abandon d\'une intention', 'check', listed: true),
+            new Field('applies_non_submission', 'Projet jamais soumis', 'check', listed: true),
+            new Field('applies_refusal', 'Projet refusé', 'check', listed: true),
+        ];
+    }
+
+    /** The free-text cause stays available in every context (see permanentReason). */
+    protected function conflicts(array $values, ?int $id): array
+    {
+        $everywhere = $values['applies_abandon'] + $values['applies_non_submission'] + $values['applies_refusal'] === 3;
+        return $everywhere || $id === null || $this->find($id)['is_other'] !== 1
+            ? [] : ['label' => 'Cette cause laisse le porteur écrire la sienne : gardez les trois cases cochées.'];
+    }
+
+    protected function usages(): array
+    {
+        return self::activeWork(
+            '`id` IN (SELECT `project_id` FROM `project_failure_cause` WHERE `cause_id` = ?)',
+            '`id` IN (SELECT `intention_id` FROM `intention_failure_cause` WHERE `cause_id` = ?)',
+        );
+    }
+
+    /** Without the free-text cause, a holder whose reason is not listed could no longer answer. */
+    protected function permanentReason(array $record): ?string
+    {
+        return $record['is_other'] === 1 ? 'Cette cause laisse le porteur écrire la sienne : elle est toujours nécessaire.' : null;
+    }
 
     /**
      * The causes a holder may choose when abandoning an intention, by id.

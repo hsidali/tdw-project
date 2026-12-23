@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace App\Views\Components\Table;
 
+use App\Core\Url;
 use App\Core\View;
+use App\Views\Components\Ui\LinkView;
 
 final class SettingRowView extends View
 {
@@ -15,8 +17,8 @@ final class SettingRowView extends View
     public function render(): string
     {
         return $this->fill(
-            '<tr><td><code>{{key}}</code></td><td>{{value}}</td><td>{{description}}</td></tr>',
-            $this->setting
+            '<tr><td><code>{{key}}</code></td><td>{{value}}</td><td>{{description}}</td><td>{{edit}}</td></tr>',
+            $this->setting + ['edit' => new LinkView(Url::to('admin', 'setting', ['key' => $this->setting['key']]), 'Modifier')]
         );
     }
 }

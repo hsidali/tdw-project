@@ -79,7 +79,7 @@ final class PartnerAnalysis extends AnalysisModel
                     COALESCE(NULLIF(i.`acronym`, \'\'), i.`name`) AS `institution`, COALESCE(NULLIF(p.`acronym`, \'\'), p.`name`) AS `program`'
                 . self::FROM . '
              JOIN `institution` i ON i.`id` = pr.`institution_id`
-             LEFT JOIN `funding_program` p ON p.`id` = pr.`program_id`' . "
+             LEFT JOIN `funding_program` p ON p.`id` = pr.`program_id` AND p.`deleted_at` IS NULL' . "
              WHERE $condition AND pa.`id` = ?",
             [...$params, $partnerId], '`created_at` DESC, `id` DESC', $page,
         );

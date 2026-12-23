@@ -108,6 +108,10 @@ _Avoid_: Deleted, closed, hidden, abandoned (as a synonym)
 Hidden from everyone but the superadmin, and excluded from statistics. Applies only to reference data, accounts, partners and documents, never to projects.
 _Avoid_: Soft-deleted (in prose), removed, trashed
 
+**Deactivated**:
+An institution no longer offered to new holders, while its accounts, projects and statistics stay as they are. The way out when it can't be logically deleted.
+_Avoid_: Disabled, suspended (that word belongs to accounts), archived
+
 **Audit log**:
 The superadmin-only record of every change and security event, with who did it and when.
 _Avoid_: History (that word belongs to project history), activity log

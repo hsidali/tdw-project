@@ -12,7 +12,6 @@ use App\Models\FundingProgram;
 use App\Models\Setting;
 use App\Views\Pages\CallFormView;
 use App\Views\Pages\OpenCallsView;
-use DateTimeImmutable;
 
 final class CallController extends Controller
 {
@@ -32,52 +31,20 @@ final class CallController extends Controller
             return $this->form(['year' => $this->app->clock()->now()->format('Y')], []);
         }
 
-        $programs = (new FundingProgram($this->app->db()))->options();
+        // The same checks as the admin's form, on the fields this one asks.
+        $calls = new Call($this->app->db());
         $typed = [];
         foreach (['program_id', 'title', 'year', 'opens_at', 'deadline'] as $field) {
             $typed[$field] = trim($this->request->input($field, ''));
         }
-        $errors = [];
-        if (!ctype_digit($typed['program_id']) || !isset($programs[(int) $typed['program_id']])) {
-            $errors['program_id'] = 'Choisissez un programme de la liste.';
-        }
-        if ($typed['title'] === '') {
-            $errors['title'] = 'Le titre est obligatoire.';
-        } elseif (mb_strlen($typed['title']) > 255) {
-            $errors['title'] = 'Le titre ne dépasse pas 255 caractères.';
-        }
-        if (!ctype_digit($typed['year']) || (int) $typed['year'] < 2000 || (int) $typed['year'] > 2100) {
-            $errors['year'] = 'L\'année est comprise entre 2000 et 2100.';
-        }
-        $opens = $this->optionalDate($typed['opens_at'], 'opens_at', 'La date d\'ouverture', $errors);
-        $deadline = $this->optionalDate($typed['deadline'], 'deadline', 'La date limite', $errors);
-        if ($opens !== null && $deadline !== null && $deadline < $opens) {
-            $errors['deadline'] = 'La date limite ne peut pas précéder la date d\'ouverture.';
-        }
+        [$values, $errors] = $calls->check($typed);
         if ($errors !== []) {
             return $this->form($typed, $errors, 422);
         }
 
-        (new Call($this->app->db()))->create(
-            (int) $typed['program_id'], $typed['title'], (int) $typed['year'], $opens, $deadline,
-            $this->request->account()['id'], $this->app->clock()->now(), $this->auditLog(),
-        );
+        $calls->add($values, $this->request->account()['id'], $this->app->clock()->now(), $this->auditLog());
         $this->request->session->flash('Appel créé.');
         return $this->redirect(Url::to('call', 'open'));
-    }
-
-    /** A date typed as YYYY-MM-DD, null when empty; an error when it is not a real date. */
-    private function optionalDate(string $value, string $field, string $name, array &$errors): ?string
-    {
-        if ($value === '') {
-            return null;
-        }
-        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-        if ($date === false || $date->format('Y-m-d') !== $value) {
-            $errors[$field] = "$name n'est pas une date valide.";
-            return null;
-        }
-        return $value;
     }
 
     /** @param array<string, string> $typed */
