@@ -39,7 +39,7 @@ The email link starts with `base_url` and the mail goes through `app/Core/SmtpMa
 
 ## Permissions and audit log
 
-- `app/Core/AccessPolicy.php` is the only place that decides who may do what: `allows($account, $ability, $record)`. Each route in `app/routes.php` names the ability it needs, the menu shows an entry only if its ability is granted, and controllers call `$this->can($ability, $record)` for record-level checks. No other code compares roles.
+- `app/Core/AccessPolicy.php` is the only place that decides who may do what: `allows($account, $ability, $record)`. Each route in `app/routes.php` names the ability it needs, the menu shows an entry only if its ability is granted, and controllers call `$this->can($ability, $record)` for record-level checks. No other PHP code compares roles: `tests/RoleChecksTest.php` reads the code and fails, naming the file and line, when some does.
 - `app/Models/AuditLog.php` is the only writer of the `audit_log` table. Every write and security event goes through `record($action, $entityType, $entityId, $old, $new)`; the acting account, its role, the IP address and the time are added by the recorder. Controllers get it with `$this->auditLog()` and pass it to the model that writes; security events that change no record (login, failed login, logout) are recorded by the controller directly.
 
 ## Table of projects
@@ -205,7 +205,7 @@ If MySQL is not on `127.0.0.1:3306`, set `TDW_DB_HOST` and `TDW_DB_PORT` first, 
 
 ### Writing a test
 
-A test is a public method whose name starts with `test`, in a class that extends `Tests\Support\TestCase`, in a file `tests/*Test.php`. It talks to the application only through the request handler:
+A test is a public method whose name starts with `test`, in a class that extends `Tests\Support\TestCase`, in a file `tests/*Test.php`. It talks to the application only through the request handler (`RoleChecksTest` is the exception: it reads the code):
 
 ```php
 public function test_holder_is_refused_the_admin_page_with_403(): void
