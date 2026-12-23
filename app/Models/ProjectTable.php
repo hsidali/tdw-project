@@ -16,8 +16,6 @@ use DateTimeImmutable;
  */
 final class ProjectTable extends Model
 {
-    private const PER_PAGE = 10;
-
     /** The column behind each choice of ProjectFilters::DATES. */
     private const DATE_COLUMNS = ['created' => 'DATE(pr.`created_at`)', 'submitted' => 'pr.`submitted_at`', 'decided' => 'pr.`decision_date`'];
 
@@ -56,19 +54,9 @@ final class ProjectTable extends Model
         $newYear = $today->format('Y') . '-01-01';
         $params = array_merge([$today->format('Y-m-d'), $newYear, $newYear], $params);
 
-        $count = $this->db->prepare('SELECT COUNT(*) FROM (' . $query . ') AS `matching`');
-        $count->execute($params);
-        $total = (int) $count->fetchColumn();
-        $pages = max(1, (int) ceil($total / self::PER_PAGE));
-        $page = max(1, min($page, $pages));
-
-        $stmt = $this->db->prepare($query . '
-             ORDER BY `age_group`,
+        return $this->paginate($query, $params, '`age_group`,
                       IF(`age_group` = 0, `deadline` IS NULL, 0), IF(`age_group` = 0, `deadline`, NULL),
-                      `last_event` DESC, `id` DESC
-             LIMIT ' . self::PER_PAGE . ' OFFSET ' . ($page - 1) * self::PER_PAGE);
-        $stmt->execute($params);
-        return ['rows' => $stmt->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
+                      `last_event` DESC, `id` DESC', $page);
     }
 
     private function from(): string

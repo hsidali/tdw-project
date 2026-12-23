@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AdminController;
+use App\Controllers\AnalysisController;
 use App\Controllers\AuthController;
 use App\Controllers\CallController;
 use App\Controllers\DashboardController;
@@ -72,6 +73,14 @@ return [
     'dashboard/figures'    => [DashboardController::class, 'figures', ['GET'], 'dashboard.view'],
     'dashboard/breakdowns' => [DashboardController::class, 'breakdowns', ['GET'], 'dashboard.view'],
     'dashboard/partners'   => [DashboardController::class, 'partners', ['GET'], 'dashboard.view'],
+    'analysis/index'       => [AnalysisController::class, 'index', ['GET'], 'analysis.view'],
+    'analysis/causes'      => [AnalysisController::class, 'causes', ['GET'], 'analysis.view'],
+    'analysis/comparisons' => [AnalysisController::class, 'comparisons', ['GET'], 'analysis.view'],
+    'analysis/needs'       => [AnalysisController::class, 'needs', ['GET'], 'analysis.view'],
+    'analysis/help'             => [AnalysisController::class, 'help', ['GET'], 'help.read'],
+    'analysis/help_results'     => [AnalysisController::class, 'helpResults', ['GET'], 'help.read'],
+    'analysis/feedback'         => [AnalysisController::class, 'feedback', ['GET'], 'analysis.view'],
+    'analysis/feedback_results' => [AnalysisController::class, 'feedbackResults', ['GET'], 'analysis.view'],
     'call/new'      => [CallController::class, 'new', ['GET', 'POST'], 'call.create'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
 ];

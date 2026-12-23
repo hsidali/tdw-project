@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Views\Pages;
+namespace App\Views\Components\Ui;
 
 use App\Core\View;
 use App\Views\Components\Form\AttributeView;
 
-/** One status filter of the help requests list; the current one is marked. */
-final class HelpFilterLinkView extends View
+/** One link of a row of tabs (the pages of the analysis, the statuses of the help requests); the current one is marked. */
+final class TabLinkView extends View
 {
     public function __construct(private string $href, private string $label, private bool $current)
     {

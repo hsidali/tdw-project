@@ -28,6 +28,7 @@ final class MenuView extends View
         ['Demandes d\'aide', 'help', 'index', 'institution.manage'],
         ['Tableau des projets', 'table', 'index', 'table.view'],
         ['Tableau de bord', 'dashboard', 'index', 'dashboard.view'],
+        ['Analyse des échecs', 'analysis', 'index', 'analysis.view'],
         ['Créer un appel', 'call', 'new', 'call.create'],
         ['Mon établissement', 'manager', 'settings', 'institution.manage'],
         ['Administration', 'admin', 'index', 'admin.panel'],

@@ -297,8 +297,9 @@ abbr.chip[title] { display: inline-block; padding: .4rem .8rem; background: #fff
 .dashboard-form { display: flex; flex-wrap: wrap; gap: 0 .75rem; margin-bottom: .75rem; }
 .dashboard-form > div { flex: 1 1 10rem; min-width: 10rem; }
 
-/* One colour per thing counted, the same as in assets/js/dashboard.js. */
+/* One colour per thing counted, the same as in assets/js/charts.js. */
 .tone-intentions { --tone: #6a4ce2; }
+.tone-unexplained { --tone: #b9a8f2; }
 .tone-drafts { --tone: #8b97a6; }
 .tone-submitted { --tone: #e89f12; }
 .tone-accepted { --tone: #10a37f; }

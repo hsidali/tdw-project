@@ -6,8 +6,7 @@ namespace App\Views\Pages;
 use App\Core\Url;
 use App\Core\View;
 use App\Models\ProjectFilters;
-use App\Views\Components\Table\DataTableView;
-use App\Views\Components\Table\PaginationView;
+use App\Views\Components\Table\PagedTableView;
 use App\Views\Components\Ui\ElementView;
 use App\Views\Components\Ui\LinkView;
 use App\Views\Components\Ui\ScopeTagView;
@@ -41,14 +40,9 @@ final class ProjectTableResultsView extends View
             'Soumis le' => fn(array $r) => $date($r['submitted_at']),
             'Décision le' => fn(array $r) => $date($r['decision_date']),
         ];
-        $total = $this->found['total'];
-        return $this->fill('<p class="text-body-secondary small">{{count}}</p>{{table}}{{pages}}', [
-            'count' => $total . ($total > 1 ? ' projets' : ' projet'),
-            'table' => new DataTableView($columns, $this->found['rows'], 'Projets', 'Aucun projet ne correspond.'),
-            'pages' => new PaginationView(
-                $this->found['page'], $this->found['pages'],
-                fn(int $page) => Url::to('table', 'index', $this->filters->toQuery() + ['page' => $page]),
-            ),
-        ]);
+        return (new PagedTableView(
+            $columns, $this->found, ['projet', 'projets'], 'Projets', 'Aucun projet ne correspond.',
+            fn(int $page) => Url::to('table', 'index', $this->filters->toQuery() + ['page' => $page]),
+        ))->render();
     }
 }

@@ -8,7 +8,7 @@ use App\Core\View;
 /**
  * The empty card of one chart: title, note, optional switches, and a button
  * that shows the numbers as a table instead of the drawing.
- * assets/js/dashboard.js finds it by its id and fills it.
+ * assets/js/charts.js finds it by its id and fills it.
  */
 final class ChartCardView extends View
 {

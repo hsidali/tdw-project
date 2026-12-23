@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-- [ ] Causes are ranked for each context (abandonment, non-submission, refusal), with a "primary causes only" and an "all causes" view
-- [ ] Comparison tables and charts of causes by program and by institution
-- [ ] "Archived without reason" intentions appear as their own slice, separate from abandoned ones
-- [ ] Help needs counted by kind and by status, with the same filters
-- [ ] A ministry user can also browse the individual help requests, read-only (need, message, status, handler note, institution), nationally with the same filters and without the action buttons. Ticket 13 gives the manager the list; add a read-only ability for the ministry in the access policy
-- [ ] An evaluator-feedback view lists comments and recommendations with their project, filterable by program and institution
-- [ ] Filters for period, program, institution and region, and the same national or institution scope
-- [ ] Tests check the rankings and comparisons from known seeded data, including the primary-only view
+- [x] Causes are ranked for each context (abandonment, non-submission, refusal), with a "primary causes only" and an "all causes" view
+- [x] Comparison tables and charts of causes by program and by institution
+- [x] "Archived without reason" intentions appear as their own slice, separate from abandoned ones
+- [x] Help needs counted by kind and by status, with the same filters
+- [x] A ministry user can also browse the individual help requests, read-only (need, message, status, handler note, institution), nationally with the same filters and without the action buttons. Ticket 13 gives the manager the list; add a read-only ability for the ministry in the access policy
+- [x] An evaluator-feedback view lists comments and recommendations with their project, filterable by program and institution
+- [x] Filters for period, program, institution and region, and the same national or institution scope
+- [x] Tests check the rankings and comparisons from known seeded data, including the primary-only view
