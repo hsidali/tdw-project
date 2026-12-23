@@ -410,3 +410,7 @@ abbr.chip[title] { display: inline-block; padding: .4rem .8rem; background: #fff
 .map-popup ul { margin: 0; padding-left: 1.1rem; }
 .map-popup .leaflet-popup-content a { color: var(--tdw-brand); }
 .map-note { color: var(--tdw-muted); }
+
+/* Logos of the institutions and the partners: any size, shown small. */
+.logo { max-height: 4rem; max-width: 12rem; object-fit: contain; }
+.chip .logo { height: 1.25rem; margin-right: .4rem; vertical-align: text-bottom; }

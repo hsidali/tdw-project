@@ -118,6 +118,31 @@ The model is `PartnerAnalysis`, on the same scope and filters as the failure ana
 
 The model is `CollaborationMap`.
 
+## Administration: reference data, settings, logos
+
+`index.php?controller=reference&action=index&table=region`: the lists behind every form and filter, for the admin roles (ability `admin.panel`). `table` is `institution`, `region`, `wilaya`, `country`, `program`, `call`, `type` or `cause`. All eight share one controller (`ReferenceController`), one list (`ReferenceListView`) and one form (`RecordFormView`).
+
+What differs between tables is in their models, which extend `ReferenceModel`:
+
+- `fields()` describes the form with `Field` objects: the same description draws the field, checks what was typed and shows the value in the list.
+- `conflicts()` holds the checks between fields or with other records (a call's dates, its program once a project has chosen it).
+- `usages()` counts what still uses a record.
+
+To add a reference table: a model with its constants, `fields()` and `usages()`, and one line in `ReferenceController::TABLES`.
+
+Deleting is always logical (`deleted_at`, `deleted_by`), and the record disappears from the admin's lists too. It is refused (409) while something uses the record:
+
+| Record | Kept by |
+|---|---|
+| program, call, project type, failure cause | active projects and intentions |
+| institution | active projects and intentions, its accounts |
+| region, wilaya | institutions |
+| country | partners |
+
+Active means not archived; a converted intention does not count, its project does. The "Autre" cause is never deleted. An institution can be deactivated instead: it leaves the sign-up form and the home page, and everything else stays. An archived project's own page still names the program, call or type it had, even once deleted; the lists show a dash, and the project can't be unarchived while it uses a deleted one. A deleted record keeps its unique code.
+
+The settings (`admin/index`, then "Modifier") include the two thresholds of the "À relancer" list. Logos of institutions and partners go through `logo/upload` and `logo/show`: JPG or PNG, checked on their content and stored by `app/Core/FileStorage.php`, the same class as the documents. An institution's logo is public, a partner's needs `partner.view`.
+
 ## Front-end style guide
 
 Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/css/style.css` holds only the platform's colours (the green brand in `:root`) and small adjustments. Build every page from these pieces instead of writing new CSS:

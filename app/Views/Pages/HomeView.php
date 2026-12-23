@@ -17,6 +17,7 @@ use App\Views\Components\Home\InviteBandView;
 use App\Views\Components\Home\StatView;
 use App\Views\Components\Home\StepView;
 use App\Views\Components\Ui\EmptyStateView;
+use App\Views\Components\Ui\LogoView;
 use DateTimeImmutable;
 
 /**
@@ -126,7 +127,7 @@ HTML, [
                 : new CardGridView(array_map(fn(array $call) => new CallCardView($call, $this->today), $this->calls)),
             'programs'     => array_map(fn(array $p) => new GridCellView(new ProgramCardView($p)), $this->programs),
             'steps'        => $steps,
-            'institutions' => array_map(fn(array $i) => new InstitutionChipView($i['acronym'], $i['name']), $this->institutions),
+            'institutions' => array_map(fn(array $i) => new InstitutionChipView($i['acronym'], $i['name'], new LogoView('institution', $i['id'], $i['logo_path'])), $this->institutions),
             'faq'          => $faq,
             'invite'       => $this->loggedIn ? [] : new InviteBandView(Url::to('auth', 'signup'), Url::to('auth', 'login')),
         ]);

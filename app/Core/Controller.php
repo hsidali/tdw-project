@@ -60,6 +60,13 @@ abstract class Controller
         return ctype_digit($page) ? (int) $page : 1;
     }
 
+    /** The record asked with ?id=; 0, which no record has, when it is missing or meaningless. */
+    protected function recordId(): int
+    {
+        $id = $this->request->query('id', '');
+        return ctype_digit($id) ? (int) $id : 0;
+    }
+
     /** The audit-log recorder for this request. Every write records itself through it. */
     protected function auditLog(): AuditLog
     {

@@ -34,7 +34,7 @@ final class ProjectRowView extends View
 HTML, [
             'title'    => $p['title'],
             'scope'    => self::SCOPES[$p['scope']] ?? '—',
-            'type'     => $p['type_label'],
+            'type'     => $p['type_label'] ?? '—',
             'program'  => $p['program_acronym'] ?? '—',
             'created'  => substr($p['created_at'], 0, 10),
             'state'    => new StatusPillView($p['status']),

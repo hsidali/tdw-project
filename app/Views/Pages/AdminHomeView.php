@@ -8,7 +8,7 @@ use App\Views\Components\Table\SettingRowView;
 use App\Views\Components\Table\TableView;
 use App\Views\Components\Ui\PageHeaderView;
 
-/** Administration home: the platform settings (read-only for now). */
+/** Administration home: the platform settings, each with a link to change it. */
 final class AdminHomeView extends View
 {
     /** @param array<int, array{key: string, value: string, description: string}> $settings */
@@ -21,7 +21,7 @@ final class AdminHomeView extends View
         return $this->fill('{{header}}<h2 class="h5 mb-3">Paramètres de la plateforme</h2>{{table}}', [
             'header' => new PageHeaderView('Administration'),
             'table'  => new TableView(
-                ['Clé', 'Valeur', 'Description'],
+                ['Clé', 'Valeur', 'Description', 'Action'],
                 array_map(fn(array $s) => new SettingRowView($s), $this->settings),
                 'Paramètres de la plateforme',
                 'Aucun paramètre.',

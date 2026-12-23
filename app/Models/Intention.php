@@ -55,8 +55,8 @@ final class Intention extends Model
         $stmt = $this->db->prepare(
             'SELECT i.*, t.`label` AS `type_label`, p.`acronym` AS `program_acronym`
              FROM `intention` i
-             LEFT JOIN `project_type` t ON t.`id` = i.`project_type_id`
-             LEFT JOIN `funding_program` p ON p.`id` = i.`program_id`
+             LEFT JOIN `project_type` t ON t.`id` = i.`project_type_id` AND t.`deleted_at` IS NULL
+             LEFT JOIN `funding_program` p ON p.`id` = i.`program_id` AND p.`deleted_at` IS NULL
              WHERE i.`holder_id` = ?' . ($withArchived ? '' : ' AND i.`archived_at` IS NULL') . '
              ORDER BY i.`created_at` DESC, i.`id` DESC'
         );

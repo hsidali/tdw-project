@@ -21,7 +21,7 @@ final class FeedbackAnalysis extends AnalysisModel
              FROM `evaluation_feedback` e
              JOIN `project` pr ON pr.`id` = e.`project_id`
              JOIN `institution` i ON i.`id` = pr.`institution_id`
-             LEFT JOIN `funding_program` p ON p.`id` = pr.`program_id`
+             LEFT JOIN `funding_program` p ON p.`id` = pr.`program_id` AND p.`deleted_at` IS NULL
              WHERE $condition",
             $params, '`received_on` DESC, `id` DESC', $page,
         );

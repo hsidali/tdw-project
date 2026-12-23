@@ -63,8 +63,8 @@ final class Project extends Model
         $stmt = $this->db->prepare(
             'SELECT pr.*, t.`label` AS `type_label`, p.`acronym` AS `program_acronym`
              FROM `project` pr
-             JOIN `project_type` t ON t.`id` = pr.`project_type_id`
-             LEFT JOIN `funding_program` p ON p.`id` = pr.`program_id`
+             LEFT JOIN `project_type` t ON t.`id` = pr.`project_type_id` AND t.`deleted_at` IS NULL
+             LEFT JOIN `funding_program` p ON p.`id` = pr.`program_id` AND p.`deleted_at` IS NULL
              WHERE pr.`holder_id` = ?' . ($withArchived ? '' : ' AND pr.`archived_at` IS NULL') . '
              ORDER BY pr.`created_at` DESC, pr.`id` DESC'
         );

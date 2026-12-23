@@ -3,11 +3,32 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Core\Model;
-
-/** Funding programs (table `funding_program`), as far as the public pages show them. */
-final class FundingProgram extends Model
+/** Funding programs (table `funding_program`). */
+final class FundingProgram extends ReferenceModel
 {
+    public const TABLE = 'funding_program';
+    public const TITLE = 'Programmes de financement';
+    public const SINGULAR = 'Programme';
+    protected const HAS_CREATOR = true;
+
+    public function fields(): array
+    {
+        return [
+            new Field('name', 'Nom', max: 255, listed: true),
+            new Field('acronym', 'Sigle', required: false, max: 32, listed: true),
+            new Field('funder', 'Financeur', required: false, max: 255, listed: true),
+            new Field('budget_mode', 'Budget', 'choice', options: ['estimate' => 'Estimation demandée au porteur', 'none' => 'Montants fixés par le programme'], listed: true),
+            new Field('scope_hint', 'Portée habituelle', 'choice', required: false, options: ProjectFilters::SCOPES),
+            new Field('description', 'Description', 'textarea', required: false, max: 5000, nullable: true),
+            new Field('website', 'Site web', 'url', required: false, max: 255, nullable: true),
+        ];
+    }
+
+    protected function usages(): array
+    {
+        return self::activeWork('`program_id` = ?', '`program_id` = ?');
+    }
+
     /**
      * The programs not logically deleted, by acronym.
      *

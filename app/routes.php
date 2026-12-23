@@ -9,11 +9,13 @@ use App\Controllers\DashboardController;
 use App\Controllers\HelpController;
 use App\Controllers\HomeController;
 use App\Controllers\IntentionController;
+use App\Controllers\LogoController;
 use App\Controllers\ManagerController;
 use App\Controllers\MapController;
 use App\Controllers\PartnerController;
 use App\Controllers\ProjectController;
 use App\Controllers\ProfileController;
+use App\Controllers\ReferenceController;
 use App\Controllers\TableController;
 
 /*
@@ -93,4 +95,13 @@ return [
     'analysis/feedback_results' => [AnalysisController::class, 'feedbackResults', ['GET'], 'analysis.view'],
     'call/new'      => [CallController::class, 'new', ['GET', 'POST'], 'call.create'],
     'admin/index'   => [AdminController::class, 'index', ['GET'], 'admin.panel'],
+    'admin/setting' => [AdminController::class, 'setting', ['GET', 'POST'], 'admin.panel'],
+    'reference/index'  => [ReferenceController::class, 'index', ['GET'], 'admin.panel'],
+    'reference/new'    => [ReferenceController::class, 'new', ['GET', 'POST'], 'admin.panel'],
+    'reference/edit'   => [ReferenceController::class, 'edit', ['GET', 'POST'], 'admin.panel'],
+    'reference/delete' => [ReferenceController::class, 'delete', ['POST'], 'admin.panel'],
+    'reference/activate'   => [ReferenceController::class, 'activate', ['POST'], 'admin.panel'],
+    'reference/deactivate' => [ReferenceController::class, 'deactivate', ['POST'], 'admin.panel'],
+    'logo/show'   => [LogoController::class, 'show', ['GET'], 'public'], // a partner's logo asks for 'partner.view' in the controller
+    'logo/upload' => [LogoController::class, 'upload', ['POST'], 'admin.panel'],
 ];
