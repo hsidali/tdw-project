@@ -137,90 +137,77 @@ $(function () {
     }
 
     // ---- The pipeline ------------------------------------------------------
-    // A stream from left to right, as thick at each stage as the number that
-    // reached it. After "Soumis" it parts in two: the accepted, the refused.
-    // Chart.js draws it as lines: two for each piece, its bottom and its top,
-    // with the space between them filled.
+    // The line of the project pages: one stop per stage, as large as the number
+    // that reached it. After "Soumis" it forks to two ends, accepted and refused.
+    // Chart.js draws the rails, as lines; the stops are drawn over them.
 
-    var FLAT = 0.25; // the stream stays level this far on each side of a stage
-
-    // stops: the stages this piece goes through, each { x, top, bottom }.
-    function piece(stops, color) {
-        return ['bottom', 'top'].map(function (side) {
-            var points = [];
-            stops.forEach(function (stop) {
-                points.push({ x: stop.x - FLAT, y: stop[side] }, { x: stop.x + FLAT, y: stop[side] });
-            });
-            return {
-                data: points, backgroundColor: color, borderWidth: 0, pointRadius: 0, cubicInterpolationMode: 'monotone',
-                fill: side === 'top' ? '-1' : false // down to the line before it, the bottom
-            };
-        });
-    }
-
-    // A number in a pill of the colour of the card, like a stop on a line. half: half its height.
-    function pill(chart, number, x, y, half) {
-        var ctx = chart.ctx, words = number.toLocaleString('fr-FR'), font = '600 ' + half + 'px ' + Chart.defaults.font.family;
-        ctx.save();
-        ctx.font = font;
-        var width = Math.max(2 * half, ctx.measureText(words).width + half);
-        ctx.fillStyle = C.CARD;
-        ctx.beginPath();
-        ctx.roundRect(x - width / 2, y - half, width, 2 * half, half);
-        ctx.fill();
-        ctx.restore();
-        write(chart, words, x, y + 1, C.INK, 'center', font);
+    // A piece of the line through these points [x, y], in a pale colour.
+    function rail(points, color) {
+        return {
+            data: points.map(function (point) { return { x: point[0], y: point[1] }; }),
+            borderColor: color + '80', borderWidth: 6, pointRadius: 0, cubicInterpolationMode: 'monotone'
+        };
     }
 
     function pipeline(counts, accepted) {
+        var refused = counts.decided - accepted;
         var most = Math.max.apply(null, STAGES.map(function (stage) { return counts[stage.key]; }));
-        var refused = counts.decided - accepted, gap = most * 0.12; // on each side of the middle, between the two branches
-        var stops = STAGES.map(function (stage, x) { return { x: x, top: counts[stage.key] / 2, bottom: -counts[stage.key] / 2 }; });
-        var submitted = stops[3];
-        // Where the submitted part: in proportion to the decisions.
-        var cut = submitted.top - counts.submitted * (counts.decided ? accepted / counts.decided : 0.5);
-        var up = { x: 4, top: gap + accepted, bottom: gap }, down = { x: 4, top: -gap, bottom: -gap - refused };
-        var edge = Math.max(most / 2, up.top, -down.bottom);
+        var before = STAGES.slice(0, 4); // the stages before the fork, at x = 0, 1, 2 and 3
 
-        // The first piece is drawn last, over the others.
-        var pieces = [
-            piece([submitted], STAGES[3].color),
-            piece([{ x: 3, top: submitted.top, bottom: cut }, up], C.GREEN),
-            piece([{ x: 3, top: cut, bottom: submitted.bottom }, down], C.RED),
-            piece([stops[2], submitted], STAGES[2].color),
-            piece([stops[1], stops[2]], STAGES[1].color),
-            piece([stops[0], stops[1]], STAGES[0].color)
-        ];
+        function drawStops(chart) {
+            var ctx = chart.ctx, X = chart.scales.x, Y = chart.scales.y, phone = chart.width < 500;
+            var largest = Math.min(68, 0.44 * (X.getPixelForValue(1) - X.getPixelForValue(0)));
+            var family = 'px ' + Chart.defaults.font.family, name = '500 ' + (phone ? 11.5 : 15) + family;
+
+            // The area of a stop, not its width, follows its number.
+            function radius(count) {
+                return Math.max(phone ? 13 : 18, largest * Math.sqrt(count / most));
+            }
+
+            function stop(x, y, count, color) {
+                var r = radius(count);
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, 2 * Math.PI);
+                ctx.fillStyle = C.CARD; // hides the rail
+                ctx.fill();
+                ctx.fillStyle = color + '30';
+                ctx.fill();
+                ctx.lineWidth = phone ? 3 : 5;
+                ctx.strokeStyle = color;
+                ctx.stroke();
+                ctx.restore();
+                write(chart, count.toLocaleString('fr-FR'), x, y + 1, C.INK, 'center', '600 ' + Math.max(phone ? 13 : 17, 0.6 * r) + family);
+            }
+
+            var middle = Y.getPixelForValue(0);
+            before.forEach(function (stage, i) {
+                stop(X.getPixelForValue(i), middle, counts[stage.key], stage.color);
+                write(chart, stage.label, X.getPixelForValue(i), middle + largest + (phone ? 18 : 26), C.INK, 'center', name);
+            });
+            // side: 1 above the middle, -1 below. The name is beyond the stop.
+            [[1, accepted, 'Acceptés', C.GREEN], [-1, refused, 'Refusés', C.RED]].forEach(function (end) {
+                var side = end[0], count = end[1], x = X.getPixelForValue(4), y = Y.getPixelForValue(side);
+                stop(x, y, count, end[3]);
+                write(chart, end[2], x, y - side * (radius(count) + (phone ? 13 : 17)), C.INK, 'center', name);
+            });
+        }
+
         draw('chart-pipeline', {
             type: 'line',
-            data: { datasets: [].concat.apply([], pieces) },
+            data: { datasets: [
+                rail([[0, 0], [1, 0]], before[0].color),
+                rail([[1, 0], [2, 0]], before[1].color),
+                rail([[2, 0], [3, 0]], before[2].color),
+                rail([[3, 0], [3.2, 0], [3.72, 1], [4, 1]], C.GREEN),
+                rail([[3, 0], [3.2, 0], [3.72, -1], [4, -1]], C.RED)
+            ] },
             options: {
                 events: [], // nothing to point at: every number is written
-                layout: { padding: { top: 40, bottom: 20 } },
-                scales: { x: { type: 'linear', min: -0.4, max: 4.4, display: false }, y: { min: -edge, max: edge, display: false } },
+                scales: { x: { type: 'linear', min: -0.45, max: 4.45, display: false }, y: { min: -2.2, max: 2.2, display: false } },
                 plugins: { legend: { display: false } }
             },
-            plugins: [{
-                id: 'stops',
-                afterDatasetsDraw: function (chart) {
-                    var phone = chart.width < 500, half = phone ? 13 : 17;
-                    var font = (phone ? '11.5px ' : '14px ') + Chart.defaults.font.family;
-                    var x = function (stage) { return chart.scales.x.getPixelForValue(stage); };
-                    var y = function (value) { return chart.scales.y.getPixelForValue(value); };
-                    STAGES.forEach(function (stage, i) {
-                        write(chart, stage.label, x(i), 12, C.INK, 'center', '600 ' + font);
-                        if (stage.key !== 'decided') {
-                            pill(chart, counts[stage.key], x(i), y(0), half);
-                        }
-                    });
-                    var middleUp = y((up.top + up.bottom) / 2), middleDown = y((down.top + down.bottom) / 2);
-                    pill(chart, accepted, x(4), middleUp, half);
-                    pill(chart, refused, x(4), middleDown, half);
-                    // Outside the branch, or outside the pill when the branch is thinner.
-                    write(chart, 'Acceptés', x(4), Math.min(y(up.top), middleUp - half) - 11, C.MUTED, 'center', font);
-                    write(chart, 'Refusés', x(4), Math.max(y(down.bottom), middleDown + half) + 11, C.MUTED, 'center', font);
-                }
-            }]
+            plugins: [{ id: 'stops', afterDatasetsDraw: drawStops }]
         }, [{ key: 'count', label: 'Nombre' }], named(STAGES, counts).concat([
             { label: 'dont acceptés', count: accepted }, { label: 'dont refusés', count: refused }
         ]), 340);
