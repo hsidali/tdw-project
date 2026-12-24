@@ -18,6 +18,9 @@ final class TestDatabase
 {
     public const NAME = 'TDW_test';
 
+    /** The line of seed.sql after which the demo data starts: the tests' baseline stops there. */
+    public const DEMO_MARKER = '-- DEMO DATA';
+
     public static function config(): array
     {
         return [
@@ -29,7 +32,7 @@ final class TestDatabase
         ];
     }
 
-    /** Drops TDW_test and rebuilds it from sql/schema.sql then sql/seed.sql. */
+    /** Drops TDW_test and rebuilds it from sql/schema.sql then sql/seed.sql, without the demo data. */
     public static function rebuild(): void
     {
         $c = self::config();
@@ -43,30 +46,44 @@ final class TestDatabase
         $pdo->exec('CREATE DATABASE `' . self::NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_bin');
         $pdo->exec('USE `' . self::NAME . '`');
 
-        $root = dirname(__DIR__, 2) . '/sql/';
-        foreach (['schema.sql', 'seed.sql'] as $file) {
-            foreach (self::statements($root . $file) as $sql) {
-                try {
-                    $pdo->exec($sql);
-                } catch (\PDOException $e) {
-                    throw new RuntimeException("$file: " . $e->getMessage() . "\n" . $sql, 0, $e);
-                }
+        self::run($pdo, self::read('schema.sql'));
+        self::run($pdo, explode(self::DEMO_MARKER, self::read('seed.sql'))[0]);
+    }
+
+    /** Adds the demo data of sql/seed.sql. Only INSERT and UPDATE: a test's transaction can take it back. */
+    public static function loadDemo(PDO $pdo): void
+    {
+        self::run($pdo, explode(self::DEMO_MARKER, self::read('seed.sql'))[1] ?? '');
+    }
+
+    private static function read(string $file): string
+    {
+        $sql = file_get_contents(dirname(__DIR__, 2) . '/sql/' . $file);
+        if ($sql === false) {
+            throw new RuntimeException("Fichier introuvable : sql/$file");
+        }
+        return $sql;
+    }
+
+    private static function run(PDO $pdo, string $sql): void
+    {
+        foreach (self::statements($sql) as $statement) {
+            try {
+                $pdo->exec($statement);
+            } catch (\PDOException $e) {
+                throw new RuntimeException($e->getMessage() . "\n" . mb_substr($statement, 0, 500), 0, $e);
             }
         }
     }
 
     /**
-     * Splits an SQL file into statements. A statement ends with ";" at the
+     * Splits SQL into statements. A statement ends with ";" at the
      * end of a line. CREATE DATABASE and USE statements are skipped.
      *
      * @return string[]
      */
-    private static function statements(string $path): array
+    private static function statements(string $sql): array
     {
-        $sql = file_get_contents($path);
-        if ($sql === false) {
-            throw new RuntimeException("Fichier introuvable : $path");
-        }
         // Drop comment lines so they don't hide the start of a statement.
         $sql = preg_replace('/^\s*--.*$/m', '', $sql);
         $statements = [];
