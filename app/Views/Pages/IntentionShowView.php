@@ -5,6 +5,7 @@ namespace App\Views\Pages;
 
 use App\Core\Url;
 use App\Core\View;
+use App\Views\Components\Ui\DateView;
 use App\Models\HelpRequest;
 use App\Views\Components\Form\CsrfFieldView;
 use App\Views\Components\Table\IntentionActionView;
@@ -60,7 +61,7 @@ final class IntentionShowView extends View
         }
 
         $facts = ['Portée' => self::SCOPES[$i['scope'] ?? ''] ?? null, 'Type' => $i['type_label'], 'Programme' => $i['program_name'], 'Appel' => $i['call_title'],
-            'Établissement' => $i['institution_name'], 'Porteur' => $i['holder_name'], 'Déclarée le' => substr($i['created_at'], 0, 10)];
+            'Établissement' => $i['institution_name'], 'Porteur' => $i['holder_name'], 'Déclarée le' => new DateView($i['created_at'])];
         $rows = [];
         foreach ($facts as $label => $value) {
             $rows[] = [new ElementView('dt', $label, 'col-sm-3'), new ElementView('dd', $value ?? '—', 'col-sm-9')];

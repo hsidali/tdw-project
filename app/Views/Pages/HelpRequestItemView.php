@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Views\Pages;
 
 use App\Core\View;
+use App\Views\Components\Ui\DateView;
 use App\Models\HelpRequest;
 use App\Views\Components\Ui\StatusPillView;
 
@@ -23,7 +24,7 @@ final class HelpRequestItemView extends View
 HTML, [
             'need'  => HelpRequest::NEEDS[$r['help_need']] ?? $r['help_need'],
             'state' => new StatusPillView($r['status']),
-            'date'  => substr($r['created_at'], 0, 10),
+            'date'  => new DateView($r['created_at']),
             'note'  => $r['handler_note'] === null ? '' : new HelpNoteView($r['handler_note']),
         ]);
     }

@@ -5,6 +5,7 @@ namespace App\Views\Components\Table;
 
 use App\Core\Url;
 use App\Core\View;
+use App\Views\Components\Ui\DateView;
 use App\Models\HelpRequest;
 use App\Views\Pages\HelpRequestListView;
 use App\Views\Components\Ui\StatusPillView;
@@ -53,7 +54,7 @@ HTML, [
             'scope'    => self::SCOPES[$i['scope'] ?? ''] ?? '—',
             'type'     => $i['type_label'] ?? '—',
             'program'  => $i['program_acronym'] ?? '—',
-            'created'  => substr($i['created_at'], 0, 10),
+            'created'  => new DateView($i['created_at']),
             'state'    => new StatusPillView($i['status']),
             'archived' => $i['archived_at'] === null ? [] : [' ', new StatusPillView('archived')],
             'actions'  => $actions,

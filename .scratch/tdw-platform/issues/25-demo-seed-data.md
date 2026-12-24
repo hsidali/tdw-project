@@ -26,3 +26,4 @@ Implemented on branch `ticket-25-demo-seed-data`.
 - The superadmin's actions are played without a login, since the password is private: the audit log has no login entry for that account.
 - The files of the demo documents are committed in `storage/uploads/projects/` (`git add -f`); `.gitattributes` keeps their bytes unchanged.
 - Imported through phpMyAdmin into an empty MariaDB server, without errors.
+- Dates on the pages of projects, intentions and help requests are now written `d/m/Y` with the new `DateView`; a test in `SeedDataTest` refuses the database format on those pages.

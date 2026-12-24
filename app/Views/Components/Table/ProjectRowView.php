@@ -5,6 +5,7 @@ namespace App\Views\Components\Table;
 
 use App\Core\Url;
 use App\Core\View;
+use App\Views\Components\Ui\DateView;
 use App\Views\Components\Ui\StatusPillView;
 
 /** One of a holder's projects; it can be edited while it is a draft or in preparation. */
@@ -36,7 +37,7 @@ HTML, [
             'scope'    => self::SCOPES[$p['scope']] ?? '—',
             'type'     => $p['type_label'] ?? '—',
             'program'  => $p['program_acronym'] ?? '—',
-            'created'  => substr($p['created_at'], 0, 10),
+            'created'  => new DateView($p['created_at']),
             'state'    => new StatusPillView($p['status']),
             'archived' => $p['archived_at'] === null ? [] : [' ', new StatusPillView('archived')],
             'actions'  => [new IntentionActionView('link', Url::to('project', 'show', ['id' => $p['id']]), 'Ouvrir', 'btn btn-outline-secondary btn-sm', ''), ' ', $editable ? new IntentionActionView('link', Url::to('project', 'edit', ['id' => $p['id']]), 'Modifier', 'btn btn-outline-primary btn-sm', '') : ''],

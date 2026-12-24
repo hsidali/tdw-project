@@ -164,9 +164,9 @@ final class DeclarationsTest extends TestCase
 
         $this->assertStatus(200, $page);
         $this->assertSee('Équipe réunie', $page);
-        $this->assertSee('2026-11-02', $page);
+        $this->assertSee('02/11/2026', $page);
         $timeline = substr($page->body, strpos($page->body, 'Historique'));
-        $this->assertTrue(strpos($timeline, '2026-11-02') < strpos($timeline, '2026-12-01'), 'the earlier event comes first');
+        $this->assertTrue(strpos($timeline, '02/11/2026') < strpos($timeline, '01/12/2026'), 'the earlier event comes first');
     }
 
     public function test_a_comment_is_shown_as_text_and_html_in_it_is_escaped(): void

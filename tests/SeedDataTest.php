@@ -197,6 +197,31 @@ final class SeedDataTest extends TestCase
         }
     }
 
+    /** Every page about a project or an intention writes its dates as 31/12/2026 (the date fields of the forms keep the browser's format). */
+    public function test_no_page_shows_a_date_as_the_database_writes_it(): void
+    {
+        $pages = [['help', 'index', []]];
+        foreach (['project', 'intention'] as $table) {
+            foreach ($this->db->query("SELECT `id` FROM `$table` WHERE `institution_id` = 1")->fetchAll(\PDO::FETCH_COLUMN) as $id) {
+                $pages[] = [$table, 'show', ['id' => (string) $id]];
+            }
+        }
+        $this->actingAs(3, 'manager', 'manager', 1);
+        $this->assertNoRawDate($pages);
+        $this->actingAs(2, 'user', 'holder', 1);
+        $this->assertNoRawDate([['project', 'index', ['archived' => '1']], ['intention', 'index', ['archived' => '1']]]);
+    }
+
+    private function assertNoRawDate(array $pages): void
+    {
+        foreach ($pages as [$controller, $action, $query]) {
+            $response = $this->get(['controller' => $controller, 'action' => $action] + $query);
+            $this->assertStatus(200, $response);
+            preg_match('/.{0,30}\d{4}-\d{2}-\d{2}/u', strip_tags($response->body), $m);
+            $this->assertSame([], $m, "$controller/$action " . implode($query) . ' :');
+        }
+    }
+
     /** What the ministry gets from a JSON route. */
     private function json(array $query): array
     {

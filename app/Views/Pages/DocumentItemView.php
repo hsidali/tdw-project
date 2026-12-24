@@ -5,6 +5,7 @@ namespace App\Views\Pages;
 
 use App\Core\Url;
 use App\Core\View;
+use App\Views\Components\Ui\DateView;
 use App\Models\ProjectDocument;
 
 /** One document of a project: its download link, type, size and date, and the remove button when there is one. */
@@ -24,7 +25,7 @@ final class DocumentItemView extends View
             'name' => $d['original_name'],
             'type' => ProjectDocument::TYPES[$d['doc_type']],
             'size' => self::size((int) $d['size']),
-            'date' => substr($d['uploaded_at'], 0, 10),
+            'date' => new DateView($d['uploaded_at']),
             'remove' => $this->removeButton ?? [],
         ]);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Views\Pages;
 
 use App\Core\View;
+use App\Views\Components\Ui\DateView;
 use App\Views\Components\Ui\StatusPillView;
 
 /** One event of a project's or an intention's history: the day it happened, what it was, and who entered it and when. */
@@ -38,10 +39,10 @@ final class TimelineItemView extends View
     <div>{{comment}}</div>
 </li>
 HTML, [
-            'date'     => $r['event_date'],
+            'date'     => new DateView($r['event_date']),
             'what'     => $this->label($r['action']),
             'state'    => new StatusPillView($r['to_status']),
-            'recorded' => $r['recorded_at'],
+            'recorded' => new DateView($r['recorded_at'], 'd/m/Y H:i'),
             'author'   => $r['author'],
             'comment'  => $r['comment'],
         ]);

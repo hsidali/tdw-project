@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Views\Pages;
 
 use App\Core\View;
+use App\Views\Components\Ui\DateView;
 use App\Views\Components\Ui\ElementView;
 use App\Views\Components\Ui\EmptyStateView;
 use App\Views\Components\Ui\StatusPillView;
@@ -32,7 +33,7 @@ final class ProjectOutcomeView extends View
 {{feedback}}
 HTML, [
             'decision' => $decided
-                ? new ElementView('p', [new StatusPillView($this->project['status']), ' le ' . $this->project['decision_date']])
+                ? new ElementView('p', [new StatusPillView($this->project['status']), $this->project['decision_date'] === null ? [] : [' le ', new DateView($this->project['decision_date'])]])
                 : new EmptyStateView('Aucune décision pour le moment.'),
             'causes'   => $this->causes === [] ? new EmptyStateView('Aucune cause d\'échec enregistrée.')
                 : new ElementView('ul', array_map(fn(array $c) => new FailureCauseItemView($c), $this->causes), 'list-unstyled'),

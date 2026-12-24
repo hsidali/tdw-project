@@ -136,7 +136,7 @@ final class ProjectLifecycle extends Model
                 return 'Seul un projet soumis ou en évaluation peut recevoir une décision.';
             }
             if ($project['submitted_at'] !== null && $decisionDate < $project['submitted_at']) {
-                return 'La décision ne peut pas précéder la date de soumission (' . $project['submitted_at'] . ').';
+                return 'La décision ne peut pas précéder la date de soumission (' . (new DateTimeImmutable($project['submitted_at']))->format('d/m/Y') . ').';
             }
             if ($outcome === 'accepted' && $causes !== []) {
                 return 'Une acceptation n\'a pas de cause d\'échec.';
