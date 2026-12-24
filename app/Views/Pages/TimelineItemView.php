@@ -24,6 +24,7 @@ final class TimelineItemView extends View
             'unarchive' => "$subject désarchivé :",
             'convert' => 'Convertie en projet :',
             'abandon' => 'Abandonnée :',
+            'correction' => 'Corrigé :',
         ][$action] ?? 'Déclaré :';
     }
 

@@ -565,6 +565,7 @@ final class ProjectController extends Controller
             $canWork,
             $this->can('project.declare'),
             (new ProjectPartner($this->app->db()))->forProject($project['id']),
+            $this->can('project.correct'),
         );
         return $this->page($project['title'], $view, $status);
     }

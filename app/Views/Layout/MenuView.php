@@ -47,6 +47,10 @@ final class MenuView extends View
             ['Saisies « Autre »', 'other', 'index', 'admin.panel'],
             ['Administration', 'admin', 'index', 'admin.panel'],
         ],
+        'Superadministration' => [
+            ['Journal d\'audit', 'audit', 'index', 'audit.read'],
+            ['Corbeille', 'trash', 'index', 'trash.restore'],
+        ],
     ];
 
     /** @param string $currentRoute "controller/action" of the page being shown */

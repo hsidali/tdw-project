@@ -120,8 +120,16 @@ _Avoid_: Deduplication, fusion (in code), replace
 The superadmin-only record of every change and security event, with who did it and when.
 _Avoid_: History (that word belongs to project history), activity log
 
+**Trash**:
+Where the superadmin finds the logically deleted records of each table, and restores them.
+_Avoid_: Recycle bin, archive
+
+**Correction**:
+A change of a project's state, dates or refusal causes by the superadmin, with a reason, after a mistake that neither the holder nor the manager can undo. It ignores the usual order of the states.
+_Avoid_: Edit, cancelled declaration (the holder's own way back from "submitted")
+
 **Project history**:
-The dated sequence of a project's declarations, cancelled declarations and archivings, shown to its holder.
+The dated sequence of a project's declarations, cancelled declarations, archivings and corrections, shown to its holder.
 _Avoid_: Audit log, timeline (in code)
 
 ### Funding

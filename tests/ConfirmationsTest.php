@@ -90,6 +90,10 @@ final class ConfirmationsTest extends TestCase
             $this->actingAs(2, 'user', 'holder', 1);
             return $this->get(['controller' => $controller, 'action' => $action, 'id' => (string) $id()]);
         };
+        $superadmin = fn(string $controller, string $action, \Closure $query) => function () use ($controller, $action, $query): Response {
+            $this->actingAs(5, 'devteam', 'superadmin');
+            return $this->get(['controller' => $controller, 'action' => $action] + $query());
+        };
         $intention = fn(): int => $this->insert('intention', ['holder_id' => 2, 'institution_id' => 1, 'title' => 'Idée', 'idea' => 'x']);
         $other = function (): Response {
             $this->insertProject(['other_call_name' => 'PRFU 2028', 'program_id' => 4]);
@@ -126,6 +130,11 @@ final class ConfirmationsTest extends TestCase
             'other/link'      => $other,
             'reference/delete'     => $admin('reference', ['table' => 'type']),
             'reference/deactivate' => $admin('reference', ['table' => 'institution']),
+            'trash/restore'  => $superadmin('trash', 'index', function (): array {
+                $this->insert('region', ['code' => 'SUD', 'name' => 'Sud', 'deleted_at' => '2026-11-01 10:00:00', 'deleted_by' => 1]);
+                return ['table' => 'region'];
+            }),
+            'correction/new' => $superadmin('correction', 'new', fn(): array => ['id' => (string) $this->insertProject()]),
         ];
     }
 

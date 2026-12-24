@@ -4,8 +4,10 @@ declare(strict_types=1);
 use App\Controllers\AccountController;
 use App\Controllers\AdminController;
 use App\Controllers\AnalysisController;
+use App\Controllers\AuditController;
 use App\Controllers\AuthController;
 use App\Controllers\CallController;
+use App\Controllers\CorrectionController;
 use App\Controllers\DashboardController;
 use App\Controllers\HelpController;
 use App\Controllers\HomeController;
@@ -20,6 +22,7 @@ use App\Controllers\ProjectController;
 use App\Controllers\ProfileController;
 use App\Controllers\ReferenceController;
 use App\Controllers\TableController;
+use App\Controllers\TrashController;
 
 /*
  * Route table: "controller/action" (from index.php?controller=...&action=...)
@@ -116,6 +119,11 @@ return [
     'reference/delete' => [ReferenceController::class, 'delete', ['POST'], 'admin.panel'],
     'reference/activate'   => [ReferenceController::class, 'activate', ['POST'], 'admin.panel'],
     'reference/deactivate' => [ReferenceController::class, 'deactivate', ['POST'], 'admin.panel'],
+    'audit/index'   => [AuditController::class, 'index', ['GET'], 'audit.read'],
+    'audit/results' => [AuditController::class, 'results', ['GET'], 'audit.read'],
+    'trash/index'   => [TrashController::class, 'index', ['GET'], 'trash.restore'],
+    'trash/restore' => [TrashController::class, 'restore', ['POST'], 'trash.restore'],
+    'correction/new' => [CorrectionController::class, 'new', ['GET', 'POST'], 'project.correct'],
     'logo/show'   => [LogoController::class, 'show', ['GET'], 'public'], // a partner's logo asks for 'partner.view' in the controller
     'logo/upload' => [LogoController::class, 'upload', ['POST'], 'admin.panel'],
 ];

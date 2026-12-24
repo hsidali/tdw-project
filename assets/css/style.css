@@ -170,6 +170,13 @@ fieldset legend { font-weight: 700; }
 .data-table td, .data-table th { padding: .7rem .9rem; }
 .data-table tbody tr:last-child td { border-bottom: 0; }
 
+/* What an audit log entry changed: a small table inside a cell of the list. */
+.audit-values { width: 100%; min-width: 22rem; font-size: .85rem; }
+.data-table .audit-values th, .data-table .audit-values td { padding: .1rem .75rem .1rem 0; vertical-align: top; overflow-wrap: anywhere; }
+.data-table .audit-values thead th { background: none; border: 0; color: var(--tdw-muted); font-size: .75rem; }
+.data-table .audit-values tbody th { width: 1%; white-space: nowrap; font-weight: 600; color: var(--tdw-muted); }
+.audit-values td { width: 50%; }
+
 .empty-state {
     padding: 1.25rem; color: var(--tdw-muted); background: #fff;
     border: 1px dashed var(--tdw-line); border-radius: .5rem;

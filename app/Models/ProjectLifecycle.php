@@ -16,11 +16,15 @@ use DateTimeImmutable;
  * freezes the project (Project::update refuses it). A submission declared by
  * mistake can be cancelled while the project is still "submitted". Every
  * declaration writes a history row and an audit-log entry in one transaction.
- * The funder's decision, archiving and unarchiving live here too.
+ * The funder's decision, archiving, unarchiving and the superadmin's
+ * corrections live here too.
  */
 final class ProjectLifecycle extends Model
 {
     public const NEEDS_PROGRAM = 'Choisissez d\'abord un programme de financement (modifiez le projet) : une soumission en demande un.';
+
+    /** An archive keeps the causes of its state: a correction would contradict them. */
+    public const ARCHIVED = 'Ce projet est archivé : désarchivez-le avant de le corriger.';
 
     private const ORDER = ['draft', 'preparation', 'submitted', 'evaluation'];
 
@@ -214,6 +218,75 @@ final class ProjectLifecycle extends Model
             $this->db->prepare('DELETE FROM `project_failure_cause` WHERE `project_id` = ? AND `context` = \'non_submission\'')->execute([$projectId]);
             (new StatusHistory($this->db))->addForProject($projectId, 'unarchive', $project['status'], $project['status'], $now, $actorId);
             $audit->record('unarchive', 'project', $projectId, ['archived_at' => $project['archived_at']], ['archived_at' => null]);
+            return null;
+        });
+    }
+
+    /**
+     * Corrects a project after a mistake nobody else can undo. The superadmin
+     * gives it any state, whatever the usual moves, or other dates or causes in
+     * the state it has. What a state implies stays true, because the statistics
+     * count from it: past preparation a project has a program and a submission
+     * date, decided it has a decision date, refused it has its causes; a date or
+     * a cause its state has no use for is erased. The audit log keeps them.
+     *
+     * @param array{status: string, submitted_at: ?string, decision_date: ?string} $asked the dates as YYYY-MM-DD, null when missing or not a day
+     * @param int[] $causes
+     * @return string|null null when done, otherwise why it was refused
+     */
+    public function correct(int $projectId, array $asked, array $causes, ?int $primary, string $otherText, string $reason, DateTimeImmutable $now, int $actorId, AuditLog $audit): ?string
+    {
+        $to = $asked['status'];
+        $submitted = in_array($to, ['submitted', 'evaluation', 'accepted', 'refused'], true);
+        $decided = in_array($to, ['accepted', 'refused'], true);
+        $submittedAt = $submitted ? $asked['submitted_at'] : null;
+        $decisionDate = $decided ? $asked['decision_date'] : null;
+        $error = match (true) {
+            !$submitted && !in_array($to, ['draft', 'preparation'], true) => 'Choisissez l\'état du projet.',
+            $submitted && $submittedAt === null => 'Donnez une date de soumission valide.',
+            $decided && $decisionDate === null => 'Donnez une date de la décision valide.',
+            max($submittedAt, $decisionDate) > $now->format('Y-m-d') => 'Une date ne peut pas être dans le futur.',
+            $decided && $decisionDate < $submittedAt => 'La décision ne peut pas précéder la soumission.',
+            $reason === '' => 'Indiquez le motif de la correction.',
+            mb_strlen($reason) > 2000 => 'Le motif ne dépasse pas 2000 caractères.',
+            default => null,
+        };
+        if ($error !== null) {
+            return $error;
+        }
+        return $this->transaction(function () use ($projectId, $to, $submitted, $submittedAt, $decisionDate, $causes, $primary, $otherText, $reason, $now, $actorId, $audit): ?string {
+            $stmt = $this->db->prepare('SELECT `status`, `submitted_at`, `decision_date`, `program_id`, `archived_at` FROM `project` WHERE `id` = ? FOR UPDATE');
+            $stmt->execute([$projectId]);
+            $project = $stmt->fetch();
+            if ($project === false || $project['archived_at'] !== null) {
+                return self::ARCHIVED;
+            }
+            if ($submitted && $project['program_id'] === null) {
+                return 'Une soumission demande un programme de financement, et ce projet n\'en a pas : le porteur ou son gestionnaire doit d\'abord en choisir un.';
+            }
+            $stored = $to === 'refused' ? $this->checkedCauses('refusal', $causes, $primary, $otherText) : [];
+            if (is_string($stored)) {
+                return $stored;
+            }
+            ksort($stored);
+
+            $old = array_intersect_key($project, ['status' => 1, 'submitted_at' => 1, 'decision_date' => 1]);
+            $new = ['status' => $to, 'submitted_at' => $submittedAt, 'decision_date' => $decisionDate];
+            $was = (new FailureCause($this->db))->refusalOf($projectId);
+            $is = ['causes' => $stored, 'primary' => $stored === [] ? null : $primary];
+            if ($old === $new && $was === $is) {
+                return 'Rien ne change : ce projet est déjà dans cet état, avec ces dates et ces causes.';
+            }
+
+            // updated_at stays: it says when the holder last worked on it (see Project::needingFollowUp).
+            $this->db->prepare('UPDATE `project` SET `status` = ?, `submitted_at` = ?, `decision_date` = ?, `updated_at` = `updated_at` WHERE `id` = ?')
+                ->execute([...array_values($new), $projectId]);
+            $this->db->prepare('DELETE FROM `project_failure_cause` WHERE `project_id` = ? AND `context` = \'refusal\'')->execute([$projectId]);
+            $this->storeCauses($projectId, 'refusal', $stored, $primary);
+            (new StatusHistory($this->db))->addForProject($projectId, 'correction', $project['status'], $to, $now, $actorId, $reason);
+            $audit->record('correction', 'project', $projectId,
+                $old + ['causes' => array_keys($was['causes']), 'primary_cause' => $was['primary']],
+                $new + ['causes' => array_keys($stored), 'primary_cause' => $is['primary'], 'reason' => $reason]);
             return null;
         });
     }

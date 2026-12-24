@@ -87,6 +87,8 @@ HTML;
         /** Whether this account may ask for help on the project (holders only). */
         private bool $canAskHelp,
         private array $partners,
+        /** Whether this account may correct a mistake nobody else can undo (the superadmin). */
+        private bool $canCorrect,
     ) {
     }
 
@@ -115,9 +117,13 @@ HTML;
             'back' => $this->backUrl,
         ];
         if (!$this->canWork) {
-            // The admin roles read only, yet the policy lets them unarchive.
-            $unarchive = $this->canUnarchive && $this->project['archived_at'] !== null;
-            return $this->fill(self::TEMPLATE, $readOnly + ['buttons' => $unarchive ? $this->unarchiveButton() : [],
+            // The admin roles read only, yet the policy lets them unarchive, and the superadmin correct.
+            $archived = $this->project['archived_at'] !== null;
+            $unarchive = $this->canUnarchive && $archived;
+            return $this->fill(self::TEMPLATE, $readOnly + ['buttons' => [
+                    $unarchive ? $this->unarchiveButton() : [],
+                    $this->canCorrect && !$archived ? new ButtonLinkView(Url::to('correction', 'new', ['id' => $id]), 'Corriger l\'état', 'btn btn-outline-danger') : [],
+                ],
                 'standIn' => [], 'error' => [], 'form' => [], 'feedbackForm' => [], 'modal' => $unarchive ? new ConfirmModalView() : [],
             ]);
         }

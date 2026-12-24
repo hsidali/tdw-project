@@ -51,6 +51,7 @@ final class Layout extends View
     <script src="assets/js/budget-block.js" defer></script>
     <script src="assets/js/open-modal.js" defer></script>
     <script src="assets/js/decision-form.js" defer></script>
+    <script src="assets/js/correction-form.js" defer></script>
     <script src="assets/js/cause-other.js" defer></script>
     <script src="assets/js/partner-search.js" defer></script>
     <script src="assets/js/table-filters.js" defer></script>

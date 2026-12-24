@@ -76,7 +76,8 @@ final class AccessPolicy
             'table.view', 'dashboard.view', 'analysis.view', 'partner.view' => in_array($role, ['ministry', 'admin', 'superadmin'], true)
                 || ($role === 'manager' && ($account['institution_id'] ?? null) !== null),
             'admin.panel'          => in_array($role, ['admin', 'superadmin'], true),
-            'audit.read'           => $role === 'superadmin',
+            // The developers' own tools: the audit log, the Trash, and the corrections nobody else can make.
+            'audit.read', 'trash.restore', 'project.correct' => $role === 'superadmin',
             default                => false,
         };
     }

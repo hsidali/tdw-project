@@ -97,6 +97,23 @@ final class FailureCause extends ReferenceModel
     }
 
     /**
+     * The causes a project was refused for.
+     *
+     * @return array{causes: array<int, ?string>, primary: ?int} the free text of each, by id
+     */
+    public function refusalOf(int $projectId): array
+    {
+        $stmt = $this->db->prepare('SELECT `cause_id`, `other_text`, `is_primary` FROM `project_failure_cause` WHERE `project_id` = ? AND `context` = \'refusal\' ORDER BY `cause_id`');
+        $stmt->execute([$projectId]);
+        $found = ['causes' => [], 'primary' => null];
+        foreach ($stmt->fetchAll() as $row) {
+            $found['causes'][$row['cause_id']] = $row['other_text'];
+            $found['primary'] = $row['is_primary'] === 1 ? $row['cause_id'] : $found['primary'];
+        }
+        return $found;
+    }
+
+    /**
      * The causes recorded on a project (refusal or non-submission), the primary one first.
      *
      * @return array<int, array{context: string, label: string, is_primary: bool, other_text: ?string}>

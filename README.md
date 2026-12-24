@@ -160,6 +160,27 @@ All three are for the admin roles (ability `admin.panel`), and every change is a
 
 Neither a merge nor a link counts as work by the holder: `project.updated_at`, which the "À relancer" list reads, does not change.
 
+## Superadmin: audit log, Trash, corrections
+
+For the superadmin alone (abilities `audit.read`, `trash.restore` and `project.correct`): every other role gets a 403, and neither their menu nor their project pages show a link to them.
+
+**Audit log** (`audit/index`): the entries of `audit_log`, the latest first, 25 per page, with the values before and after side by side. Filters: `q` (username or full name), `event` (the action), `type` and `record` (the record type and its number), `from` and `to` (both days included). `AuditLog` writes the table and `AuditTable` reads it. A new action or record type gets its French name in `AuditTable::ACTIONS` or `AuditTable::TYPES`; without one, the page shows the code.
+
+**Trash** (`trash/index`, `table=`): the logically deleted records of each table, who deleted them and when. "Restaurer" puts one back as it was. It is refused (409):
+
+- while a record it belongs to is still deleted: the institution of an account, the region or the wilaya of an institution, the program of a call, the country of a partner;
+- for a manager whose institution has another manager by now.
+
+A partner that had been merged is its own partner again, and its projects stay with the partner that was kept. The same goes for a merged call. A new table with `deleted_at` needs an entry in `Trash::TABLES` (`tests/TrashTest.php` fails without it).
+
+**Corrections** (`correction/new`, from the button on a project's page): for a mistake neither the holder nor the manager can undo. `ProjectLifecycle::correct()` gives the project any state, whatever the usual order, or other dates or refusal causes in the state it has, always with a reason. It writes a `correction` row in the history, which the holder can read, and an audit entry. Since the statistics count from them, the rest must fit the state:
+
+- past preparation, a project has a program and a submission date;
+- once decided, it has a decision date;
+- once refused, it has its causes.
+
+What the new state has no use for is erased from the project (the audit log keeps it). A correction doesn't count as work by the holder either: `project.updated_at` does not change. An archived project is unarchived first.
+
 ## Front-end style guide
 
 Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/css/style.css` holds only the platform's colours (the green brand in `:root`) and small adjustments. Build every page from these pieces instead of writing new CSS:
