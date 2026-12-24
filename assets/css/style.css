@@ -34,7 +34,7 @@
 
     /* One colour per thing counted, checked for colour-blind readers. charts.js reads them here. */
     --violet: #6a4ce2; --lilac: #b9a8f2; --amber: #e89f12; --green: #10a37f; --red: #c93a3a;
-    --blue: #3b82d6; --grey: #a4afbc; --slate: #66738a;
+    --blue: #3b82d6; --grey: #a4afbc; --slate: #66738a; --teal: #0d8294;
 
     --tdw-map-country: #2a6db5;
     --tdw-map-partner: #c2410c;
@@ -59,7 +59,7 @@
     --folder: #0f7a4e;
     --folder-back: #0a5637;
     --flag-red: #e5574f;
-    --violet: #8f79f2; --red: #e05a55; --blue: #5b9ae6; --grey: #7d8894; --slate: #9aa7bd;
+    --violet: #8f79f2; --red: #e05a55; --blue: #5b9ae6; --grey: #7d8894; --slate: #9aa7bd; --teal: #45b6c6;
     --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 12px 28px -16px rgba(0, 0, 0, .7);
     --shadow-lift: 0 2px 0 rgba(0, 0, 0, .3), 0 26px 44px -20px rgba(0, 0, 0, .85);
 }
@@ -85,7 +85,7 @@
 [data-bs-theme="dark"] { --bs-link-color-rgb: 239, 242, 244; }
 
 /* One tone per state or per figure: pills, lines, cards and charts agree. */
-.tone-partners { --tone: var(--tdw-brand); }
+.tone-partners { --tone: var(--teal); }
 .tone-collaborations { --tone: var(--blue); }
 .tone-intentions { --tone: var(--violet); }
 .tone-unexplained { --tone: var(--lilac); }
@@ -479,15 +479,21 @@ abbr.chip[title] { flex: 0 0 5.5rem; color: var(--ink); font-weight: 600; text-d
 .figures-4 { --columns: 4; }
 @media (max-width: 1399.98px) { .figures { --columns: 3; } .figures-4 { --columns: 4; } }
 @media (max-width: 767.98px) { .figures { --columns: 2; } }
-.stat-card { padding: 1.15rem 1.25rem; background: var(--card); }
-.stat-card .stat-label, .rate-card .stat-label { display: block; margin: 0; color: var(--ink-2); font-size: .9375rem; font-weight: 500; }
-.stat-card .stat-label::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .45rem; border-radius: 50%; background: var(--tone); }
-.stat-card .stat-value { display: block; margin: .45rem 0 .4rem; font-size: 2.5rem; }
-.rate-card .stat-value { font-size: 1.9rem; }
+.stat-card { display: flex; flex-direction: column; padding: 1.15rem 1.25rem; background: var(--card); }
+.stat-card .stat-label, .rate .stat-label { margin: 0; color: var(--ink-2); font-size: .9375rem; font-weight: 500; }
+.stat-card .stat-label::before, .rate .stat-label::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .45rem; border-radius: 50%; background: var(--tone); }
+.stat-line { display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem; margin: .6rem 0 .7rem; }
+.stat-card .stat-value { font-size: 3rem; line-height: .85; font-variant-numeric: normal; }
+/* The last years of a count, as small bars at the foot of its number. */
+.stat-years { display: flex; align-items: flex-end; gap: 4px; height: 2.4rem; }
+.stat-years i { width: .55rem; min-height: 3px; border-radius: 3px; background: var(--tone); transition: height .6s var(--ease), opacity .3s; }
 .stat-hint { display: block; color: var(--ink-3); font-size: .84rem; line-height: 1.35; }
-.rate-card .progress { --bs-progress-height: .5rem; --bs-progress-bg: var(--sunk); --bs-progress-bar-bg: var(--tone); --bs-progress-border-radius: 1rem; margin: .6rem 0 .7rem; }
-.rate-card .progress-bar { border-radius: 1rem; transition: width .9s var(--ease); }
+/* The two rates, above the chart that shows them over the years. */
+.rate { flex: 1 1 14rem; margin-bottom: .5rem; display: flex; flex-direction: column; }
+.rate .stat-value { margin: .5rem 0 .45rem; font-size: 3rem; line-height: .9; font-variant-numeric: normal; }
 
+/* Side by side, two cards have the same height: the shorter chart fills its own. */
+.chart-card .card-body { display: flex; flex-direction: column; }
 .chart-title { margin: 0 0 .2rem; font-size: 1.2rem; }
 .chart-note { margin-bottom: 1rem; color: var(--ink-3); font-size: .9rem; }
 .chart-toggle { flex: none; }
@@ -496,9 +502,13 @@ abbr.chip[title] { flex: 0 0 5.5rem; color: var(--ink); font-weight: 600; text-d
 .chart-switch { padding: .2rem; background: var(--sunk); border-radius: 2rem; }
 .chart-switch .btn { --bs-btn-color: var(--ink-2); --bs-btn-hover-color: var(--ink); --bs-btn-active-color: var(--ink); margin: 0 !important; border: 0; border-radius: 2rem !important; }
 .chart-switch .btn[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
-.chart-box { position: relative; height: 270px; }
-.chart-area-legend { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.5rem; align-items: center; }
-@media (max-width: 575.98px) { .chart-area-legend { grid-template-columns: minmax(0, 1fr); } .chart-area-legend .chart-box { height: 210px; } }
+.chart-area { flex: 1; display: flex; flex-direction: column; }
+.chart-box { position: relative; flex: 1; min-height: 270px; }
+.chart-box canvas { position: absolute; inset: 0; }
+.chart-area-legend { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+@media (max-width: 575.98px) { .chart-area-legend { grid-template-columns: minmax(0, 1fr); } .chart-area-legend .chart-box { min-height: 230px; } }
+/* In a narrow card, the list goes under its ring. */
+@media (min-width: 992px) { .col-lg-5 .chart-area-legend { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: stretch; } }
 .chart-legend li { display: flex; align-items: center; gap: .55rem; padding: .45rem 0; border-bottom: 1px solid var(--line); font-size: .925rem; }
 .chart-legend li:last-child { border-bottom: 0; }
 .chart-legend .dot { flex: none; width: .65rem; height: .65rem; border-radius: 50%; }

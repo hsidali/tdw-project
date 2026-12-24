@@ -14,7 +14,7 @@ final class ChartCardView extends View
 {
     /**
      * @param string             $column   Bootstrap column of the card, such as 'col-lg-6'
-     * @param array<int, View>   $switches the SwitchViews above the chart
+     * @param array<int, View>   $switches what stands above the chart: its SwitchViews, or the rates it draws
      * @param bool               $legend   true for a list beside the chart instead of the chart's own legend
      */
     public function __construct(

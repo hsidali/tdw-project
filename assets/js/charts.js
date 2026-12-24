@@ -9,7 +9,7 @@ var ChartCards = (function ($) {
     }
     var COLORS = {
         VIOLET: color('violet'), LILAC: color('lilac'), AMBER: color('amber'), GREEN: color('green'), RED: color('red'), BLUE: color('blue'),
-        GREY: color('grey'), SLATE: color('slate'), BRAND: color('tdw-brand'), INK: color('ink'), MUTED: color('ink-2'), CARD: color('card')
+        GREY: color('grey'), SLATE: color('slate'), TEAL: color('teal'), INK: color('ink'), MUTED: color('ink-2'), CARD: color('card')
     };
     var INK = COLORS.INK, MUTED = COLORS.MUTED, CARD = COLORS.CARD;
     var LONGEST = 10; // rows drawn; the table keeps them all
@@ -83,7 +83,7 @@ var ChartCards = (function ($) {
             return;
         }
         if (height) {
-            $card.find('.chart-box').css('height', height);
+            $card.find('.chart-box').css('min-height', height);
         }
         if (!asTable) {
             charts[id] = new Chart($card.find('canvas')[0], config);
@@ -121,7 +121,8 @@ var ChartCards = (function ($) {
                 datasets: series.map(function (one) {
                     return {
                         label: one.label, data: values(top, one.key), backgroundColor: one.color,
-                        borderColor: CARD, borderWidth: { right: 2 }, borderSkipped: false, borderRadius: 4, maxBarThickness: 20
+                        borderColor: CARD, borderWidth: { right: 2 }, borderSkipped: false, maxBarThickness: 22,
+                        borderRadius: { topRight: 5, bottomRight: 5 }
                     };
                 })
             },
@@ -155,11 +156,11 @@ var ChartCards = (function ($) {
                 labels: values(list, 'label'),
                 datasets: [{
                     data: list.map(function (one) { return counts[one.key]; }),
-                    backgroundColor: values(list, 'color'), borderColor: CARD, borderWidth: 2, borderRadius: 4, hoverOffset: 4
+                    backgroundColor: values(list, 'color'), borderColor: CARD, borderWidth: 3, borderRadius: 6, hoverOffset: 6
                 }]
             },
             options: {
-                cutout: '68%',
+                cutout: '62%',
                 layout: { padding: 6 },
                 plugins: {
                     legend: { display: false },
@@ -170,8 +171,8 @@ var ChartCards = (function ($) {
                 id: 'total',
                 beforeDatasetsDraw: function (chart) {
                     var x = (chart.chartArea.left + chart.chartArea.right) / 2, y = (chart.chartArea.top + chart.chartArea.bottom) / 2;
-                    write(chart, total.toLocaleString('fr-FR'), x, y - 8, INK, 'center', '600 34px ' + Chart.defaults.font.family);
-                    write(chart, unit[total > 1 ? 1 : 0], x, y + 17, MUTED, 'center', '13px ' + Chart.defaults.font.family);
+                    write(chart, total.toLocaleString('fr-FR'), x, y - 9, INK, 'center', '600 40px ' + Chart.defaults.font.family);
+                    write(chart, unit[total > 1 ? 1 : 0], x, y + 20, MUTED, 'center', '14px ' + Chart.defaults.font.family);
                 }
             }]
         }, [{ key: 'count', label: unit[1].charAt(0).toUpperCase() + unit[1].slice(1) }], named(list, counts));

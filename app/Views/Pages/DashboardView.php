@@ -51,10 +51,7 @@ final class DashboardView extends View
 </div>
 <noscript><p class="alert alert-info">Le tableau de bord a besoin de JavaScript pour dessiner ses graphiques.</p></noscript>
 <p class="alert alert-danger" id="chart-error" role="alert" hidden>Les statistiques n'ont pas pu être chargées. Réessayez dans un instant.</p>
-<div id="dashboard" aria-live="polite">
-    <div class="figures">{{counts}}</div>
-    <div class="row g-3 mb-3">{{rates}}</div>
-</div>
+<div id="dashboard" class="figures" aria-live="polite">{{counts}}</div>
 <div class="row g-3">{{charts}}</div>
 <script src="assets/vendor/chartjs/chart.umd.min.js" defer></script>
 <script src="assets/js/charts.js" defer></script>
@@ -76,21 +73,20 @@ HTML, [
                 new StatCardView('accepted', 'Acceptés', 'par date de décision', 'accepted'),
                 new StatCardView('refused', 'Refusés', 'par date de décision', 'refused'),
             ],
-            'rates' => [
-                new RateCardView('conversion_rate', 'Taux de conversion', 'Intentions de la période dont le projet a été soumis.', 'intentions'),
-                new RateCardView('acceptance_rate', 'Taux d\'acceptation', 'Projets acceptés parmi ceux qui ont reçu une décision.', 'accepted'),
-            ],
             'charts' => [
-                new ChartCardView('chart-funnel', 'De l\'intention à la décision', 'Combien ont atteint chaque étape. Un projet peut être déclaré sans intention, ou sauter une étape.', 'col-lg-7'),
-                new ChartCardView('chart-states', 'Projets par état', 'État actuel des projets.', 'col-lg-5', legend: true),
-                new ChartCardView('chart-years', 'Activité par année', 'Toutes les années, quelle que soit celle choisie.'),
-                new ChartCardView('chart-trend', 'Évolution des taux', 'Une année sans intention ou sans décision n\'a pas de taux.'),
-                new ChartCardView('chart-breakdown', 'Répartition', 'Les 10 premiers ; le tableau les donne tous.', 'col-lg-7', [
-                    new SwitchView('group', 'Répartir par', ['programs' => 'Programme', 'institutions' => 'Établissement', 'regions' => 'Région'], ['institutions', 'regions']),
-                    new SwitchView('measure', 'Compter', ['states' => 'Projets', 'intentions' => 'Intentions', 'submitted' => 'Soumissions']),
+                new ChartCardView('chart-pipeline', 'De l\'intention à la décision', 'Combien ont atteint chaque étape. Un projet peut être déclaré sans intention, ou sauter une étape.', 'col-12'),
+                new ChartCardView('chart-trend', 'Évolution des taux', 'Une année sans intention ou sans décision n\'a pas de taux.', 'col-lg-7', [
+                    new RateCardView('conversion_rate', 'Taux de conversion', 'Intentions dont le projet a été soumis.', 'intentions'),
+                    new RateCardView('acceptance_rate', 'Taux d\'acceptation', 'Projets acceptés parmi ceux qui ont reçu une décision.', 'accepted'),
                 ]),
+                new ChartCardView('chart-states', 'Projets par état', 'État actuel des projets.', 'col-lg-5', legend: true),
+                new ChartCardView('chart-years', 'Activité par année', 'Toutes les années, quelle que soit celle choisie.', 'col-lg-7'),
                 new ChartCardView('chart-partners', 'Partenaires', 'Partenaires différents, dans l\'année de création du projet. Les 10 premiers ; le tableau les donne tous.', 'col-lg-5', [
                     new SwitchView('group', 'Répartir par', ['countries' => 'Pays', 'regions' => 'Région'], ['regions']),
+                ]),
+                new ChartCardView('chart-breakdown', 'Répartition', 'Les 10 premiers ; le tableau les donne tous.', 'col-12', [
+                    new SwitchView('group', 'Répartir par', ['programs' => 'Programme', 'institutions' => 'Établissement', 'regions' => 'Région'], ['institutions', 'regions']),
+                    new SwitchView('measure', 'Compter', ['states' => 'Projets', 'intentions' => 'Intentions', 'submitted' => 'Soumissions']),
                 ]),
             ],
         ]);

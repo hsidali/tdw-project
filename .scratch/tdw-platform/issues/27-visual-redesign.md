@@ -20,4 +20,5 @@
 
 - The style guide in the README holds the rules to follow for a new page.
 - "Tableau des projets": "État" is now the second column, so that it is visible without scrolling sideways.
+- Dashboard: the pyramid funnel is now a stream that parts into accepted and refused after "Soumis" (still Chart.js: lines with the space between them filled); each count has small bars for its last years; the two rates stand above their chart and are its legend; the bars carry their numbers, so the axes are gone; when a year is chosen, the others are paler. The figures and their rules (ticket 17) did not change.
 - Removed: `HeroArtView` (replaced by `FolderView`) and `CallBannerView` (replaced by a coloured tab).
