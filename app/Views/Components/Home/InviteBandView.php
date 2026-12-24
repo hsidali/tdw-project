@@ -3,15 +3,12 @@ declare(strict_types=1);
 
 namespace App\Views\Components\Home;
 
+use App\Core\Url;
 use App\Core\View;
 
-/** The closing band of the home page, for visitors: sign up, or log in. */
+/** The band that invites visitors to sign up or log in, on the home page and the "how it works" page. */
 final class InviteBandView extends View
 {
-    public function __construct(private string $signupUrl, private string $loginUrl)
-    {
-    }
-
     public function render(): string
     {
         return $this->fill(<<<'HTML'
@@ -25,6 +22,6 @@ final class InviteBandView extends View
         <a class="btn btn-outline-light btn-lg" href="{{login}}">Se connecter</a>
     </div>
 </section>
-HTML, ['signup' => $this->signupUrl, 'login' => $this->loginUrl]);
+HTML, ['signup' => Url::to('auth', 'signup'), 'login' => Url::to('auth', 'login')]);
     }
 }

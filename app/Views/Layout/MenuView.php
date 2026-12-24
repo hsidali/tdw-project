@@ -21,6 +21,7 @@ final class MenuView extends View
         'Général' => [
             ['Accueil', 'home', 'index', 'public'],
             ['Appels ouverts', 'call', 'open', 'public'],
+            ['Comment ça marche', 'home', 'how', 'public'],
         ],
         'Mes dossiers' => [
             ['Mes intentions', 'intention', 'index', 'intention.declare'],

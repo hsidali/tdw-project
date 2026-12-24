@@ -5,7 +5,7 @@ namespace App\Views\Components\Home;
 
 use App\Core\View;
 
-/** One numbered step of the home page's "how it works" strip. */
+/** One numbered step: how the platform works (home page), or the states of a project ("how it works" page). */
 final class StepView extends View
 {
     public function __construct(private string $number, private string $title, private string $text)

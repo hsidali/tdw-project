@@ -10,6 +10,7 @@ use App\Models\FundingProgram;
 use App\Models\Institution;
 use App\Models\Setting;
 use App\Views\Pages\HomeView;
+use App\Views\Pages\HowItWorksView;
 
 final class HomeController extends Controller
 {
@@ -28,5 +29,11 @@ final class HomeController extends Controller
             (new Institution($this->app->db()))->selectable(),
         );
         return $this->page('Accueil', $view);
+    }
+
+    /** Public page: what an intention, a project, a declaration and a help request are. */
+    public function how(): Response
+    {
+        return $this->page('Comment ça marche', new HowItWorksView($this->request->account() !== null));
     }
 }
