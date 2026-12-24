@@ -1,4 +1,4 @@
-// A list with filters (projects, help requests, feedback, partners): a filter, the search box or a page link asks the
+// A list with filters (projects, help requests, feedback, partners, audit log): a filter, the search box or a page link asks the
 // server (Ajax) for the results alone and puts them in place. The address bar
 // follows, so reloading or sharing the address shows the same table.
 $(function () {
@@ -48,7 +48,7 @@ $(function () {
         clearTimeout(typing);
         typing = setTimeout(apply, 300);
     });
-    $results.on('click', '.page-link', function (event) {
+    $results.on('click', 'a.page-link', function (event) {
         event.preventDefault();
         load($(this).attr('href'));
     });

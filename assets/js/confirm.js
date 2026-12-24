@@ -16,7 +16,7 @@ $(function () {
 
     function incomplete($form) {
         var $causes = $form.find('[name="causes[]"]:visible');
-        return $form.find('[required]').filter(function () { return $.trim(this.value) === ''; }).length > 0
+        return $form.find('[required]:enabled').filter(function () { return $.trim(this.value) === ''; }).length > 0
             || ($causes.length > 0 && !$causes.is(':checked'));
     }
     function asks($form, button) {
