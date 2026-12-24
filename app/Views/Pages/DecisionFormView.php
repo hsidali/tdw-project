@@ -12,6 +12,7 @@ use App\Views\Components\Form\FormFieldView;
 use App\Views\Components\Form\SelectFieldView;
 use App\Views\Components\Form\TextareaFieldView;
 use App\Views\Components\Ui\AlertView;
+use App\Views\Components\Ui\ConfirmModalView;
 
 /**
  * The form that records the funder's decision: accepted, or refused with its causes, plus a first evaluator comment.
@@ -45,7 +46,7 @@ final class DecisionFormView extends View
         return $this->fill(<<<'HTML'
 <h1 class="h3 mb-1">Enregistrer la décision</h1>
 <p class="text-body-secondary mb-4">{{title}}</p>
-<form method="post" action="{{action}}" novalidate>
+<form method="post" action="{{action}}" data-confirm="{{confirm}}" novalidate>
     {{csrf}}
     {{error}}
     {{outcome}}{{date}}{{comment}}
@@ -63,10 +64,13 @@ final class DecisionFormView extends View
         <a class="btn btn-outline-secondary" href="{{cancel}}">Annuler</a>
     </div>
 </form>
+{{modal}}
 HTML, [
             'title'   => $this->project['title'],
             'action'  => Url::to('project', 'decide', ['id' => $this->project['id']]),
             'cancel'  => Url::to('project', 'show', ['id' => $this->project['id']]),
+            'confirm' => 'Enregistrer cette décision ? Elle est définitive : vous ne pourrez plus la changer.',
+            'modal'   => new ConfirmModalView(),
             'csrf'    => new CsrfFieldView($this->csrfToken),
             'error'   => $this->error === null ? [] : new AlertView('error', $this->error),
             'outcome' => new SelectFieldView('outcome', 'La décision', ['accepted' => 'Accepté', 'refused' => 'Refusé'], $t['outcome']),

@@ -33,7 +33,7 @@ final class PendingAccountRowView extends View
             {{csrf}}
             <button type="submit" class="btn btn-success btn-sm">Approuver</button>
         </form>
-        <form method="post" action="{{reject}}" class="mt-2" novalidate>
+        <form method="post" action="{{reject}}" class="mt-2" data-confirm="{{confirm}}" novalidate>
             {{csrf}}
             {{reason}}
             <button type="submit" class="btn btn-outline-danger btn-sm">Refuser</button>
@@ -46,6 +46,7 @@ HTML, [
             'email'    => $this->account['email'],
             'approve'  => Url::to('manager', 'approve', ['id' => $id]),
             'reject'   => Url::to('manager', 'reject', ['id' => $id]),
+            'confirm'  => 'Refuser l\'inscription de ' . $this->account['full_name'] . ' ? Seul l\'administrateur pourra revenir sur ce refus.',
             'csrf'     => new CsrfFieldView($this->csrfToken),
             'reason'   => new FormFieldView('reason', 'Motif du refus', value: $this->typedReason, error: $this->error,
                 attributes: ['required' => true, 'maxlength' => 500], id: "reason_$id"),

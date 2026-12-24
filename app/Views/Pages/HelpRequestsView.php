@@ -8,6 +8,7 @@ use App\Core\View;
 use App\Views\Components\Table\HelpRequestRowView;
 use App\Views\Components\Table\TableView;
 use App\Views\Components\Ui\AlertView;
+use App\Views\Components\Ui\ConfirmModalView;
 use App\Views\Components\Ui\PageHeaderView;
 use App\Views\Components\Ui\TabLinkView;
 
@@ -34,6 +35,7 @@ final class HelpRequestsView extends View
 {{error}}
 <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Filtrer par état">{{filters}}</nav>
 {{table}}
+{{modal}}
 HTML, [
             'header'  => new PageHeaderView('Demandes d\'aide', 'Les demandes des porteurs de votre établissement.'),
             'error'   => $this->error === null ? [] : new AlertView('error', $this->error),
@@ -44,6 +46,7 @@ HTML, [
                 'Demandes d\'aide',
                 'Aucune demande d\'aide.',
             ),
+            'modal'   => new ConfirmModalView(),
         ]);
     }
 }

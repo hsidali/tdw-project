@@ -403,6 +403,30 @@ final class ReferenceDataTest extends TestCase
         $this->assertStatus(404, $this->post($this->route('deactivate', 'region', 1)));
     }
 
+    public function test_deleting_and_deactivating_ask_for_confirmation_first(): void
+    {
+        $this->actAsAdmin();
+        foreach (self::TABLES as $table) {
+            $page = $this->get($this->route('index', $table));
+            $this->assertSee('id="confirm-modal"', $page);
+            $this->assertEveryButtonAsks('delete', $page);
+        }
+        $this->assertEveryButtonAsks('deactivate', $this->get($this->route('index', 'institution')));
+        $this->assertSee('data-confirm="Désactiver « ', $this->get($this->route('index', 'institution')));
+        // The other way out offered when a deletion is refused asks too.
+        $this->assertEveryButtonAsks('deactivate', $this->post($this->route('delete', 'institution', 1)));
+    }
+
+    /** Each form that posts to this action carries the message of the pop-up, and there is at least one. */
+    private function assertEveryButtonAsks(string $action, Response $page): void
+    {
+        preg_match_all('#<form method="post" action="[^"]*action=' . $action . '&amp;[^>]*>#', $page->body, $forms);
+        $this->assertTrue($forms[0] !== [], "Aucun bouton « $action ».");
+        foreach ($forms[0] as $form) {
+            $this->assertTrue(str_contains($form, 'data-confirm="'), "Sans confirmation : $form");
+        }
+    }
+
     public function test_a_delete_needs_the_csrf_token(): void
     {
         $this->actAsAdmin();

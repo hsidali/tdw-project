@@ -9,6 +9,7 @@ use App\Views\Components\Form\CauseChoiceView;
 use App\Views\Components\Form\CsrfFieldView;
 use App\Views\Components\Form\TextareaFieldView;
 use App\Views\Components\Ui\AlertView;
+use App\Views\Components\Ui\ConfirmModalView;
 
 /** The form that abandons an intention: at least one failure cause, exactly one of them primary. */
 final class IntentionAbandonView extends View
@@ -46,7 +47,7 @@ final class IntentionAbandonView extends View
         return $this->fill(<<<'HTML'
 <h1 class="h3 mb-1">Abandonner l'intention</h1>
 <p class="text-body-secondary mb-4">{{title}}</p>
-<form method="post" action="{{action}}" novalidate>
+<form method="post" action="{{action}}" data-confirm="{{confirm}}" novalidate>
     {{csrf}}
     {{errors}}
     <fieldset class="mb-3">
@@ -60,10 +61,13 @@ final class IntentionAbandonView extends View
         <a class="btn btn-outline-secondary" href="{{cancel}}">Annuler</a>
     </div>
 </form>
+{{modal}}
 HTML, [
             'title'   => $this->intention['title'],
             'action'  => Url::to('intention', 'abandon', ['id' => (int) $this->intention['id']]),
             'cancel'  => Url::to('intention', 'index'),
+            'confirm' => 'Abandonner cette intention ? Vous ne pourrez plus la rouvrir ni la convertir en projet.',
+            'modal'   => new ConfirmModalView(),
             'csrf'    => new CsrfFieldView($this->csrfToken),
             'errors'  => $errors,
             'choices' => $choices,

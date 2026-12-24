@@ -8,10 +8,13 @@ use App\Core\View;
 use App\Views\Components\Form\CauseChoiceView;
 use App\Views\Components\Form\CsrfFieldView;
 use App\Views\Components\Ui\AlertView;
+use App\Views\Components\Ui\ConfirmModalView;
 
 /** The form that archives a project that was never submitted: at least one non-submission cause, exactly one primary. */
 final class ArchiveFormView extends View
 {
+    public const CONFIRM = 'Archiver ce projet ? Il sera masqué de votre liste, mais il restera compté dans les statistiques. Seul le gestionnaire de l\'établissement pourra le désarchiver.';
+
     /**
      * @param array<string, mixed> $project
      * @param array<int, array{id: int, label: string, description: string, is_other: bool}> $causes Those valid for non-submission.
@@ -37,7 +40,7 @@ final class ArchiveFormView extends View
         return $this->fill(<<<'HTML'
 <h1 class="h3 mb-1">Archiver le projet</h1>
 <p class="text-body-secondary mb-4">{{title}}</p>
-<form method="post" action="{{action}}" novalidate>
+<form method="post" action="{{action}}" data-confirm="{{confirm}}" novalidate>
     {{csrf}}
     {{error}}
     <fieldset class="mb-3">
@@ -50,10 +53,13 @@ final class ArchiveFormView extends View
         <a class="btn btn-outline-secondary" href="{{cancel}}">Annuler</a>
     </div>
 </form>
+{{modal}}
 HTML, [
             'title'   => $this->project['title'],
             'action'  => Url::to('project', 'archive', ['id' => $this->project['id']]),
             'cancel'  => Url::to('project', 'show', ['id' => $this->project['id']]),
+            'confirm' => self::CONFIRM,
+            'modal'   => new ConfirmModalView(),
             'csrf'    => new CsrfFieldView($this->csrfToken),
             'error'   => $this->error === null ? [] : new AlertView('error', $this->error),
             'choices' => $choices,
