@@ -36,6 +36,7 @@ use App\Controllers\TrashController;
  */
 return [
     'home/index'    => [HomeController::class, 'index', ['GET'], 'public'],
+    'home/how'      => [HomeController::class, 'how', ['GET'], 'public'],
     'call/open'     => [CallController::class, 'open', ['GET'], 'public'],
     'auth/login'    => [AuthController::class, 'login', ['GET', 'POST'], 'public'],
     'auth/signup'   => [AuthController::class, 'signup', ['GET', 'POST'], 'public'],

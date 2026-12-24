@@ -20,6 +20,12 @@ return ['db' => ['port' => 3307]];
 
 Every page goes through `index.php`, with the route in the query string: `index.php?controller=admin&action=index`. With no parameters, the home page is shown.
 
+## Public pages
+
+Without logging in, a visitor gets the home page and the open calls (`call/open`), an explanation of intentions, projects, declarations and help requests (`home/how`), the sign-up and login pages, and the logos of the institutions. Every other route sends them to the login page.
+
+No public page shows a project, an intention, a partner, a person or a statistic about them. `tests/PublicPagesTest.php` holds the list of public routes: it fails when a route becomes public without being added there, when a public page contains the title of a project or an intention, or the name of a partner or an account holder, and when a public page changes after a project is declared. The figures on the home page only count the open calls, the funding programs and the institutions.
+
 ## Demo accounts
 
 | Username | Password | Role |
@@ -227,7 +233,7 @@ If MySQL is not on `127.0.0.1:3306`, set `TDW_DB_HOST` and `TDW_DB_PORT` first, 
 
 ### Writing a test
 
-A test is a public method whose name starts with `test`, in a class that extends `Tests\Support\TestCase`, in a file `tests/*Test.php`. It talks to the application only through the request handler (two exceptions: `RoleChecksTest` reads the code, `ConfirmationsTest` the list of routes):
+A test is a public method whose name starts with `test`, in a class that extends `Tests\Support\TestCase`, in a file `tests/*Test.php`. It talks to the application only through the request handler (the exceptions: `RoleChecksTest` reads the code, `ConfirmationsTest` and `PublicPagesTest` the list of routes):
 
 ```php
 public function test_holder_is_refused_the_admin_page_with_403(): void

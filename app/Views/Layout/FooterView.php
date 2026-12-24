@@ -18,6 +18,7 @@ final class FooterView extends View
         $links = [
             new FooterLinkView(Url::to('home'), 'Accueil'),
             new FooterLinkView(Url::to('call', 'open'), 'Appels ouverts'),
+            new FooterLinkView(Url::to('home', 'how'), 'Comment ça marche'),
         ];
         if ($this->loggedIn) {
             $links[] = new FooterLinkView(Url::to('profile', 'edit'), 'Mon profil');

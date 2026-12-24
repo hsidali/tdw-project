@@ -57,7 +57,7 @@ final class HomeView extends View
             new FaqItemView('faq-1', 'À quoi sert la plateforme ?', 'Elle enregistre les déclarations des porteurs de projets pour que le ministère puisse suivre où en sont les projets de coopération et de recherche, et comprendre pourquoi ils réussissent ou échouent.', true),
             new FaqItemView('faq-2', 'Puis-je y déposer mon dossier de candidature ?', 'Non. L\'envoi d\'un projet à un financeur se fait en dehors de la plateforme ; vous ne faites que déclarer que vous l\'avez fait, et à quelle date.'),
             new FaqItemView('faq-3', 'Mon compte est-il actif tout de suite ?', 'Après la confirmation de votre adresse e-mail, selon votre établissement, le compte est actif immédiatement ou attend la validation du gestionnaire de l\'établissement.'),
-            new FaqItemView('faq-4', 'Qui voit mes déclarations ?', 'Les déclarations sont lues par le ministère pour la supervision nationale. Les appels ouverts, eux, sont publics.'),
+            new FaqItemView('faq-4', 'Qui voit mes déclarations ?', 'Le gestionnaire de votre établissement, le ministère et les administrateurs de la plateforme. Elles ne sont jamais publiques : sans compte, on ne voit que les appels ouverts.'),
         ];
 
         return $this->fill(<<<'HTML'
@@ -96,7 +96,10 @@ final class HomeView extends View
 </section>
 
 <section class="home-section" aria-labelledby="how-title">
-    <h2 id="how-title" class="section-title mb-4">Comment ça marche</h2>
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+        <h2 id="how-title" class="section-title mb-0">Comment ça marche</h2>
+        <a class="btn btn-outline-primary" href="{{howUrl}}">Intention ou projet ?</a>
+    </div>
     <ol class="row row-cols-1 row-cols-md-3 g-4 list-unstyled mb-0">{{steps}}</ol>
 </section>
 
@@ -116,6 +119,7 @@ HTML, [
             'siteName'     => $this->siteName,
             'intro'        => $this->intro,
             'callsUrl'     => Url::to('call', 'open'),
+            'howUrl'       => Url::to('home', 'how'),
             'secondary'    => $this->loggedIn ? [] : new HeroLinkView(Url::to('auth', 'signup'), 'Créer un compte'),
             'stats'        => [
                 new StatView((string) $this->openCount, $this->openCount === 1 ? 'appel ouvert' : 'appels ouverts'),
@@ -129,7 +133,7 @@ HTML, [
             'steps'        => $steps,
             'institutions' => array_map(fn(array $i) => new InstitutionChipView($i['acronym'], $i['name'], new LogoView('institution', $i['id'], $i['logo_path'])), $this->institutions),
             'faq'          => $faq,
-            'invite'       => $this->loggedIn ? [] : new InviteBandView(Url::to('auth', 'signup'), Url::to('auth', 'login')),
+            'invite'       => $this->loggedIn ? [] : new InviteBandView(),
         ]);
     }
 }
