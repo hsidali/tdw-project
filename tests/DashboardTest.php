@@ -36,7 +36,7 @@ final class DashboardTest extends TestCase
             foreach ($routes as $route) {
                 $this->assertStatus(200, $this->get($route));
             }
-            $this->assertSee('href="index.php?controller=dashboard&amp;action=index"', $this->get());
+            $this->assertSee('href="index.php?controller=dashboard&amp;action=index"', $this->get(['controller' => 'call', 'action' => 'open']));
         }
     }
 

@@ -6,7 +6,7 @@ namespace App\Views\Layout;
 use App\Core\View;
 
 /**
- * The frame of a logged-in account: a sidebar with the site name, the pages
+ * The frame of a manager or an admin: a sidebar with the site name, the pages
  * and, at the bottom, the account's own menu. Below 1200 px it slides in
  * (Bootstrap's offcanvas) from the button of a slim bar.
  */

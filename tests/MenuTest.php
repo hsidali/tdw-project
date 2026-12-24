@@ -32,7 +32,7 @@ final class MenuTest extends TestCase
         foreach ($roles as [$id, $username, $role, $label, $seesAdmin]) {
             $this->actingAs($id, $username, $role);
 
-            $response = $this->get();
+            $response = $this->get(['controller' => 'call', 'action' => 'open']);
 
             $this->assertSee("$username · $label", $response);
             $this->assertSee(self::PROFILE_LINK, $response);
@@ -44,14 +44,28 @@ final class MenuTest extends TestCase
     public function test_the_sidebar_groups_the_entries_and_leaves_out_the_groups_a_role_has_no_page_in(): void
     {
         $groups = [
-            [2, 'user', 'holder', 1, ['Général', 'Mes dossiers']],
             [3, 'manager', 'manager', 1, ['Général', 'Suivi', 'Analyse', 'Gestion']],
-            [4, 'ministry', 'ministry', null, ['Général', 'Suivi', 'Analyse']],
             [1, 'admin', 'admin', null, ['Général', 'Suivi', 'Analyse', 'Gestion']],
+            [5, 'devteam', 'superadmin', null, ['Général', 'Suivi', 'Analyse', 'Gestion', 'Superadministration']],
         ];
         foreach ($groups as [$id, $username, $role, $institution, $expected]) {
             $this->actingAs($id, $username, $role, $institution);
             preg_match_all('#<p class="sidebar-title"[^>]*>([^<]+)</p>#', $this->get()->body, $found);
+            $this->assertSame($expected, $found[1], "$role :");
+        }
+    }
+
+    public function test_the_bar_of_a_holder_and_of_the_ministry_lists_their_own_pages_first(): void
+    {
+        $bars = [
+            [2, 'user', 'holder', 1, ['Accueil', 'Mes intentions', 'Mes projets', 'Appels ouverts', 'Comment ça marche']],
+            // The ministry's home page is the dashboard: no "Accueil", and the presentation of the platform is left to the footer.
+            [4, 'ministry', 'ministry', null, ['Tableau de bord', 'Tableau des projets', 'Analyse des échecs', 'Partenaires', 'Carte', 'Appels ouverts']],
+        ];
+        foreach ($bars as [$id, $username, $role, $institution, $expected]) {
+            $this->actingAs($id, $username, $role, $institution);
+            $body = $this->get(['controller' => 'call', 'action' => 'open'])->body;
+            preg_match_all('#<a class="nav-link[^>]*>([^<]+)</a>#', $body, $found);
             $this->assertSame($expected, $found[1], "$role :");
         }
     }

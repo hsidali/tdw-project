@@ -8,7 +8,7 @@ use App\Core\View;
 /** One titled group of entries in the sidebar. */
 final class MenuGroupView extends View
 {
-    /** @param array<int, NavLinkView> $links */
+    /** @param array<string, NavLinkView> $links by route */
     public function __construct(private string $id, private string $title, private array $links)
     {
     }

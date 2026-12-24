@@ -9,8 +9,8 @@ use App\Views\Components\Ui\AlertView;
 
 /**
  * The shared page: the <head>, then the frame around the content (menu,
- * flash message, footer). Visitors get PublicFrameView, logged-in accounts
- * AccountFrameView.
+ * flash message, footer). Managers and admins, who have many pages, get
+ * AccountFrameView (a sidebar); everybody else gets BarFrameView.
  *
  * Bootstrap is a local copy (assets/vendor/bootstrap); style.css holds the
  * platform's own look on top of it. theme.js comes first: it picks the light
@@ -67,23 +67,36 @@ HTML, [
             'csrfToken' => $this->csrfToken,
             'title'     => $this->title,
             'siteName'  => $this->siteName,
-            'frame'     => $this->account === null ? $this->publicFrame() : $this->accountFrame($this->account),
+            'frame'     => $this->manages() ? $this->sidebarFrame($this->account) : $this->barFrame(),
         ]);
     }
 
-    /** A visitor has two pages to go to: a bar at the top is enough. */
-    private function publicFrame(): View
+    /** Whether the account runs an institution or the platform: too many pages for a bar. */
+    private function manages(): bool
     {
-        return new PublicFrameView($this->siteName, new MenuView(null, $this->currentRoute, $this->policy), $this->body(), $this->footer());
+        return $this->policy->allows($this->account, 'institution.manage') || $this->policy->allows($this->account, 'admin.panel');
     }
 
-    /** A logged-in account: everything in a sidebar, with its name and logout at the bottom. */
-    private function accountFrame(array $account): View
+    /** A visitor, a holder or the ministry: a few pages, in a bar at the top. */
+    private function barFrame(): View
+    {
+        return new BarFrameView(
+            $this->siteName,
+            new MenuView($this->account, $this->currentRoute, $this->policy, false),
+            $this->account === null ? new VisitorButtonsView() : new AccountMenuView($this->account, $this->currentRoute, $this->csrfToken, true),
+            $this->body(),
+            $this->footer(),
+            $this->account !== null,
+        );
+    }
+
+    /** A manager or an admin: titled groups in a sidebar, with the account's name and logout at the bottom. */
+    private function sidebarFrame(array $account): View
     {
         return new AccountFrameView(
             $this->siteName,
-            new MenuView($account, $this->currentRoute, $this->policy),
-            new AccountMenuView($account, $this->currentRoute, $this->csrfToken),
+            new MenuView($account, $this->currentRoute, $this->policy, true),
+            new AccountMenuView($account, $this->currentRoute, $this->csrfToken, false),
             $this->body(),
             $this->footer(),
         );

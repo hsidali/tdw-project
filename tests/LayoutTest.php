@@ -42,11 +42,14 @@ final class LayoutTest extends TestCase
         $this->assertSee('id="main-menu"', $response);
     }
 
-    public function test_a_logged_in_account_gets_a_sidebar_that_slides_in_on_a_narrow_screen(): void
+    public function test_a_manager_and_an_admin_get_a_sidebar_that_slides_in_on_a_narrow_screen(): void
     {
         $this->assertDontSee('id="sidebar"', $this->get());
 
-        $this->actingAs(4, 'ministry', 'ministry');
+        $this->actingAs(1, 'admin', 'admin');
+        $this->assertSee('id="sidebar"', $this->get());
+
+        $this->actingAs(3, 'manager', 'manager', 1);
         $response = $this->get();
         $this->assertSee('data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Afficher le menu"', $response);
         $this->assertSee('id="sidebar"', $response);
@@ -54,8 +57,22 @@ final class LayoutTest extends TestCase
 
         // The site name, the pages and the account all sit in the sidebar, before the page itself.
         $sidebar = strstr(strstr($response->body, 'id="sidebar"'), '<main', true);
-        foreach (['Plateforme nationale de suivi des projets', 'Tableau de bord', 'ministry · Ministère', 'controller=profile&amp;action=edit', 'action="index.php?controller=auth&amp;action=logout"'] as $text) {
+        foreach (['Plateforme nationale de suivi des projets', 'Tableau de bord', 'manager · Gestionnaire', 'controller=profile&amp;action=edit', 'action="index.php?controller=auth&amp;action=logout"'] as $text) {
             $this->assertTrue(str_contains($sidebar, $text), "« $text » n'est pas dans la barre latérale.");
+        }
+    }
+
+    public function test_a_holder_and_the_ministry_get_a_bar_with_their_pages_and_their_account(): void
+    {
+        foreach ([[2, 'user', 'holder', 1, 'user · Porteur'], [4, 'ministry', 'ministry', null, 'ministry · Ministère']] as [$id, $username, $role, $institution, $who]) {
+            $this->actingAs($id, $username, $role, $institution);
+            $response = $this->get(['controller' => 'call', 'action' => 'open']);
+            $this->assertDontSee('id="sidebar"', $response);
+
+            $bar = strstr(strstr($response->body, 'id="main-menu"'), '<main', true);
+            foreach (['Appels ouverts', $who, 'controller=profile&amp;action=edit', 'action="index.php?controller=auth&amp;action=logout"', 'data-theme-toggle'] as $text) {
+                $this->assertTrue(str_contains($bar, $text), "« $text » n'est pas dans la barre ($role).");
+            }
         }
     }
 

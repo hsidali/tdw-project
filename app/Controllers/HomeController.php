@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Response;
+use App\Core\Url;
 use App\Models\Call;
 use App\Models\FundingProgram;
 use App\Models\Institution;
@@ -19,6 +20,9 @@ final class HomeController extends Controller
 
     public function index(): Response
     {
+        if ($this->can('dashboard.home')) {
+            return $this->redirect(Url::to('dashboard'));
+        }
         $settings = new Setting($this->app->db());
         $now = $this->app->clock()->now();
         $calls = (new Call($this->app->db()))->openOn($now);

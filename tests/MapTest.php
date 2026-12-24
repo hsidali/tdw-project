@@ -35,14 +35,14 @@ final class MapTest extends TestCase
             foreach ($routes as $route) {
                 $this->assertStatus(403, $this->get($route));
             }
-            $this->assertDontSee($entry, $this->get());
+            $this->assertDontSee($entry, $this->get(['controller' => 'call', 'action' => 'open']));
         }
         foreach ([[4, 'ministry', 'ministry'], [1, 'admin', 'admin'], [5, 'devteam', 'superadmin']] as $account) {
             $this->actingAs(...$account);
             foreach ($routes as $route) {
                 $this->assertStatus(200, $this->get($route));
             }
-            $this->assertSee($entry, $this->get());
+            $this->assertSee($entry, $this->get(['controller' => 'call', 'action' => 'open']));
         }
     }
 

@@ -20,7 +20,7 @@ final class LoginTest extends TestCase
 
             $this->assertRedirect('index.php', $response);
             $this->assertSame($role, $this->session['account']['role'] ?? null, "Rôle de $username.");
-            $this->assertSee('Déconnexion', $this->get());
+            $this->assertSee('Déconnexion', $this->get(['controller' => 'call', 'action' => 'open']));
         }
     }
 

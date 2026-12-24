@@ -10,9 +10,9 @@ use App\Core\View;
 /**
  * The pages an account can go to. Each entry names the ability its page
  * needs, and is shown only when the access policy grants it, so the menu
- * follows the role without comparing roles. A logged-in account gets them in
- * titled groups (the sidebar), without the groups it has no page in; a
- * visitor gets the bare entries (the top bar).
+ * follows the role without comparing roles. $grouped puts them in titled
+ * groups (the sidebar), without the groups the account has no page in;
+ * otherwise they follow each other in the order of BAR (the bar).
  */
 final class MenuView extends View
 {
@@ -54,8 +54,14 @@ final class MenuView extends View
         ],
     ];
 
+    /** The entries of the bar, in order: the account's own pages, then the public ones. */
+    private const BAR = [
+        'home/index', 'dashboard/index', 'table/index', 'analysis/index', 'partner/index', 'map/index',
+        'intention/index', 'project/index', 'call/open', 'home/how',
+    ];
+
     /** @param string $currentRoute "controller/action" of the page being shown */
-    public function __construct(private ?array $account, private string $currentRoute, private AccessPolicy $policy)
+    public function __construct(private ?array $account, private string $currentRoute, private AccessPolicy $policy, private bool $grouped)
     {
     }
 
@@ -63,17 +69,25 @@ final class MenuView extends View
     {
         $groups = [];
         foreach (self::ENTRIES as $title => $entries) {
-            $links = [];
             foreach ($entries as [$label, $controller, $action, $ability]) {
-                if ($this->policy->allows($this->account, $ability)) {
-                    $links[] = new NavLinkView(Url::to($controller, $action), $label, $this->current($controller, $action));
+                // Where the dashboard is the home page, the pages that present the platform are left to the footer.
+                $presentation = $controller === 'home' && $this->policy->allows($this->account, 'dashboard.home');
+                if ($this->policy->allows($this->account, $ability) && !$presentation) {
+                    $groups[$title]["$controller/$action"] = new NavLinkView(Url::to($controller, $action), $label, $this->current($controller, $action));
                 }
             }
-            if ($links !== []) {
-                $groups[] = $this->account === null ? $links : new MenuGroupView('menu-' . (count($groups) + 1), $title, $links);
-            }
         }
-        return $this->fill('{{groups}}', ['groups' => $groups]);
+        if (!$this->grouped) {
+            // In the order of BAR; an entry missing from it would come last.
+            $links = array_merge(...array_values($groups));
+            $order = array_intersect_key(array_flip(self::BAR), $links);
+            return $this->fill('{{links}}', ['links' => array_replace($order, $links)]);
+        }
+        $views = [];
+        foreach ($groups as $title => $links) {
+            $views[] = new MenuGroupView('menu-' . (count($views) + 1), $title, $links);
+        }
+        return $this->fill('{{groups}}', ['groups' => $views]);
     }
 
     /**

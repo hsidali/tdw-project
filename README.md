@@ -283,9 +283,9 @@ Build every page from these pieces instead of writing new CSS:
 | A plain link, a checkbox | `new LinkView($href, $label)`, `new CheckboxFieldView('archived', 'Inclure…', $checked)` |
 | A dashboard figure, a chart | `new StatCardView('submitted', 'Soumis', $hint, $tone)`; `new RateCardView(…)` for a rate, above the chart of the rates, whose legend it is; `new ChartCardView('chart-x', 'Titre', $note, 'col-lg-6', [new SwitchView('group', 'Répartir par', $choices)])`; the script fills them. Every chart has a "Tableau" button showing its numbers. The cards sit in a `<div class="figures">`. One colour per thing counted: the `.tone-*` classes and `COLORS` in `charts.js` read the same variables |
 | Nothing to list | `new EmptyStateView('Aucun …')` |
-| A new menu entry | one line in a group of `MenuView::ENTRIES`: label, controller, action, ability. Logged-in accounts see the groups in the sidebar, visitors see the public entries in the top bar |
+| A new menu entry | one line in a group of `MenuView::ENTRIES`: label, controller, action, ability. Managers and admins see the groups in a sidebar; visitors, holders and the ministry see their entries in a bar, in the order of `MenuView::BAR` |
 
-Every value still goes through `fill()`, so it is escaped; an HTML attribute list is built with `AttributeView`. Pages are checked by hand at 375 px (phone) and 1280 px wide: below 1200 px the sidebar (or the visitor's menu) is behind a button, and wide tables scroll sideways inside their frame.
+Every value still goes through `fill()`, so it is escaped; an HTML attribute list is built with `AttributeView`. Pages are checked by hand at 375 px (phone) and 1280 px wide: below 1200 px the sidebar or the bar's menu is behind a button, and wide tables scroll sideways inside their frame.
 
 ## Tests
 

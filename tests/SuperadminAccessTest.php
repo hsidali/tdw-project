@@ -54,7 +54,7 @@ final class SuperadminAccessTest extends TestCase
 
         foreach (self::OTHERS as $account) {
             $this->actingAs(...$account);
-            foreach ([$this->get(), $this->get($project)] as $page) {
+            foreach ([$this->get(['controller' => 'call', 'action' => 'open']), $this->get($project)] as $page) {
                 $this->assertStatus(200, $page);
                 foreach (self::LINKS as $link) {
                     $this->assertDontSee($link, $page);

@@ -36,13 +36,13 @@ final class AnalysisTest extends TestCase
         foreach ($routes as $route) {
             $this->assertStatus(403, $this->get($route));
         }
-        $this->assertDontSee('controller=analysis', $this->get());
+        $this->assertDontSee('controller=analysis', $this->get(['controller' => 'call', 'action' => 'open']));
         foreach ([[4, 'ministry', 'ministry'], [1, 'admin', 'admin'], [5, 'devteam', 'superadmin'], [3, 'manager', 'manager', 1]] as $account) {
             $this->actingAs(...$account);
             foreach ($routes as $route) {
                 $this->assertStatus(200, $this->get($route));
             }
-            $this->assertSee('href="index.php?controller=analysis&amp;action=index"', $this->get());
+            $this->assertSee('href="index.php?controller=analysis&amp;action=index"', $this->get(['controller' => 'call', 'action' => 'open']));
         }
     }
 

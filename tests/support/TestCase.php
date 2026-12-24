@@ -85,12 +85,12 @@ abstract class TestCase
         return new Session($this->session, function (): void { $this->sessionIdRegenerations++; });
     }
 
-    /** The CSRF token the layout gives to the current session. */
+    /** The CSRF token the layout gives to the current session, read on a page every account can open. */
     protected function csrfToken(): string
     {
-        $html = $this->get()->body;
+        $html = $this->get(['controller' => 'call', 'action' => 'open'])->body;
         if (!preg_match('/<meta name="csrf-token" content="([^"]+)">/', $html, $m)) {
-            throw new AssertionFailed('Aucun jeton CSRF dans la page d\'accueil.');
+            throw new AssertionFailed('Aucun jeton CSRF dans la page des appels ouverts.');
         }
         return $m[1];
     }

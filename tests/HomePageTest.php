@@ -177,4 +177,16 @@ final class HomePageTest extends TestCase
         $programs = strpos($body, 'id="programs-title"');
         $this->assertTrue($calls < $invite && $invite < $programs, 'L\'invitation doit suivre les appels ouverts.');
     }
+
+    public function test_the_ministry_opens_on_the_dashboard_instead_of_the_home_page(): void
+    {
+        $this->actingAs(4, 'ministry', 'ministry');
+        $this->assertRedirect('index.php?controller=dashboard&action=index', $this->get());
+        $this->assertRedirect('index.php?controller=dashboard&action=index', $this->get(['controller' => 'home', 'action' => 'index']));
+
+        foreach ([[2, 'user', 'holder', 1], [3, 'manager', 'manager', 1], [1, 'admin', 'admin', null]] as $account) {
+            $this->actingAs(...$account);
+            $this->assertSee('id="hero-title"', $this->get());
+        }
+    }
 }

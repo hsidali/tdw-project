@@ -186,7 +186,7 @@ fieldset legend { font-size: 1.05rem; font-weight: 600; }
 .alert-danger { --note: var(--red); }
 .alert-warning { --note: var(--amber); }
 
-/* ---- Visitor's header and footer ----------------------------------------------- */
+/* ---- The bar at the top, and the footer ----------------------------------------------- */
 
 .container { --bs-gutter-x: 2.5rem; max-width: 74rem; }
 @media (max-width: 575.98px) { .container { --bs-gutter-x: 2rem; } }
@@ -198,6 +198,34 @@ fieldset legend { font-size: 1.05rem; font-weight: 600; }
 .site-header .nav-link { padding: .4rem .9rem !important; border-radius: 2rem; color: var(--ink-2); white-space: nowrap; transition: background-color .15s, color .15s; }
 .site-header .nav-link:hover { color: var(--ink); }
 .site-header .nav-link.active { background: var(--sunk); color: var(--ink); font-weight: 500; }
+.bar-tools { display: flex; align-items: center; gap: .5rem; }
+/* The bar of a logged-in account: as wide as its pages, the long site name on two lines to leave room for the menu. */
+.account-bar .container, .under-bar ~ .site-footer .container { --bs-gutter-x: 2rem; max-width: 80rem; }
+.app-content.under-bar { max-width: 80rem; }
+.under-bar ~ .site-footer { margin-top: 3rem; }
+.bar-tools .account-button { flex: 0 1 auto; }
+.bar-tools .account-who { max-width: 9rem; }
+.bar-tools .dropdown-menu[data-bs-popper] { left: auto; right: 0; min-width: 12rem; margin-top: .5rem; }
+@media (min-width: 1200px) {
+    .account-bar .container, .under-bar ~ .site-footer .container { --bs-gutter-x: 5rem; }
+    .account-bar .navbar-brand { margin-right: 1rem; font-size: 1rem; }
+    .account-bar .navbar-brand span { max-width: 11.5rem; }
+    .account-bar .nav-link { padding-inline: .8rem !important; }
+}
+/* Just wide enough for the ministry's six entries on one line. */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .account-bar .container, .under-bar ~ .site-footer .container { --bs-gutter-x: 3rem; }
+    .app-content.under-bar { padding-inline: 1.5rem; }
+    .account-bar .nav-link { padding-inline: .6rem !important; font-size: .9375rem; }
+}
+@media (max-width: 1199.98px) {
+    .bar-tools { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+    .bar-tools .account-button { flex: 1 1 0; }
+    .bar-tools .account-who { max-width: none; }
+    .bar-tools .dropdown-menu[data-bs-popper] { right: auto; left: 0; }
+}
+/* A phone held sideways: the open menu is taller than the screen, so it scrolls away with the page. */
+@media (max-width: 1199.98px) and (max-height: 32rem) { .site-header { position: static; } }
 .brand-mark { flex: none; color: var(--ink); }
 .brand-mark .mark-line { stroke: var(--paper); }
 .brand-mark .mark-end { fill: #3fbf83; }
@@ -564,6 +592,9 @@ abbr.chip[title] { flex: 0 0 5.5rem; color: var(--ink); font-weight: 600; text-d
     .site-header { view-transition-name: header; }
     .site-footer { view-transition-name: footer; }
     ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+    /* The menu does not fade: its new state shows at once. */
+    ::view-transition-old(header), ::view-transition-old(sidebar) { display: none; }
+    ::view-transition-new(header), ::view-transition-new(sidebar) { animation: none; }
 
     /* The home page opens once: the sheets come out of the folder, the labels are stuck on. */
     .sheet { animation: sheet-in .8s var(--ease) backwards; }

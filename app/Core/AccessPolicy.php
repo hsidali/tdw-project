@@ -75,6 +75,8 @@ final class AccessPolicy
             'national.read', 'map.view' => in_array($role, ['ministry', 'admin', 'superadmin'], true),
             'table.view', 'dashboard.view', 'analysis.view', 'partner.view' => in_array($role, ['ministry', 'admin', 'superadmin'], true)
                 || ($role === 'manager' && ($account['institution_id'] ?? null) !== null),
+            // The ministry comes to read figures: the dashboard is its home page.
+            'dashboard.home'       => $role === 'ministry',
             'admin.panel'          => in_array($role, ['admin', 'superadmin'], true),
             // The developers' own tools: the audit log, the Trash, and the corrections nobody else can make.
             'audit.read', 'trash.restore', 'project.correct' => $role === 'superadmin',
