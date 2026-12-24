@@ -82,7 +82,7 @@ final class ProjectPageTest extends TestCase
         $this->actingAs(4, 'ministry', 'ministry');
         $page = $this->get(self::PROJECT + ['id' => (string) $id]);
 
-        foreach (['Un résumé unique', 'Partenaire Unique', 'dossier-unique.pdf', 'Retour unique', 'Appel Unique', '12 500,50 EUR', '2027-01-01', '2028-06-30', '2026-11-15', 'Budget'] as $text) {
+        foreach (['Un résumé unique', 'Partenaire Unique', 'dossier-unique.pdf', 'Retour unique', 'Appel Unique', '12 500,50 EUR', '01/01/2027', '30/06/2028', '15/11/2026', 'Budget'] as $text) {
             $this->seeText($text, $page);
         }
         $this->seeText('Établissement', $page);
@@ -174,7 +174,7 @@ final class ProjectPageTest extends TestCase
         $this->assertDontSee('&lt;', $page); // no HTML shown as text
         $this->seeText('Abandonnée', $page);
         $this->seeText('Trouver des partenaires', $page);
-        $this->seeText('2026-11-01', $page);
+        $this->seeText('01/11/2026', $page);
         $this->dontSeeText('Aucune demande d\'aide', $page);
     }
 

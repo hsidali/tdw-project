@@ -6,7 +6,7 @@ PHP MVC application (classes for models, views and controllers), MySQL and no `.
 
 1. Put the project folder in `C:\xampp\htdocs\` (for example `C:\xampp\htdocs\TDW-Project`).
 2. Start Apache and MySQL from the XAMPP control panel.
-3. In phpMyAdmin, import `sql/schema.sql` (it creates the `TDW` database, `utf8mb4_bin` collation), then `sql/seed.sql`.
+3. In phpMyAdmin, import `sql/schema.sql` (it creates the `TDW` database, `utf8mb4_bin` collation), then `sql/seed.sql` (the reference data and the demo data).
 4. Open <http://localhost/TDW-Project/>.
 
 The connection uses database `TDW`, user `root`, empty password (`config/config.php`). To change a value on one machine only, such as the MySQL port, create `config/config.local.php`:
@@ -35,7 +35,71 @@ No public page shows a project, an intention, a partner, a person or a statistic
 | `manager` | `manager` | Manager of ESI, `user`'s institution |
 | `ministry` | `ministry` | Ministry user (read-only) |
 
+The other accounts of the demo data all have the password `demo-2027`:
+
+| Username | Role |
+|---|---|
+| `h.saidi`, `d.merabet`, `z.belhadj` | Managers of USTHB, Constantine 1 and Oran 1 |
+| `l.cherif` | Holder (ESI) |
+| `y.hamidi`, `r.belkacem` | Holders (USTHB) |
+| `s.mansouri`, `i.zerrouki` | Holders (Constantine 1) |
+| `f.ouali`, `m.tahri` | Holders (Oran 1) |
+| `k.bensalem`, `n.slimani` | Holders (Sétif 1 and Ouargla, which have no manager) |
+| `h.larbi`, `w.kaci`, `t.guerfi` | Holders who can't log in: waiting for approval, rejected, suspended |
+
 The superadmin account exists too; its credentials are kept by the developers.
+
+## Demo data
+
+`sql/seed.sql` tells the story of ten holders from January 2024 to December 2026. The institutions, the programs and the partners are real; the people and their projects are invented. The files of the demo documents are in `storage/uploads/projects/`, so copy the whole project folder.
+
+The part of the seed after the `-- DEMO DATA` line is not written by hand. `tests/demo/build.php` plays `tests/demo/story.php` through the application, in `TDW_test`: each declaration is a real request on its own day, so the states, the history and the audit log come from the application's own rules. To change the story, edit `story.php`, then run (about a minute):
+
+```
+C:\xampp\php\php.exe tests\demo\build.php
+```
+
+It rewrites that part of the seed and the demo documents. Git ignores uploads: add the new documents with `git add -A -f storage/uploads/projects`, from a copy where nobody has uploaded anything else.
+
+### Demo checklist
+
+Import `sql/schema.sql` then `sql/seed.sql` again just before the demo: the steps below change the data.
+
+**Visitor**
+
+- [ ] Home page, "Appels ouverts" and "Comment ça marche": open calls, and no project, partner or statistic
+
+**Holder: `user` / `user`**
+
+- [ ] "Mes intentions": open "Observatoire des compétences numériques des étudiants" and its help request still open; "Covoiturage entre universités" was abandoned, with its causes
+- [ ] "Mes projets": one project or more in each state; tick "Afficher les projets archivés" to see "Stages en cybersécurité à Toronto"
+- [ ] Open "Mobilité d'étudiants et d'enseignants avec Milan et Lisbonne": its history has a submission cancelled by mistake, then the real one, then the acceptance. It follows "Mobilité d'étudiants en informatique avec Milan", refused the year before, with the evaluator's feedback
+- [ ] Open "Master conjoint en science des données pour la santé": partners, document, then declare it submitted; it can't be edited any more
+
+**Manager: `manager` / `manager`**
+
+- [ ] "À relancer": a project whose call has closed, projects waiting for a decision for more than six months, a draft left untouched
+- [ ] "Comptes à valider": approve Hichem Larbi (`h.larbi`), who can then log in
+- [ ] "Demandes d'aide": move an open request to "contactée", with a note
+- [ ] "Tableau de bord": the figures of ESI only
+
+**Ministry: `ministry` / `ministry`**
+
+- [ ] "Tableau des projets": search, filters, and the box for the calls of earlier years
+- [ ] "Tableau de bord": activity grows from 2024 to 2026; change the year and the institution
+- [ ] "Analyse des échecs": intentions are abandoned mostly for lack of partners, projects are not submitted because of deadlines, and refused on the evaluation criteria and the scientific quality; then the evaluators' feedback
+- [ ] "Partenaires", then "Carte": click Europe, then Sweden, to see its four partners (Lund, Uppsala, KTH, Chalmers) and their projects
+
+**Admin: `admin` / `admin`**
+
+- [ ] "Données de référence": add a call, and see that a program in use can't be deleted
+- [ ] "Saisies « Autre »": link the unlisted call "Programme bilatéral Algérie-Tunisie 2026" to a call, or create it
+- [ ] "Fusion des doublons": "TU München" is gone from the list, merged into "Technische Universität München" in 2025
+
+**Superadmin** (developers' credentials)
+
+- [ ] "Journal d'audit": filter on the action "Correction" to find the decision date corrected on "Blé dur tolérant à la sécheresse"
+- [ ] "Corbeille": restore the deleted call "Erasmus+ KA171 : appel 2027 (doublon)"
 
 ## Sign-up and emails
 
@@ -199,7 +263,7 @@ Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/
 | Submit button | `<button type="submit" class="btn btn-primary">Action</button>`; secondary: `btn btn-outline-primary` |
 | Refusal or confirmation message | `new AlertView('error', $message)` / `new AlertView('success', $message)`; after a redirect use `$session->flash($message)`, which the layout shows once |
 | A critical action: it removes or hides something, takes away someone's access, or can't be taken back | it asks first, in a pop-up: `data-confirm="Question ?"` on the form (or the last argument of `PostButtonView`), and `new ConfirmModalView()` once on the page. `data-confirm-field` and `data-confirm-value` ask only for some answers. `tests/ConfirmationsTest.php` fails for a new POST route that neither asks nor is listed as harmless |
-| Data table | `new TableView($headers, $rowViews, $caption, $emptyMessage)`; each row view renders a `<tr>` of plain `<td>`; dates `d/m/Y` in a `text-nowrap` cell |
+| Data table | `new TableView($headers, $rowViews, $caption, $emptyMessage)`; each row view renders a `<tr>` of plain `<td>`; a date is `new DateView($row['created_at'])`, written `d/m/Y` and never cut |
 | A grid of cards (calls on the home page and on "Appels ouverts") | `new CardGridView($cardViews)`; a call card is `new CallCardView($call, $today)` |
 | An account status | `new StatusPillView('active')`: a coloured pill that always writes the status in words |
 | A list given as data (columns and rows) | `new DataTableView(['Nom' => fn(array $r) => $r['name']], $rows, $caption, $emptyMessage)`; page links with `new PaginationView($page, $pages, $url)`. The two together, with the count, for what `Model::paginate()` finds: `new PagedTableView($columns, $found, ['projet', 'projets'], $caption, $emptyMessage, $url)` |
@@ -213,7 +277,7 @@ Every value still goes through `fill()`, so it is escaped; an HTML attribute lis
 
 ## Tests
 
-The tests run against a separate database, `TDW_test`, which the runner drops and rebuilds from `sql/schema.sql` and `sql/seed.sql` on every run. The `TDW` database is never touched.
+The tests run against a separate database, `TDW_test`, which the runner drops and rebuilds from `sql/schema.sql` and `sql/seed.sql` on every run, without the demo data: the tests start from the reference data and the first five accounts, and only `SeedDataTest` loads the rest. The `TDW` database is never touched.
 
 Run them with XAMPP's own PHP from the project folder:
 

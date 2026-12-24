@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Views\Pages;
 
 use App\Core\View;
+use App\Views\Components\Ui\DateView;
 use App\Views\Components\Ui\ElementView;
 
 /** The facts of a project: classification, program and call, institution and region, holder, dates and budget estimate. */
@@ -21,10 +22,10 @@ final class ProjectFactsView extends View
         $p = $this->project;
         $program = $p['program_name'] === null ? null : $p['program_name'] . ($p['program_acronym'] === '' ? '' : ' (' . $p['program_acronym'] . ')');
         $call = $p['call_title'] !== null ? $p['call_title'] . ' (' . $p['call_year'] . ')' : $p['other_call_name'];
-        $dates = array_filter([
-            $p['start_date'] === null ? null : 'du ' . $p['start_date'],
-            $p['end_date'] === null ? null : 'au ' . $p['end_date'],
-        ]);
+        $dates = [
+            ...($p['start_date'] === null ? [] : ['du ', new DateView($p['start_date']), ' ']),
+            ...($p['end_date'] === null ? [] : ['au ', new DateView($p['end_date'])]),
+        ];
         $facts = [
             'Type' => $p['type_label'],
             'Portée' => self::SCOPES[$p['scope']],
@@ -33,8 +34,8 @@ final class ProjectFactsView extends View
             'Établissement' => $p['institution_name'],
             'Région' => $p['region_name'],
             'Porteur' => $p['holder_name'],
-            'Dates du projet' => $dates === [] ? null : implode(' ', $dates),
-            'Déclaré soumis le' => $p['submitted_at'],
+            'Dates du projet' => $dates === [] ? null : $dates,
+            'Déclaré soumis le' => $p['submitted_at'] === null ? null : new DateView($p['submitted_at']),
             'Budget estimé' => $p['estimated_budget'] === null ? null : number_format((float) $p['estimated_budget'], 2, ',', ' ') . ' ' . $p['currency'],
             'Résumé' => $p['summary'],
             'Équipe' => $p['team_note'],

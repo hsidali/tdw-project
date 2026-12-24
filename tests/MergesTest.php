@@ -47,7 +47,7 @@ final class MergesTest extends TestCase
 
     private function lastAuditId(): int
     {
-        return $this->row('SELECT MAX(`id`) AS `id` FROM `audit_log`')['id'];
+        return (int) $this->row('SELECT MAX(`id`) AS `id` FROM `audit_log`')['id'];
     }
 
     private function insert(string $table, array $values): int

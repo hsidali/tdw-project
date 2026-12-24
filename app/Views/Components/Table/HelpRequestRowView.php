@@ -5,6 +5,7 @@ namespace App\Views\Components\Table;
 
 use App\Core\Url;
 use App\Core\View;
+use App\Views\Components\Ui\DateView;
 use App\Models\HelpRequest;
 use App\Views\Components\Form\CsrfFieldView;
 use App\Views\Components\Ui\StatusPillView;
@@ -47,7 +48,7 @@ HTML, [
             'holder'  => $r['holder_name'] ?? '—',
             'need'    => HelpRequest::NEEDS[$r['help_need']] ?? $r['help_need'],
             'message' => $r['message'],
-            'created' => substr($r['created_at'], 0, 10),
+            'created' => new DateView($r['created_at']),
             'state'   => new StatusPillView($r['status']),
             'action'  => $action,
         ]);
