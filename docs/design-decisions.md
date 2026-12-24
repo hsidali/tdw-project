@@ -114,7 +114,7 @@ Guiding principle: **the platform supervises projects and collects statistics. I
 ### Interfaces
 | # | Decision |
 |---|---|
-| D61 | **Public pages:** key national figures, **open calls**, the "how it works" page, and login and sign-up. No individual project or holder is exposed. |
+| D61 | **Public pages:** the **open calls**, the "how it works" page, and login and sign-up. No national statistic, individual project or holder is exposed. |
 | D62 | The national table and dashboard are **one reusable component with a scope parameter**: national for ministry, admin and superadmin, institution-only for the manager. |
 | D63 | The manager has a **"Needs follow-up"** list: no update for more than 60 days in draft or preparation, the call's deadline passed without submission, and more than 6 months submitted or in evaluation without a decision. The thresholds live in a `setting` table. |
 
@@ -128,7 +128,7 @@ Guiding principle: **the platform supervises projects and collects statistics. I
 4. Which project types or programs need **no budget**? What exactly does "ICM" cover in his view?
 5. Are "national/international" and "research/cooperation/mobility/training" two separate dimensions (current choice) or one list?
 6. Can a project be archived **after** a decision only to hide old data, or does archiving always mean failure? (Currently: the holder can archive at any stage. A reason is needed only before submission.)
-7. Should anonymous visitors see global **statistics**, or only open calls?
+7. ~~Should anonymous visitors see global **statistics**, or only open calls?~~ Decided on 2026-12-24: only the open calls (D61).
 8. Should **cancel declaration** exist at all, or is the confirmation dialog enough?
 9. The manager "Needs follow-up" thresholds (60 days / 6 months): are they acceptable?
 

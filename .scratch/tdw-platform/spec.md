@@ -22,13 +22,13 @@ A PHP MVC web application on XAMPP and MySQL (database `TDW`, collation `utf8mb4
 - **The admin** (the account given to the ministry's engineer) maintains reference data and users, and can only delete logically.
 - **The superadmin** (the developers) also sees the audit log of every write action and can restore anything logically deleted.
 
-Anonymous visitors see a public site with key national figures, the list of open calls, and an explanation of how the platform works.
+Anonymous visitors see a public site with the list of open calls and an explanation of how the platform works.
 
 ## User Stories
 
 ### Public visitor
 1. As a visitor, I want to see the list of currently open calls with their program and deadline, so that I know what I can apply to.
-2. As a visitor, I want to see a few key national figures (projects submitted and accepted this year, number of partner countries), so that I understand what the platform tracks.
+2. (Dropped on 2026-12-24: visitors see no national figures, only the open calls.)
 3. As a visitor, I want a "how it works" page explaining the difference between an intention and a project, so that I know which one to declare.
 4. As a visitor, I want the public pages to never show an individual project or holder, so that private data stays private.
 5. As a visitor, I want to sign up as a holder by choosing my institution, so that I can start recording my projects.
@@ -258,7 +258,7 @@ Anonymous visitors see a public site with key national figures, the list of open
   4. which programs need no budget;
   5. two classification dimensions versus one list;
   6. the meaning of archiving after a decision;
-  7. public statistics;
+  7. public statistics (decided on 2026-12-24: none, visitors only see the open calls);
   8. whether cancel declaration should exist;
   9. the follow-up thresholds;
   10. **approval for PHPUnit** (new).

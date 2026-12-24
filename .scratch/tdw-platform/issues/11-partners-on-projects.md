@@ -6,12 +6,12 @@
 
 **Status:** ready-for-agent
 
-- [ ] The schema has partners (name, normalised name, country, city, type, optional website, coordinates and logo, logical deletion columns; unique on normalised name plus country) and the project–partner link with a role (coordinator or partner)
-- [ ] The autocomplete endpoint returns JSON matches by name within the chosen country, never including logically deleted partners
-- [ ] One shared normaliser (lowercase, accents and punctuation removed, filler words like "university", "université", "of", "de" removed) is used both for the duplicate check and for the search
-- [ ] Creating a partner whose normalised name already exists in that country is refused, and the form offers the existing partner instead
-- [ ] A project has at most one coordinator
-- [ ] Adding and removing partners is allowed only while the project is in draft or preparation (part of the editing lock)
-- [ ] Seed data includes real foreign universities on several continents, plus at least one Algerian partner
-- [ ] Every write is audit-logged
-- [ ] Tests cover the normaliser through the endpoint ("Lund University" vs "Université de Lund"), duplicate refusal, a second coordinator being refused, and partner changes after submission being refused
+- [x] The schema has partners (name, normalised name, country, city, type, optional website, coordinates and logo, logical deletion columns; unique on normalised name plus country) and the project–partner link with a role (coordinator or partner)
+- [x] The autocomplete endpoint returns JSON matches by name within the chosen country, never including logically deleted partners
+- [x] One shared normaliser (lowercase, accents and punctuation removed, filler words like "university", "université", "of", "de" removed) is used both for the duplicate check and for the search
+- [x] Creating a partner whose normalised name already exists in that country is refused, and the form offers the existing partner instead
+- [x] A project has at most one coordinator
+- [x] Adding and removing partners is allowed only while the project is in draft or preparation (part of the editing lock)
+- [x] Seed data includes real foreign universities on several continents, plus at least one Algerian partner
+- [x] Every write is audit-logged
+- [x] Tests cover the normaliser through the endpoint ("Lund University" vs "Université de Lund"), duplicate refusal, a second coordinator being refused, and partner changes after submission being refused
