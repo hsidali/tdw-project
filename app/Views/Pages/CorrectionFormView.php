@@ -45,7 +45,7 @@ final class CorrectionFormView extends View
         }
         $date = fn(string $name, string $label): View => new FormFieldView($name, $label, 'date', $t[$name], null, ['required' => true, 'max' => $this->today]);
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-1">Corriger un projet</h1>
+<h1 class="page-title">Corriger un projet</h1>
 <p class="text-body-secondary mb-4">{{title}}</p>
 <p>Pour une erreur que ni le porteur ni le gestionnaire ne peuvent annuler. Donnez l'état réel du projet : l'ordre habituel des étapes n'est pas vérifié. Les dates et les causes de refus qui ne vont pas avec cet état sont effacées.</p>
 <form method="post" action="{{action}}" id="correction-form" data-confirm="{{confirm}}" novalidate>

@@ -76,18 +76,24 @@ final class IntentionShowView extends View
         }
 
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-1">{{title}}</h1>
+<h1 class="page-title">{{title}}</h1>
 <p class="mb-4">{{state}}</p>
 <div class="d-flex flex-wrap gap-2 mb-4">{{actions}}</div>
-<h2 class="h5 mt-4">L'idée</h2>
-<p>{{idea}}</p>
-<dl class="row">{{facts}}</dl>
-{{causes}}
-<h2 class="h5 mt-4">Demandes d'aide</h2>
-{{help}}
-{{ask}}
-<h2 class="h5 mt-4">Historique</h2>
-<ol class="list-unstyled timeline">{{items}}</ol>
+<div class="row gx-xl-5">
+    <div class="col-lg-8">
+        <h2 class="h5 mt-4">L'idée</h2>
+        <p>{{idea}}</p>
+        <dl class="row">{{facts}}</dl>
+        {{causes}}
+    </div>
+    <div class="col-lg-4">
+        <h2 class="h5 mt-4 mb-3">Historique</h2>
+        <ol class="list-unstyled timeline">{{items}}</ol>
+        <h2 class="h5 mt-5">Demandes d'aide</h2>
+        {{help}}
+        {{ask}}
+    </div>
+</div>
 {{modal}}
 HTML, [
             'title' => $i['title'],

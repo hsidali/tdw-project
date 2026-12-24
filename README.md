@@ -253,23 +253,35 @@ What the new state has no use for is erased from the project (the audit log keep
 
 ## Front-end style guide
 
-Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/css/style.css` holds only the platform's colours (the green brand in `:root`) and small adjustments. Build every page from these pieces instead of writing new CSS:
+Bootstrap 5.3.9 is a local copy in `assets/vendor/bootstrap/` (no CDN). `assets/css/style.css` gives the platform its look on top of it, with the Inter Tight font (`assets/vendor/inter-tight/`, SIL Open Font License, a local copy too).
+
+The look in five rules:
+
+- **A cool paper background, white sheets, black buttons.** Green is an accent, never a large surface, except the folder of the home page.
+- **Colour has a meaning.** Each project state has one colour, the same in the pills, on the line and in the charts. The colours are variables at the top of `style.css`; `charts.js` reads them there.
+- **The line** (`<ol class="route">`) shows anything that goes through stages; **the folder and its tabs** show the calls.
+- **No capitals, no gradients, no boxes in boxes.** A list of facts or of names uses hairlines, not cards.
+- **Light and dark.** Every colour comes from a variable, so both themes work. `assets/js/theme.js` follows the computer's setting until the visitor presses the round button.
+
+Build every page from these pieces instead of writing new CSS:
 
 | Need | Use |
 |---|---|
 | Page title (+ intro line) | `new PageHeaderView('Titre', $intro)` |
 | A short form on its own (login, profile, sign-up) | the controller wraps the form view: `new NarrowCardView($formView)` |
 | A form field with label, hint and error | `new FormFieldView('phone', 'Téléphone', 'tel', $value, $errors['phone'] ?? null, ['maxlength' => 32], hint: '…')`; a password field gets no value; `id: 'x'` when the same field repeats on a page |
+| A page that is only a form | `<h1 class="page-title">`, an introduction `<p>`, then the `<form method="post">` directly: the form becomes a sheet by itself |
+| Where a project stands | `new ProjectLineView($status, $history)` for the whole line with its dates; `new TrackView($status)` under the pill in a table |
 | Submit button | `<button type="submit" class="btn btn-primary">Action</button>`; secondary: `btn btn-outline-primary` |
 | Refusal or confirmation message | `new AlertView('error', $message)` / `new AlertView('success', $message)`; after a redirect use `$session->flash($message)`, which the layout shows once |
 | A critical action: it removes or hides something, takes away someone's access, or can't be taken back | it asks first, in a pop-up: `data-confirm="Question ?"` on the form (or the last argument of `PostButtonView`), and `new ConfirmModalView()` once on the page. `data-confirm-field` and `data-confirm-value` ask only for some answers. `tests/ConfirmationsTest.php` fails for a new POST route that neither asks nor is listed as harmless |
 | Data table | `new TableView($headers, $rowViews, $caption, $emptyMessage)`; each row view renders a `<tr>` of plain `<td>`; a date is `new DateView($row['created_at'])`, written `d/m/Y` and never cut |
 | A grid of cards (calls on the home page and on "Appels ouverts") | `new CardGridView($cardViews)`; a call card is `new CallCardView($call, $today)` |
-| An account status | `new StatusPillView('active')`: a coloured pill that always writes the status in words |
+| An account, intention or project status | `new StatusPillView('active')`: a coloured pill that always writes the status in words |
 | A list given as data (columns and rows) | `new DataTableView(['Nom' => fn(array $r) => $r['name']], $rows, $caption, $emptyMessage)`; page links with `new PaginationView($page, $pages, $url)`. The two together, with the count, for what `Model::paginate()` finds: `new PagedTableView($columns, $found, ['projet', 'projets'], $caption, $emptyMessage, $url)` |
 | A row of tabs or of ready-made filters | `new TabLinkView($href, $label, $current)` in a `<nav class="d-flex flex-wrap gap-2 mb-3">` |
 | A plain link, a checkbox | `new LinkView($href, $label)`, `new CheckboxFieldView('archived', 'Inclure…', $checked)` |
-| A dashboard figure, a chart | `new StatCardView('submitted', 'Soumis', $hint, $tone)`, `new RateCardView(…)`, `new ChartCardView('chart-x', 'Titre', $note, 'col-lg-6', [new SwitchView('group', 'Répartir par', $choices)])`; the script fills them. Every chart has a "Tableau" button showing its numbers. One colour per thing counted: the `.tone-*` classes and `COLORS` in `charts.js` hold the same values |
+| A dashboard figure, a chart | `new StatCardView('submitted', 'Soumis', $hint, $tone)`, `new RateCardView(…)`, `new ChartCardView('chart-x', 'Titre', $note, 'col-lg-6', [new SwitchView('group', 'Répartir par', $choices)])`; the script fills them. Every chart has a "Tableau" button showing its numbers. The cards sit in a `<div class="figures">`. One colour per thing counted: the `.tone-*` classes and `COLORS` in `charts.js` read the same variables |
 | Nothing to list | `new EmptyStateView('Aucun …')` |
 | A new menu entry | one line in a group of `MenuView::ENTRIES`: label, controller, action, ability. Logged-in accounts see the groups in the sidebar, visitors see the public entries in the top bar |
 

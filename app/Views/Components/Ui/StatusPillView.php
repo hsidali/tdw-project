@@ -5,7 +5,8 @@ namespace App\Views\Components\Ui;
 
 use App\Core\View;
 
-/** An account or intention status as a coloured pill: the word is always written, so colour is never the only cue. */
+/** An account, intention or project status as a coloured pill: the word is always written, so colour is
+ * never the only cue. Each project state has its own colour, the same in the charts and on the line. */
 final class StatusPillView extends View
 {
     private const STATUSES = [
@@ -15,18 +16,18 @@ final class StatusPillView extends View
         'rejected'        => ['Refusé', 'pill-bad'],
         'pending_manager' => ['En attente', 'pill-wait'],
         'pending_email'   => ['E-mail à confirmer', 'pill-wait'],
-        'open'            => ['Ouverte', 'pill-ok'],
-        'contacted'       => ['Contactée', 'pill-wait'],
-        'closed'          => ['Clôturée', 'pill-ok'],
+        'open'            => ['Ouverte', 'tone-submitted'],
+        'contacted'       => ['Contactée', 'tone-evaluation'],
+        'closed'          => ['Clôturée', 'tone-draft'],
         'converted'       => ['Convertie', 'pill-ok'],
         'abandoned'       => ['Abandonnée', 'pill-bad'],
-        'archived'        => ['Archivée', 'pill-wait'],
-        'draft'           => ['Brouillon', 'pill-wait'],
-        'preparation'     => ['En préparation', 'pill-wait'],
-        'submitted'       => ['Soumis', 'pill-ok'],
-        'evaluation'      => ['En évaluation', 'pill-ok'],
-        'accepted'        => ['Accepté', 'pill-ok'],
-        'refused'         => ['Refusé', 'pill-bad'],
+        'archived'        => ['Archivée', 'tone-draft'],
+        'draft'           => ['Brouillon', 'tone-draft'],
+        'preparation'     => ['En préparation', 'tone-preparation'],
+        'submitted'       => ['Soumis', 'tone-submitted'],
+        'evaluation'      => ['En évaluation', 'tone-evaluation'],
+        'accepted'        => ['Accepté', 'tone-accepted'],
+        'refused'         => ['Refusé', 'tone-refused'],
     ];
 
     public function __construct(private string $status)

@@ -41,7 +41,7 @@ final class AccountsView extends View
 {{header}}
 {{refusal}}
 <p>{{add}}</p>
-<form id="table-filters" method="get" action="index.php" data-results-url="{{resultsUrl}}" class="mb-4">
+<form id="table-filters" method="get" action="index.php" data-results-url="{{resultsUrl}}" class="filters">
     <input type="hidden" name="controller" value="account">
     <input type="hidden" name="action" value="index">
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 gx-3">{{fields}}</div>

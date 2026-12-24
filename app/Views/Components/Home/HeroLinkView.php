@@ -5,7 +5,7 @@ namespace App\Views\Components\Home;
 
 use App\Core\View;
 
-/** A secondary button of the home hero (outlined in white, for the green background). */
+/** A secondary button of the home hero. */
 final class HeroLinkView extends View
 {
     public function __construct(private string $href, private string $label)
@@ -14,7 +14,7 @@ final class HeroLinkView extends View
 
     public function render(): string
     {
-        return $this->fill('<a class="btn btn-outline-light btn-lg" href="{{href}}">{{label}}</a>', [
+        return $this->fill('<a class="btn btn-outline-primary btn-lg" href="{{href}}">{{label}}</a>', [
             'href' => $this->href, 'label' => $this->label,
         ]);
     }

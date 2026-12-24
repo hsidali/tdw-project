@@ -50,7 +50,7 @@ final class DocumentsView extends View
 HTML;
 
         return $this->fill(<<<'HTML'
-<h2 class="h5 mt-4">Documents</h2>
+<h2 class="h5 mt-5">Documents</h2>
 <ul class="list-unstyled">{{items}}</ul>
 <p class="small text-body-secondary">{{empty}}</p>
 HTML . ($this->canWork ? $form : ''), [

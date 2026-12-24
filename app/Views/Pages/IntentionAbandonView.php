@@ -45,7 +45,7 @@ final class IntentionAbandonView extends View
             }
         }
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-1">Abandonner l'intention</h1>
+<h1 class="page-title">Abandonner l'intention</h1>
 <p class="text-body-secondary mb-4">{{title}}</p>
 <form method="post" action="{{action}}" data-confirm="{{confirm}}" novalidate>
     {{csrf}}

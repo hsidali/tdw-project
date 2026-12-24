@@ -9,7 +9,7 @@ use App\Models\Account;
 use App\Views\Components\Form\AttributeView;
 use App\Views\Components\Form\CsrfFieldView;
 
-/** Who is logged in, at the bottom of the sidebar: opens upwards on the profile and the logout. */
+/** Who is logged in, at the bottom of the sidebar: opens upwards on the profile and the logout. The theme button sits beside it. */
 final class AccountMenuView extends View
 {
     public function __construct(private array $account, private string $currentRoute, private string $csrfToken)
@@ -34,6 +34,7 @@ final class AccountMenuView extends View
             </form>
         </li>
     </ul>
+    {{theme}}
 </div>
 HTML, [
             'username' => $this->account['username'],
@@ -41,6 +42,7 @@ HTML, [
             'profile'  => Url::to('profile', 'edit'),
             'current'  => $this->currentRoute === 'profile/edit' ? new AttributeView('aria-current', 'page') : [],
             'logout'   => Url::to('auth', 'logout'),
+            'theme'    => new ThemeButtonView(),
             'csrf'     => new CsrfFieldView($this->csrfToken),
         ]);
     }

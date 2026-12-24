@@ -18,7 +18,7 @@ final class PublicFrameView extends View
     {
         return $this->fill(<<<'HTML'
 <header class="site-header">
-    <nav class="navbar navbar-expand-xl" data-bs-theme="dark" aria-label="Menu principal">
+    <nav class="navbar navbar-expand-xl" aria-label="Menu principal">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2" href="index.php">{{mark}}<span>{{siteName}}</span></a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Afficher le menu">
@@ -26,9 +26,10 @@ final class PublicFrameView extends View
             </button>
             <div class="collapse navbar-collapse" id="main-menu">
                 <ul class="navbar-nav me-auto">{{menu}}</ul>
-                <div class="d-flex flex-wrap gap-2 my-2 my-xl-0">
-                    <a class="btn btn-outline-light btn-sm" href="{{signup}}">Inscription</a>
-                    <a class="btn btn-light btn-sm" href="{{login}}">Connexion</a>
+                <div class="d-flex flex-wrap align-items-center gap-2 my-2 my-xl-0">
+                    {{theme}}
+                    <a class="btn btn-outline-primary" href="{{signup}}">Inscription</a>
+                    <a class="btn btn-primary" href="{{login}}">Connexion</a>
                 </div>
             </div>
         </div>
@@ -39,7 +40,7 @@ final class PublicFrameView extends View
 </main>
 {{footer}}
 HTML, [
-            'mark' => new BrandMarkView(), 'siteName' => $this->siteName, 'menu' => $this->menu,
+            'mark' => new BrandMarkView(), 'theme' => new ThemeButtonView(), 'siteName' => $this->siteName, 'menu' => $this->menu,
             'signup' => Url::to('auth', 'signup'), 'login' => Url::to('auth', 'login'),
             'body' => $this->body, 'footer' => $this->footer,
         ]);

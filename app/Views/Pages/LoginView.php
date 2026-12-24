@@ -22,7 +22,7 @@ final class LoginView extends View
     public function render(): string
     {
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-4">Connexion</h1>
+<h1 class="h2 mb-4">Connexion</h1>
 {{error}}
 <form method="post" action="{{action}}">
     {{csrf}}

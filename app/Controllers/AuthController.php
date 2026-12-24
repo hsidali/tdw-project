@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Core\Url;
 use App\Models\Account;
 use App\Models\Institution;
+use App\Views\Pages\AuthPageView;
 use App\Views\Pages\EmailConfirmationView;
 use App\Views\Pages\LoginView;
 use App\Views\Components\Card\NarrowCardView;
@@ -123,7 +124,7 @@ final class AuthController extends Controller
             $institutions[$institution['id']] = $institution['acronym'] . ' — ' . $institution['name'];
         }
         $view = new SignUpView(Csrf::token($this->request->session), $institutions, $values, $errors);
-        return $this->page('Inscription', new NarrowCardView($view), $errors === [] ? 200 : 422);
+        return $this->page('Inscription', new AuthPageView($view), $errors === [] ? 200 : 422);
     }
 
     private function sendConfirmationEmail(string $to, string $fullName, string $token): void
@@ -169,7 +170,7 @@ final class AuthController extends Controller
 
     private function form(string $username, ?string $error): Response
     {
-        return $this->page('Connexion', new NarrowCardView(new LoginView(Csrf::token($this->request->session), $username, $error)));
+        return $this->page('Connexion', new AuthPageView(new LoginView(Csrf::token($this->request->session), $username, $error)));
     }
 
     /** Why an account that is not active can't log in. */

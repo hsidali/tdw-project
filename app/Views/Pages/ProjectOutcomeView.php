@@ -25,11 +25,11 @@ final class ProjectOutcomeView extends View
     {
         $decided = in_array($this->project['status'], ['accepted', 'refused'], true);
         return $this->fill(<<<'HTML'
-<h2 class="h5 mt-4">Décision</h2>
+<h2 class="h5 mt-5">Décision</h2>
 {{decision}}
-<h2 class="h5 mt-4">Causes d'échec</h2>
+<h2 class="h5 mt-5">Causes d'échec</h2>
 {{causes}}
-<h2 class="h5 mt-4">Retours d'évaluateurs</h2>
+<h2 class="h5 mt-5">Retours d'évaluateurs</h2>
 {{feedback}}
 HTML, [
             'decision' => $decided

@@ -48,7 +48,7 @@ final class AnalysisFiltersView extends View
             : new AttributeView('data-results-url', Url::to('analysis', $this->action . '_results'));
 
         return $this->fill(<<<'HTML'
-<form id="{{id}}" method="get" action="index.php" class="mb-4"{{urls}}>
+<form id="{{id}}" method="get" action="index.php" class="filters"{{urls}}>
     <input type="hidden" name="controller" value="analysis">
     <input type="hidden" name="action" value="{{action}}">
     {{causes}}

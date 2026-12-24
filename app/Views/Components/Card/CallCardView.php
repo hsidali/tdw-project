@@ -6,7 +6,7 @@ namespace App\Views\Components\Card;
 use App\Core\View;
 use DateTimeImmutable;
 
-/** One open call as a card: banner, deadline badge, title, program, short description and the funder. */
+/** One open call as a card: a sheet under the tab of its program (one of six colours, always the same for a program), with its title, short description, deadline and funder. */
 final class CallCardView extends View
 {
     /** @param array<string, mixed> $call one row of Call::openOn() */
@@ -28,30 +28,28 @@ final class CallCardView extends View
         };
 
         $template = <<<'HTML'
-<article class="card call-card h-100">
-    <div class="call-card-top">
-        {{banner}}
-        <span class="badge call-badge {{badgeClass}}">{{badge}}</span>
-    </div>
+<article class="card call-card h-100 program-{{color}}">
+    <span class="call-tab">{{acronym}}</span>
     <div class="card-body d-flex flex-column">
+        <h3 class="call-title">{{title}}</h3>
         <p class="call-meta">{{programName}}{{scope}}</p>
-        <h3 class="h5 call-title">{{title}}</h3>
 HTML;
         if ((string) $c['description'] !== '') {
             $template .= "\n        <p class=\"call-text\">{{description}}</p>";
         }
         $template .= <<<'HTML'
 
-        <dl class="call-facts mt-auto">
-            <div><dt>Échéance</dt><dd>{{deadline}}</dd></div>
-            <div><dt>Financeur</dt><dd>{{funder}}</dd></div>
-        </dl>
+        <div class="call-facts mt-auto">
+            <div><span class="call-deadline">{{deadline}}</span><span class="call-badge {{badgeClass}}">{{badge}}</span></div>
+            <div class="call-funder">{{funder}}</div>
+        </div>
     </div>
 </article>
 HTML;
 
         return $this->fill($template, [
-            'banner'      => new CallBannerView((int) $c['program_id'], $c['program_acronym'] !== '' ? $c['program_acronym'] : $c['program_name'], $c['scope_hint']),
+            'color'       => (string) ($c['program_id'] % 6),
+            'acronym'     => $c['program_acronym'] !== '' ? $c['program_acronym'] : $c['program_name'],
             'badgeClass'  => $badgeClass,
             'badge'       => $badgeText,
             'programName' => $c['program_name'],
@@ -59,7 +57,7 @@ HTML;
             'title'       => $c['title'],
             'description' => (string) $c['description'],
             'deadline'    => $deadline,
-            'funder'      => $c['funder'] !== '' ? $c['funder'] : 'Non précisé',
+            'funder'      => $c['funder'] !== '' ? $c['funder'] : 'Financeur non précisé',
         ]);
     }
 
@@ -67,14 +65,14 @@ HTML;
     private function badge(): array
     {
         if ($this->call['deadline'] === null) {
-            return ['Toujours ouvert', 'call-badge-open'];
+            return ['Toujours ouvert', ''];
         }
         $days = (int) $this->today->setTime(0, 0)->diff((new DateTimeImmutable($this->call['deadline']))->setTime(0, 0))->format('%r%a');
         return match (true) {
             $days === 0 => ['Dernier jour', 'call-badge-urgent'],
             $days === 1 => ['Demain', 'call-badge-urgent'],
             $days <= 14 => ["Dans $days jours", 'call-badge-urgent'],
-            default     => ["Dans $days jours", 'call-badge-open'],
+            default     => ["Dans $days jours", ''],
         };
     }
 }

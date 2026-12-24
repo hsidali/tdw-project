@@ -54,7 +54,7 @@ final class ProjectFormView extends View
         $t = $this->typed;
         $e = $this->errors;
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-3">{{heading}}</h1>
+<h1 class="page-title">{{heading}}</h1>
 <p class="text-body-secondary">Seuls le titre, la portée et le type sont obligatoires : le reste peut être complété plus tard, tant que le projet est un brouillon ou en préparation. Un projet soumis ne peut plus être modifié.</p>
 <form method="post" action="{{action}}" novalidate>
     {{csrf}}

@@ -26,7 +26,7 @@ final class PartnerAnalysisView extends View
 {{filters}}
 <noscript><p class="alert alert-info">Les graphiques de cette page ont besoin de JavaScript. Le classement s'affiche sans lui.</p></noscript>
 <p class="alert alert-danger" id="chart-error" role="alert" hidden>Les statistiques n'ont pas pu être chargées. Réessayez dans un instant.</p>
-<div class="row row-cols-2 row-cols-xl-4 g-3 mb-3">{{counts}}</div>
+<div class="figures figures-4">{{counts}}</div>
 <div class="row g-3 mb-4">{{charts}}</div>
 {{title}}
 <div id="table-results" aria-live="polite">{{ranking}}</div>

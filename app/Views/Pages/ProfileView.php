@@ -26,7 +26,7 @@ final class ProfileView extends View
     {
         $e = $this->errors;
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-1">Mon profil</h1>
+<h1 class="h2 mb-1">Mon profil</h1>
 <p class="text-body-secondary mb-4">{{username}} · {{role}} · {{email}}</p>
 <form method="post" action="{{action}}" novalidate>
     {{csrf}}

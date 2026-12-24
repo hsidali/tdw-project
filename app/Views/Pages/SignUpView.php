@@ -30,7 +30,7 @@ final class SignUpView extends View
         $v = $this->values;
         $e = $this->errors;
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-1">Inscription</h1>
+<h1 class="h2 mb-1">Inscription</h1>
 <p class="text-body-secondary mb-4">Créez votre compte de porteur. Un e-mail de confirmation vous sera envoyé.</p>
 <form method="post" action="{{action}}" novalidate>
     {{csrf}}

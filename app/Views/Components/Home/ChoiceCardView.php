@@ -18,9 +18,9 @@ final class ChoiceCardView extends View
     {
         return $this->fill(<<<'HTML'
 <div class="col">
-    <div class="step h-100">
-        <h3 class="h4">{{title}}</h3>
-        <p class="fw-semibold text-primary">«&nbsp;{{quote}}&nbsp;»</p>
+    <div class="choice">
+        <h3>{{title}}</h3>
+        <p class="choice-quote">«&nbsp;{{quote}}&nbsp;»</p>
         <ul class="mb-0">{{points}}</ul>
     </div>
 </div>

@@ -40,10 +40,10 @@ $(function () {
     ];
     var STAGES = [
         { key: 'intention', label: 'Intention', color: C.VIOLET },
-        { key: 'draft', label: 'Brouillon', color: '#7fb09a' },
-        { key: 'preparation', label: 'Préparation', color: '#4c8f72' },
-        { key: 'submitted', label: 'Soumis', color: '#25734f' },
-        { key: 'decided', label: 'Décidé', color: C.BRAND }
+        { key: 'draft', label: 'Brouillon', color: '#8cc4a8' },
+        { key: 'preparation', label: 'Préparation', color: '#4f9f79' },
+        { key: 'submitted', label: 'Soumis', color: '#1f855a' },
+        { key: 'decided', label: 'Décidé', color: '#0a6a42' }
     ];
     var shown = null; // the last answers of the server
 
@@ -76,7 +76,7 @@ $(function () {
                         label: rate.label, data: values(rows, rate.key),
                         borderColor: rate.color, pointBackgroundColor: rate.color, backgroundColor: rate.color,
                         borderWidth: 2.5, clip: false, cubicInterpolationMode: 'monotone',
-                        pointRadius: 5, pointHoverRadius: 7, pointBorderColor: '#fff', pointBorderWidth: 2
+                        pointRadius: 5, pointHoverRadius: 7, pointBorderColor: C.CARD, pointBorderWidth: 2
                     };
                 })
             },
@@ -123,7 +123,7 @@ $(function () {
                         var half = Math.abs(bar.width) / 2, middle = chart.scales.x.getPixelForValue(0), inside = half > 22;
                         // Too narrow for its number, or too light for white: the number is dark.
                         write(chart, counts[STAGES[i].key].toLocaleString('fr-FR'), inside ? middle : middle + half + 8, bar.y,
-                            inside && STAGES[i].key !== 'draft' ? '#fff' : C.INK, inside ? 'center' : 'left', '700 15px ' + Chart.defaults.font.family);
+                            inside ? (STAGES[i].key === 'draft' ? '#0f1720' : '#fff') : C.INK, inside ? 'center' : 'left', '600 15px ' + Chart.defaults.font.family);
                     });
                 }
             }]

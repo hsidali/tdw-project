@@ -26,7 +26,7 @@ final class AccountFrameView extends View
     {
         return $this->fill(<<<'HTML'
 <header class="site-header topbar d-xl-none">
-    <div class="navbar container-fluid flex-nowrap justify-content-start px-3" data-bs-theme="dark">
+    <div class="navbar container-fluid flex-nowrap justify-content-start px-3">
         <button class="navbar-toggler me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Afficher le menu">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -37,7 +37,7 @@ final class AccountFrameView extends View
     <div class="sidebar offcanvas-xl offcanvas-start" tabindex="-1" id="sidebar" aria-label="Menu">
         <div class="sidebar-head">
             <a class="sidebar-brand" href="index.php">{{mark}}<span>{{siteName}}</span></a>
-            <button type="button" class="btn-close btn-close-white d-xl-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Fermer le menu"></button>
+            <button type="button" class="btn-close d-xl-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Fermer le menu"></button>
         </div>
         <nav class="sidebar-pages" aria-label="Menu principal">{{menu}}</nav>
         {{accountMenu}}

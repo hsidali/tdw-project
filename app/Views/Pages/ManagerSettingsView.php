@@ -27,7 +27,7 @@ final class ManagerSettingsView extends View
     public function render(): string
     {
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-1">Mon établissement</h1>
+<h1 class="h2 mb-1">Mon établissement</h1>
 <p class="text-body-secondary mb-4">{{acronym}}</p>
 <form method="post" action="{{action}}" novalidate>
     {{csrf}}

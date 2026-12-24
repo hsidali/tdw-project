@@ -18,9 +18,9 @@ final class StatCardView extends View
     public function render(): string
     {
         return $this->fill(<<<'HTML'
-<div class="col"><div class="card stat-card h-100 tone-{{tone}}"><div class="card-body">
+<div class="stat-card tone-{{tone}}">
     <span class="stat-label">{{label}}</span><span class="stat-value" data-figure="{{figure}}">…</span><span class="stat-hint">{{hint}}</span>
-</div></div></div>
+</div>
 HTML, ['figure' => $this->figure, 'label' => $this->label, 'hint' => $this->hint, 'tone' => $this->tone]);
     }
 }

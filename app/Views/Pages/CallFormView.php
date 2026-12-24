@@ -30,7 +30,7 @@ final class CallFormView extends View
         $t = $this->typed;
         $e = $this->errors;
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-3">Créer un appel</h1>
+<h1 class="page-title">Créer un appel</h1>
 <p class="text-body-secondary">Un appel est national : il est visible de tous les établissements. Sans date limite, il reste ouvert.</p>
 <form method="post" action="{{action}}" novalidate>
     {{csrf}}

@@ -6,7 +6,7 @@ namespace App\Views\Components\Card;
 use App\Core\View;
 use App\Views\Components\Ui\ScopeTagView;
 
-/** One funding program: acronym, scope, name, funder and a link to its own site. */
+/** One funding program, a line of the directory: acronym, scope, name, funder and a link to its own site. */
 final class ProgramCardView extends View
 {
     /** @param array<string, mixed> $program one row of FundingProgram::listActive() */
@@ -22,19 +22,16 @@ final class ProgramCardView extends View
             'national'      => 'National',
             default         => '',
         };
+        $link = '<a class="program-link" href="{{website}}" target="_blank" rel="noopener noreferrer">Site du programme<span class="visually-hidden"> (s\'ouvre dans un nouvel onglet)</span></a>';
         $template = <<<'HTML'
-<article class="program-card h-100">
-    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-        <span class="program-acronym">{{acronym}}</span>
-        {{scope}}
+<li class="program-row">
+    <span class="program-acronym">{{acronym}}</span>
+    <div>
+        <h3>{{name}}</h3>
+        <p class="program-funder">{{funder}}</p>
     </div>
-    <h3 class="h6 mb-1">{{name}}</h3>
-    <p class="program-funder">{{funder}}</p>
-HTML;
-        if ((string) $p['website'] !== '') {
-            $template .= "\n    <a class=\"program-link\" href=\"{{website}}\" target=\"_blank\" rel=\"noopener noreferrer\">Site du programme<span class=\"visually-hidden\"> (s'ouvre dans un nouvel onglet)</span></a>";
-        }
-        $template .= "\n</article>";
+    <div class="program-side">{{scope}}
+HTML . ((string) $p['website'] !== '' ? $link : '') . "</div>\n</li>";
 
         return $this->fill($template, [
             'acronym' => $p['acronym'] !== '' ? $p['acronym'] : $p['name'],

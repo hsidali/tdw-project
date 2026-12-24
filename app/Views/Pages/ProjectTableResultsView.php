@@ -25,7 +25,8 @@ final class ProjectTableResultsView extends View
     {
         $date = fn(?string $day): string|View => $day === null ? '—' : new ElementView('span', (new DateTimeImmutable($day))->format('d/m/Y'), 'text-nowrap');
         $columns = [
-            'Projet' => fn(array $r) => new LinkView(Url::to('project', 'show', ['id' => $r['id']]), $r['title']),
+            'Projet' => fn(array $r) => new ElementView('div', new LinkView(Url::to('project', 'show', ['id' => $r['id']]), $r['title']), 'cell-wide'),
+            'État' => fn(array $r) => [new StatusPillView($r['status']), $r['archived_at'] === null ? [] : [' ', new StatusPillView('archived')]],
             'Porteur' => fn(array $r) => $r['holder_name'] ?? '—',
         ];
         if ($this->national) {
@@ -33,10 +34,9 @@ final class ProjectTableResultsView extends View
         }
         $columns += [
             'Programme' => fn(array $r) => $r['program'] ?? '—',
-            'Appel' => fn(array $r) => $r['call_title'] ?? '—',
+            'Appel' => fn(array $r) => new ElementView('div', $r['call_title'] ?? '—', 'cell-wide'),
             'Type' => fn(array $r) => $r['type_label'] ?? '—',
             'Portée' => fn(array $r) => new ScopeTagView(ProjectFilters::SCOPES[$r['scope']]),
-            'État' => fn(array $r) => [new StatusPillView($r['status']), $r['archived_at'] === null ? [] : [' ', new StatusPillView('archived')]],
             'Soumis le' => fn(array $r) => $date($r['submitted_at']),
             'Décision le' => fn(array $r) => $date($r['decision_date']),
         ];

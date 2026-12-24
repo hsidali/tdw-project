@@ -46,7 +46,7 @@ final class PartnersView extends View
         }
 
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-1">Partenaires</h1>
+<h1 class="page-title">Partenaires</h1>
 <p class="text-body-secondary">{{title}}</p>
 {{error}}
 {{offer}}

@@ -22,7 +22,7 @@ final class AnalysisChartsView extends View
         return $this->fill(<<<'HTML'
 <noscript><p class="alert alert-info">Cette page a besoin de JavaScript pour dessiner ses graphiques.</p></noscript>
 <p class="alert alert-danger" id="chart-error" role="alert" hidden>Les statistiques n'ont pas pu être chargées. Réessayez dans un instant.</p>
-<div class="row row-cols-2 row-cols-xl-4 g-3 mb-3">{{cases}}</div>
+<div class="figures figures-4">{{cases}}</div>
 <div class="row g-3">{{charts}}</div>
 <script src="assets/vendor/chartjs/chart.umd.min.js" defer></script>
 <script src="assets/js/charts.js" defer></script>

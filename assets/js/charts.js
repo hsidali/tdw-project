@@ -2,23 +2,27 @@
 // when the form changes, and drawing the chart cards (ChartCardView) with
 // Chart.js. A page calls ChartCards.start(...) with the functions that draw it.
 var ChartCards = (function ($) {
-    // One colour per thing counted, checked for colour-blind readers (same values in style.css, .tone-*).
+    // The colours of style.css, in the theme shown: one per thing counted, the same as the pills.
+    var style = getComputedStyle(document.documentElement);
+    function color(name) {
+        return style.getPropertyValue('--' + name).trim();
+    }
     var COLORS = {
-        VIOLET: '#6a4ce2', LILAC: '#b9a8f2', AMBER: '#e89f12', GREEN: '#10a37f', RED: '#c93a3a', BLUE: '#3b82d6', GREY: '#b3bdc9', SLATE: '#76839a',
-        BRAND: '#0b5d3b', INK: '#1b2430', MUTED: '#4f5b6b'
+        VIOLET: color('violet'), LILAC: color('lilac'), AMBER: color('amber'), GREEN: color('green'), RED: color('red'), BLUE: color('blue'),
+        GREY: color('grey'), SLATE: color('slate'), BRAND: color('tdw-brand'), INK: color('ink'), MUTED: color('ink-2'), CARD: color('card')
     };
-    var INK = COLORS.INK, MUTED = COLORS.MUTED;
+    var INK = COLORS.INK, MUTED = COLORS.MUTED, CARD = COLORS.CARD;
     var LONGEST = 10; // rows drawn; the table keeps them all
     var charts = {};
 
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.font.size = 12.5;
     Chart.defaults.color = MUTED;
-    Chart.defaults.borderColor = '#edf0f3';
+    Chart.defaults.borderColor = color('line');
     Chart.defaults.maintainAspectRatio = false;
     Chart.defaults.plugins.legend.position = 'bottom';
     $.extend(Chart.defaults.plugins.legend.labels, { usePointStyle: true, pointStyle: 'circle', boxWidth: 7, boxHeight: 7, padding: 16 });
-    $.extend(Chart.defaults.plugins.tooltip, { backgroundColor: INK, padding: 10, cornerRadius: 8, usePointStyle: true, boxPadding: 5 });
+    $.extend(Chart.defaults.plugins.tooltip, { backgroundColor: INK, titleColor: CARD, bodyColor: CARD, padding: 10, cornerRadius: 8, usePointStyle: true, boxPadding: 5 });
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         Chart.defaults.animation = false;
     }
@@ -117,7 +121,7 @@ var ChartCards = (function ($) {
                 datasets: series.map(function (one) {
                     return {
                         label: one.label, data: values(top, one.key), backgroundColor: one.color,
-                        borderColor: '#fff', borderWidth: { right: 2 }, borderSkipped: false, borderRadius: 4, maxBarThickness: 20
+                        borderColor: CARD, borderWidth: { right: 2 }, borderSkipped: false, borderRadius: 4, maxBarThickness: 20
                     };
                 })
             },
@@ -151,7 +155,7 @@ var ChartCards = (function ($) {
                 labels: values(list, 'label'),
                 datasets: [{
                     data: list.map(function (one) { return counts[one.key]; }),
-                    backgroundColor: values(list, 'color'), borderColor: '#fff', borderWidth: 2, borderRadius: 4, hoverOffset: 4
+                    backgroundColor: values(list, 'color'), borderColor: CARD, borderWidth: 2, borderRadius: 4, hoverOffset: 4
                 }]
             },
             options: {
@@ -166,7 +170,7 @@ var ChartCards = (function ($) {
                 id: 'total',
                 beforeDatasetsDraw: function (chart) {
                     var x = (chart.chartArea.left + chart.chartArea.right) / 2, y = (chart.chartArea.top + chart.chartArea.bottom) / 2;
-                    write(chart, total.toLocaleString('fr-FR'), x, y - 8, INK, 'center', '800 30px ' + Chart.defaults.font.family);
+                    write(chart, total.toLocaleString('fr-FR'), x, y - 8, INK, 'center', '600 34px ' + Chart.defaults.font.family);
                     write(chart, unit[total > 1 ? 1 : 0], x, y + 17, MUTED, 'center', '13px ' + Chart.defaults.font.family);
                 }
             }]

@@ -13,7 +13,8 @@ use App\Views\Components\Ui\AlertView;
  * AccountFrameView.
  *
  * Bootstrap is a local copy (assets/vendor/bootstrap); style.css holds the
- * platform's own colours and adjustments on top of it.
+ * platform's own look on top of it. theme.js comes first: it picks the light
+ * or dark colours before anything is drawn.
  */
 final class Layout extends View
 {
@@ -41,7 +42,8 @@ final class Layout extends View
     <meta name="csrf-token" content="{{csrfToken}}">
     <title>{{title}} · {{siteName}}</title>
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
-    <meta name="theme-color" content="#0b5d3b">
+    <script src="assets/js/theme.js"></script>
+    <link rel="preload" href="assets/vendor/inter-tight/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>

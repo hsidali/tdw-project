@@ -37,7 +37,7 @@ final class IntentionFormView extends View
         $t = $this->typed;
         $e = $this->errors;
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-3">Déclarer une intention</h1>
+<h1 class="page-title">Déclarer une intention</h1>
 <p class="text-body-secondary">Une intention est une idée : seuls le titre et la description sont demandés.</p>
 <form method="post" action="{{action}}" novalidate>
     {{csrf}}

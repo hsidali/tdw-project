@@ -38,7 +38,7 @@ final class ArchiveFormView extends View
             $choices[] = new CauseChoiceView($cause, in_array($cause['id'], $this->chosen, true), (string) $cause['id'] === $this->primary, $this->otherText);
         }
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-1">Archiver le projet</h1>
+<h1 class="page-title">Archiver le projet</h1>
 <p class="text-body-secondary mb-4">{{title}}</p>
 <form method="post" action="{{action}}" data-confirm="{{confirm}}" novalidate>
     {{csrf}}

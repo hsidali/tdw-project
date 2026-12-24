@@ -32,29 +32,31 @@ final class HowItWorksView extends View
 {{header}}
 
 <section aria-labelledby="choice-title">
-    <h2 id="choice-title" class="section-title mb-1">Intention ou projet ?</h2>
+    <h2 id="choice-title" class="section-title mb-2">Intention ou projet ?</h2>
     <p class="text-body-secondary mb-4">Tout dépend de l'avancement de votre idée.</p>
     <div class="row row-cols-1 row-cols-lg-2 g-4">{{choices}}</div>
 </section>
 
 <section class="home-section" aria-labelledby="declarations-title">
-    <h2 id="declarations-title" class="section-title mb-1">Déclarer où en est un projet</h2>
-    <p class="text-body-secondary mb-4">Une déclaration dit quelle étape le projet a atteinte, avec la date à laquelle l'étape a réellement eu lieu. Vous pouvez sauter des étapes.</p>
-    <ol class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 list-unstyled mb-4">{{states}}</ol>
-    <p>Vous avez déclaré une soumission par erreur ? Vous pouvez l'annuler, en donnant le motif, tant que le projet est encore à l'étape «&nbsp;{{submitted}}&nbsp;».</p>
-    <p class="mb-0">Un projet ne se supprime pas : quand vous le mettez de côté, vous l'archivez. S'il n'a jamais été soumis, vous indiquez pourquoi.</p>
+    <h2 id="declarations-title" class="section-title mb-3">Déclarer où en est un projet</h2>
+    <p class="prose mb-4">Une déclaration dit quelle étape le projet a atteinte, avec la date à laquelle l'étape a réellement eu lieu. Vous pouvez sauter des étapes.</p>
+    <ol class="route mt-5 mb-5">{{states}}</ol>
+    <p class="prose">Vous avez déclaré une soumission par erreur ? Vous pouvez l'annuler, en donnant le motif, tant que le projet est encore à l'étape «&nbsp;{{submitted}}&nbsp;».</p>
+    <p class="prose mb-0">Un projet ne se supprime pas : quand vous le mettez de côté, vous l'archivez. S'il n'a jamais été soumis, vous indiquez pourquoi.</p>
 </section>
 
-<section class="home-section" aria-labelledby="help-title">
-    <h2 id="help-title" class="section-title mb-1">Demander de l'aide</h2>
-    <p class="text-body-secondary mb-4">Pour une intention comme pour un projet, vous choisissez ce dont vous avez besoin et vous écrivez un message.</p>
-    <ul>{{needs}}</ul>
-    <p class="mb-0">Le gestionnaire de votre établissement reçoit la demande et indique où elle en est : ouverte, contactée ou clôturée. L'aide elle-même se donne en dehors de la plateforme.</p>
+<section class="home-section split" aria-labelledby="help-title">
+    <h2 id="help-title" class="section-title mb-3">Demander de l'aide</h2>
+    <div>
+    <p class="prose mb-4">Pour une intention comme pour un projet, vous choisissez ce dont vous avez besoin et vous écrivez un message.</p>
+    <ul class="prose">{{needs}}</ul>
+    <p class="prose mb-0">Le gestionnaire de votre établissement reçoit la demande et indique où elle en est : ouverte, contactée ou clôturée. L'aide elle-même se donne en dehors de la plateforme.</p>
+    </div>
 </section>
 
-<section class="home-section" aria-labelledby="privacy-title">
-    <h2 id="privacy-title" class="section-title mb-1">Qui voit vos déclarations ?</h2>
-    <p class="mb-0">Vos intentions et vos projets ne sont jamais publics. Seuls vous, le gestionnaire de votre établissement, le ministère et les administrateurs de la plateforme peuvent les lire. Le gestionnaire peut aussi les mettre à jour à votre place. Sans compte, on ne voit que <a href="{{callsUrl}}">les appels ouverts</a>.</p>
+<section class="home-section split" aria-labelledby="privacy-title">
+    <h2 id="privacy-title" class="section-title mb-3">Qui voit vos déclarations ?</h2>
+    <p class="prose mb-0">Vos intentions et vos projets ne sont jamais publics. Seuls vous, le gestionnaire de votre établissement, le ministère et les administrateurs de la plateforme peuvent les lire. Le gestionnaire peut aussi les mettre à jour à votre place. Sans compte, on ne voit que <a href="{{callsUrl}}">les appels ouverts</a>.</p>
 </section>
 
 {{invite}}
@@ -73,11 +75,11 @@ HTML, [
                 ]),
             ],
             'states' => [
-                new StepView('1', $states['draft'], 'Vous notez l\'essentiel. Tout reste modifiable.'),
-                new StepView('2', $states['preparation'], 'Vous montez le dossier. Tout reste modifiable.'),
-                new StepView('3', $states['submitted'], 'Vous avez envoyé le dossier au financeur, en dehors de la plateforme. Il faut avoir choisi un programme de financement. Les informations du projet ne sont plus modifiables.'),
-                new StepView('4', $states['evaluation'], 'Le financeur examine le dossier.'),
-                new StepView('5', $states['accepted'] . ' ou ' . mb_strtolower($states['refused']), 'Vous notez la décision du financeur. Pour un refus, vous en indiquez les causes.'),
+                new StepView('1', $states['draft'], 'Vous notez l\'essentiel. Tout reste modifiable.', 'tone-draft'),
+                new StepView('2', $states['preparation'], 'Vous montez le dossier. Tout reste modifiable.', 'tone-preparation'),
+                new StepView('3', $states['submitted'], 'Vous avez envoyé le dossier au financeur, en dehors de la plateforme. Il faut avoir choisi un programme de financement. Les informations du projet ne sont plus modifiables.', 'tone-submitted'),
+                new StepView('4', $states['evaluation'], 'Le financeur examine le dossier.', 'tone-evaluation'),
+                new StepView('5', $states['accepted'] . ' ou ' . mb_strtolower($states['refused']), 'Vous notez la décision du financeur. Pour un refus, vous en indiquez les causes.', 'tone-accepted'),
             ],
             'submitted' => $states['submitted'],
             'needs'     => array_map(fn(string $need) => new ElementView('li', $need), array_values(HelpRequest::NEEDS)),

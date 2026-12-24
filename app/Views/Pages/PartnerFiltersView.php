@@ -34,7 +34,7 @@ final class PartnerFiltersView extends View
         $fields[] = new FormFieldView('to', 'Au', 'date', $this->filters->to);
 
         return $this->fill(<<<'HTML'
-<form id="table-filters" method="get" action="index.php" class="mb-4" data-results-url="{{resultsUrl}}" data-figures-url="{{figuresUrl}}" data-places-url="{{placesUrl}}">
+<form id="table-filters" method="get" action="index.php" class="filters" data-results-url="{{resultsUrl}}" data-figures-url="{{figuresUrl}}" data-places-url="{{placesUrl}}">
     <input type="hidden" name="controller" value="partner">
     <input type="hidden" name="action" value="index">
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 gx-3">{{fields}}</div>

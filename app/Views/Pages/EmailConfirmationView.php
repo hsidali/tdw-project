@@ -21,7 +21,7 @@ final class EmailConfirmationView extends View
     public function render(): string
     {
         return $this->fill(<<<'HTML'
-<h1 class="h3 mb-4">Confirmation de l'adresse e-mail</h1>
+<h1 class="h2 mb-4">Confirmation de l'adresse e-mail</h1>
 {{alert}}
 <a class="btn btn-primary" href="{{url}}">{{label}}</a>
 HTML, [

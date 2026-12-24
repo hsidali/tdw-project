@@ -15,6 +15,7 @@ use App\Models\EvaluationFeedback;
 use App\Models\HelpRequest;
 use App\Views\Components\Ui\ConfirmModalView;
 use App\Views\Components\Ui\EmptyStateView;
+use App\Views\Components\Ui\ProjectLineView;
 use App\Views\Components\Ui\StatusPillView;
 
 /**
@@ -31,25 +32,32 @@ final class ProjectShowView extends View
         'draft' => 'Brouillon', 'preparation' => 'En préparation', 'submitted' => 'Soumis', 'evaluation' => 'En évaluation',
     ];
     private const TEMPLATE = <<<'HTML'
-<h1 class="h3 mb-1">{{title}}</h1>
+<h1 class="page-title">{{title}}</h1>
 <p class="mb-4">{{state}}</p>
 {{standIn}}
 {{error}}
+{{line}}
 <div class="d-flex flex-wrap gap-2 mb-4">{{buttons}}</div>
-{{form}}
-<h2 class="h5 mt-4">Fiche du projet</h2>
-{{facts}}
-<h2 class="h5 mt-4">Partenaires</h2>
-<div class="mb-3">{{partners}}</div>
-{{documents}}
-{{outcome}}
-{{feedbackForm}}
-<h2 class="h5 mt-4">Demandes d'aide</h2>
-{{help}}
-{{ask}}
-<h2 class="h5 mt-4">Historique</h2>
-<ol class="list-unstyled timeline">{{items}}</ol>
-<p><a href="{{back}}">Retour</a></p>
+<div class="row gx-xl-5">
+    <div class="col-lg-8">
+        {{form}}
+        <h2 class="h5 mt-4">Fiche du projet</h2>
+        {{facts}}
+        <h2 class="h5 mt-5">Partenaires</h2>
+        <div class="mb-3">{{partners}}</div>
+        {{documents}}
+        {{outcome}}
+        {{feedbackForm}}
+    </div>
+    <div class="col-lg-4">
+        <h2 class="h5 mt-4 mb-3">Historique</h2>
+        <ol class="list-unstyled timeline">{{items}}</ol>
+        <h2 class="h5 mt-5">Demandes d'aide</h2>
+        {{help}}
+        {{ask}}
+    </div>
+</div>
+<p class="mt-4"><a href="{{back}}">Retour</a></p>
 {{modal}}
 HTML;
     private const EDITABLE = ['draft', 'preparation'];
@@ -107,6 +115,7 @@ HTML;
         $readOnly = [
             'title' => $this->project['title'],
             'state' => [new StatusPillView($this->project['status']), $this->project['archived_at'] === null ? [] : [' ', new StatusPillView('archived')]],
+            'line' => new ProjectLineView($this->project['status'], $this->history),
             'facts' => $facts,
             'partners' => $partners === [] ? new EmptyStateView('Aucun partenaire pour le moment.') : $partners,
             'documents' => new DocumentsView($this->csrfToken, $this->project, $this->documents, $this->typed['doc_type'] ?? null, $this->canWork),
