@@ -71,6 +71,32 @@ final class DocumentsTest extends TestCase
         $this->assertSame(1, (int) $this->db->query("SELECT COUNT(*) FROM `audit_log` WHERE `entity_type` = 'project_document' AND `action` = 'create'")->fetchColumn());
     }
 
+    /** Apache lists a folder that has no index page, and the project can't use a .htaccess to forbid it. */
+    public function test_every_folder_made_for_an_upload_has_the_page_that_stops_its_listing(): void
+    {
+        $this->actAsHolder();
+        $id = $this->insertProject('draft');
+        $this->assertStatus(302, $this->upload($id, $this->file('dossier.pdf', self::PDF)));
+
+        $page = file_get_contents(dirname(__DIR__) . '/storage/uploads/index.php');
+        foreach (['/projects', "/projects/$id"] as $folder) {
+            $this->assertTrue(is_file($this->uploadDir . "$folder/index.php"), "Page index.php dans $folder.");
+            $this->assertSame($page, file_get_contents($this->uploadDir . "$folder/index.php"));
+        }
+    }
+
+    public function test_a_folder_made_before_without_that_page_gets_it_with_the_next_upload(): void
+    {
+        $this->actAsHolder();
+        $id = $this->insertProject('draft');
+        mkdir($this->uploadDir . "/projects/$id", 0775, true);
+
+        $this->assertStatus(302, $this->upload($id, $this->file('dossier.pdf', self::PDF)));
+
+        $this->assertTrue(is_file($this->uploadDir . '/projects/index.php'), 'Page dans le dossier des projets.');
+        $this->assertTrue(is_file($this->uploadDir . "/projects/$id/index.php"), 'Page dans le dossier du projet.');
+    }
+
     public function test_docx_xlsx_jpg_and_png_are_accepted(): void
     {
         $this->actAsHolder();

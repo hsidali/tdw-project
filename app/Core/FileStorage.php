@@ -7,6 +7,10 @@ namespace App\Core;
  * The upload folder, for every file people send (documents, logos). A file is
  * checked on its real content, never on its name or on the type the browser
  * claims, then kept under a random name: {upload folder}/{folder}/{random}.
+ *
+ * The upload folder sits under htdocs and there is no .htaccess, so every
+ * folder made here gets an index.php that stops Apache from listing it: without
+ * the list nobody can learn the random names, and the pages never show them.
  */
 final class FileStorage
 {
@@ -22,6 +26,14 @@ final class FileStorage
         'JPG' => 'image/jpeg',
         'PNG' => 'image/png',
     ];
+
+    /** The same page as storage/uploads/index.php. */
+    private const NO_LISTING = <<<'PHP'
+<?php
+// Stops Apache from listing this folder (no .htaccess in this project).
+http_response_code(404);
+
+PHP;
 
     public function __construct(private string $root)
     {
@@ -62,12 +74,28 @@ final class FileStorage
     /** Keeps a file that refusal() accepted. Returns its random name, or null when the disk refused it. */
     public function store(array $file, string $folder): ?string
     {
-        $name = bin2hex(random_bytes(16));
-        $path = $this->path($folder, $name);
-        if (!is_dir(dirname($path)) && !mkdir(dirname($path), 0775, true) && !is_dir(dirname($path))) {
+        if (!$this->prepare($folder)) {
             return null;
         }
-        return copy($file['tmp_name'], $path) ? $name : null;
+        $name = bin2hex(random_bytes(16));
+        return copy($file['tmp_name'], $this->path($folder, $name)) ? $name : null;
+    }
+
+    /** Makes the folder and its parents where they are missing, each with its index.php. Returns false when the disk refused. */
+    private function prepare(string $folder): bool
+    {
+        $path = $this->root;
+        foreach (explode('/', $folder) as $part) {
+            $path .= DIRECTORY_SEPARATOR . $part;
+            if (!is_dir($path) && !mkdir($path, 0775, true) && !is_dir($path)) {
+                return false;
+            }
+            $page = $path . DIRECTORY_SEPARATOR . 'index.php';
+            if (!is_file($page) && file_put_contents($page, self::NO_LISTING) === false) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Where a stored file is; $folder is written with "/". */
